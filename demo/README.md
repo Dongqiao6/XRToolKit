@@ -153,9 +153,71 @@ QUEST_IP=192.168.1.100 ./run_teleop.zsh
 | `grip_press_threshold` | `0.6` | Grip 按下阈值 |
 | `grip_release_threshold` | `0.4` | Grip 释放阈值 |
 | `enable_y_limit` | `true` | 限制双臂越过中线的 Y 方向运动 |
+| `servo_max_tran_step_mm` | `2.0` | 每周期平移上限（250 mm/s）；快甩时手柄超出部分不再下发 |
+| `servo_trans_accel_mm_s2` | `1500.0` | 相邻两次发送的增量变化上限；`0` 关闭 |
+| `servo_singularity_slowdown` | `true` | 腕部奇异附近自动缩小平移/姿态步长 |
+| `servo_timer_driven` | `false` | `true` 时由 8 ms 定时器驱动 `servo_p`，消息只更新最新目标 |
+| `servo_min_period_ms` | `8.5` | 消息驱动下两次 `servo_p` 的最小间隔 |
 | `headset_yaw_offset_deg` | `0.0` | 手柄跟踪坐标系相对机器人 z 轴的额外偏航角；方向反了时用 `180` |
 | `start_amr` | `false` | `true` 时同时启动移动底盘 |
 | `connect_ip` | `192.168.71.50` | AMR 控制器地址 |
+
+## 伺服守卫
+
+底层控制节点 `rc_ctrl_node` 已移植 `origin/fix/servo-governors` 的伺服守卫。按键映射、
+夹爪锁、Grip 迟滞和 y 限位都不变，变化只在“手柄位移如何变成伺服增量”：
+
+| 机制 | 行为 | 关闭/调整 |
+| --- | --- | --- |
+| 平移限速 | 每 8 ms 周期最多 2.0 mm（250 mm/s），快甩时超出的部分丢弃 | `servo_max_tran_step_mm`（0.1–5.0） |
+| 加速度限制 | 相邻两次发送的增量变化受 1500 mm/s² 约束，避免速度阶跃 | `servo_trans_accel_mm_s2:=0` |
+| 最小发送间隔 | 消息驱动下两条 `servo_p` 至少间隔 8.5 ms，窗口内第二条折叠到下一次 | `servo_min_period_ms`（≥8） |
+| 软绳 | 手柄相对握持原点的位移限制在 600 mm 球内 | `servo_leash_radius_mm:=0` |
+| 腕部奇异降速 | J5 距 0°/180° 15° 内时，步长最小缩到 35% | `servo_singularity_slowdown:=false` |
+| 姿态锥 | 默认 180°（不限制）；设小角度可冻结姿态、只跟位置 | `servo_max_rotation_deg` |
+| 跟踪门 | 默认 0（关闭）；开启后在机械臂落后命令点超过阈值时保持并丢弃积压 | `servo_max_track_error_mm` |
+| 定时驱动 | 默认关闭；`true` 时由 8 ms 定时器发命令 | `servo_timer_driven:=true` |
+
+前五个参数已暴露为 launch 参数，其余可用 `ros2 param set /rc_ctrl_left <name> <value>`
+在线调整。需要临时退回接近 master 的手感时（不重新编译）：
+
+```zsh
+./run_teleop.zsh \
+  servo_max_tran_step_mm:=5.0 \
+  servo_trans_accel_mm_s2:=0.0 \
+  servo_singularity_slowdown:=false \
+  servo_min_period_ms:=8.0
+```
+
+**注意**：0.5 mm 死区和“发送成功后才推进参考”的机制保持不变，慢速运动仍可能出现
+0.5 mm 台阶。是否改死区由下面的 `deadband` 诊断数据决定，不要凭手感直接改。
+
+### 死区诊断行
+
+握住 Grip 且发生死区跳过时，CSV 约每秒多写一行 `kind=deadband`（表头不变）：
+
+| 列 | 含义 |
+| --- | --- |
+| `incr_x/y/z` | 当前未下发的增量（mm） |
+| `off_x/y/z` | 手柄相对握持原点的偏移（mm） |
+| `ret` | 本秒内被死区跳过的周期数 |
+
+`teleop_report.py` 只分析 `kind=="servo"`，报告不受影响。单独统计死区：
+
+```zsh
+awk -F, '$2=="deadband" {n++; s+=$24; d=sqrt($4*$4+$5*$5+$6*$6); if (d>m) m=d} \
+  END {printf "rows=%d skips=%d max_pending=%.2f mm\n", n, s, m}' demo/log/teleop/left_*.csv
+```
+
+### 上机验收
+
+1. 按钮回归：B 双臂切换、X/A 夹爪锁（锁定期间 Trigger 无效、解锁后首次变化立即生效）、
+   Trigger 线性、Grip 迟滞、y 限位、AMR 左手柄 Y/X。
+2. 动作段：① 5 mm/s 慢移往返 5 次 ② 快速 200 mm 移动 ③ 静止 30 s
+   ④ `use_rpy_ctrl:=true` 慢速转动 30 s ⑤ 顶 y 限位 ⑥ 松手/重握。
+3. 每段 `Ctrl-C` 后运行 `python3 demo/tools/teleop_report.py demo/log/teleop`，保存 CSV 和输出。
+4. 通过标准：`ALARM none`、`SEND overlap≈0`、J4/J6 无角速度尖峰、无 5 mm 级猛抽，
+   且按钮回归全部正常。
 
 ## 伺服记录与一页报告
 
