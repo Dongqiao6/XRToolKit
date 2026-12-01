@@ -179,6 +179,14 @@ rclcpp::Node::SharedPtr g_node;
 std::ofstream blackbox;
 double blackbox_flush_time = 0.0;
 
+// Deadband diagnostic: counts the servo_cartesian calls the 0.5 mm deadband
+// suppressed and remembers the pending (unsent) increment. Read-only: it never
+// changes the command path, and teleop_report.py ignores non-"servo" rows.
+int deadband_skip_count = 0;
+CartesianPose deadband_incr{};
+double deadband_off[3] = {0.0, 0.0, 0.0};
+double deadband_flush_time = 0.0;
+
 bool servo_hold(JAKAZuRobot &robot);
 bool servo_send_allowed(double now);
 
@@ -220,6 +228,29 @@ void blackbox_line(const char *kind, const char *reason, const CartesianPose &in
         blackbox.flush();
         blackbox_flush_time = t;
     }
+}
+
+// One CSV row per second while the deadband is suppressing commands. The row
+// carries the pending increment and the number of suppressed cycles, so a later
+// report can tell whether slow motion is still quantised into 0.5 mm steps.
+// Read-only: it never touches the servo command path.
+void flush_deadband_diagnostic()
+{
+    if (!gripped)
+    {
+        deadband_skip_count = 0;
+        return;
+    }
+    if (!blackbox.is_open() || deadband_skip_count == 0)
+        return;
+    const double now = steady_seconds();
+    if (deadband_flush_time != 0.0 && now - deadband_flush_time < 1.0)
+        return;
+    blackbox_line("deadband", "skip", deadband_incr,
+                  deadband_off[0], deadband_off[1], deadband_off[2],
+                  0.0, 0.0, 0.0, deadband_skip_count, false);
+    deadband_skip_count = 0;
+    deadband_flush_time = now;
 }
 
 template <class F>
@@ -715,7 +746,16 @@ void servo_cartesian(JAKAZuRobot &robot,
     double max_tran = std::max(std::fabs(incr.tran.x),
                       std::max(std::fabs(incr.tran.y), std::fabs(incr.tran.z)));
     if (max_tran < SERVO_TRAN_DEADBAND && !has_rotation_step)
+    {
+        ++deadband_skip_count;
+        deadband_incr.tran.x = incr.tran.x;
+        deadband_incr.tran.y = incr.tran.y;
+        deadband_incr.tran.z = incr.tran.z;
+        deadband_off[0] = ctrl_now.tran.x - ctrl_origin.tran.x;
+        deadband_off[1] = ctrl_now.tran.y - ctrl_origin.tran.y;
+        deadband_off[2] = ctrl_now.tran.z - ctrl_origin.tran.z;
         return;
+    }
 
     // Velocity clamp: scale translation to its per-cycle cap, preserving
     // direction. A fast handle swing moves the arm at the capped speed instead
@@ -894,6 +934,7 @@ void hold_stream_callback()
     if (!arm_ok || rearming)
         return;
     poll_servo_feedback();
+    flush_deadband_diagnostic();
 
     // Timer-driven servo: exactly one command per 8 ms window, whatever the ROS
     // message jitter is. The message-driven path is kept as a fallback.
