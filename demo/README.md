@@ -178,8 +178,9 @@ QUEST_IP=192.168.1.100 ./run_teleop.zsh
 | 跟踪门 | 默认 0（关闭）；开启后在机械臂落后命令点超过阈值时保持并丢弃积压 | `servo_max_track_error_mm` |
 | 定时驱动 | 默认关闭；`true` 时由 8 ms 定时器发命令 | `servo_timer_driven:=true` |
 
-前五个参数已暴露为 launch 参数，其余可用 `ros2 param set /rc_ctrl_left <name> <value>`
-在线调整。需要临时退回接近 master 的手感时（不重新编译）：
+表中的参数可以 `ros2 param set /rc_ctrl_left <name> <value>` 在线调整；前五个也已暴露为
+launch 参数。`servo_track_deadman_s`、`servo_feedback_enabled`、`servo_feedback_budget_us`
+只在启动时读取，不能在线改。需要临时退回接近 master 的手感时（不重新编译）：
 
 ```zsh
 ./run_teleop.zsh \

@@ -136,7 +136,7 @@ double servo_feedback_budget_us = 200.0;   // average us per 8 ms cycle
 bool servo_feedback_enabled = true;
 // Optional wrist-singularity slow down. The wrist is singular when J5 is 0 or
 // +-180 deg, and there the same Cartesian step asks for a much larger joint
-// step. Disabled by default: it is a mitigation, not a diagnosis.
+// step. Enabled by default: it is a mitigation, not a diagnosis.
 bool servo_singularity_slowdown = true;
 double servo_singularity_threshold_deg = 15.0;
 double servo_singularity_min_scale = 0.35;
