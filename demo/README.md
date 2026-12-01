@@ -172,14 +172,16 @@ QUEST_IP=192.168.1.100 ./run_teleop.zsh
 | 平移限速 | 每 8 ms 周期最多 2.0 mm（250 mm/s），快甩时超出的部分丢弃 | `servo_max_tran_step_mm`（0.1–5.0） |
 | 加速度限制 | 相邻两次发送的增量变化受 1500 mm/s² 约束，避免速度阶跃 | `servo_trans_accel_mm_s2:=0` |
 | 最小发送间隔 | 消息驱动下两条 `servo_p` 至少间隔 8.5 ms，窗口内第二条折叠到下一次 | `servo_min_period_ms`（≥8） |
-| 软绳 | 手柄相对握持原点的位移限制在 600 mm 球内 | `servo_leash_radius_mm:=0` |
+| 软绳 | 手柄相对握持原点的位移限制在 600 mm 球内 | `servo_leash_radius_mm`（设 `0` 关闭） |
 | 腕部奇异降速 | J5 距 0°/180° 15° 内时，步长最小缩到 35% | `servo_singularity_slowdown:=false` |
 | 姿态锥 | 默认 180°（不限制）；设小角度可冻结姿态、只跟位置 | `servo_max_rotation_deg` |
 | 跟踪门 | 默认 0（关闭）；开启后在机械臂落后命令点超过阈值时保持并丢弃积压 | `servo_max_track_error_mm` |
 | 定时驱动 | 默认关闭；`true` 时由 8 ms 定时器发命令 | `servo_timer_driven:=true` |
 
-表中的参数可以 `ros2 param set /rc_ctrl_left <name> <value>` 在线调整；前五个也已暴露为
-launch 参数。`servo_track_deadman_s`、`servo_feedback_enabled`、`servo_feedback_budget_us`
+表中的参数可以 `ros2 param set /rc_ctrl_left <name> <value>` 在线调整；
+`servo_max_tran_step_mm`、`servo_trans_accel_mm_s2`、`servo_singularity_slowdown`、
+`servo_timer_driven`、`servo_min_period_ms` 也已暴露为 launch 参数。
+`servo_track_deadman_s`、`servo_feedback_enabled`、`servo_feedback_budget_us`
 只在启动时读取，不能在线改。需要临时退回接近 master 的手感时（不重新编译）：
 
 ```zsh
@@ -189,6 +191,9 @@ launch 参数。`servo_track_deadman_s`、`servo_feedback_enabled`、`servo_feed
   servo_singularity_slowdown:=false \
   servo_min_period_ms:=8.0
 ```
+
+软绳仍是 600 mm（master 没有这一项）；需要时用
+`ros2 param set /rc_ctrl_left servo_leash_radius_mm 0` 关闭，它没有暴露成 launch 参数。
 
 **注意**：0.5 mm 死区和“发送成功后才推进参考”的机制保持不变，慢速运动仍可能出现
 0.5 mm 台阶。是否改死区由下面的 `deadband` 诊断数据决定，不要凭手感直接改。

@@ -187,6 +187,13 @@ CartesianPose deadband_incr{};
 double deadband_off[3] = {0.0, 0.0, 0.0};
 double deadband_flush_time = 0.0;
 
+// Last commanded TCP (mm). The hold rows carry it so the report's lag analysis
+// compares the measured TCP with the last commanded point instead of zero.
+double last_cmd_x = 0.0;
+double last_cmd_y = 0.0;
+double last_cmd_z = 0.0;
+bool last_cmd_valid = false;
+
 bool servo_hold(JAKAZuRobot &robot);
 bool servo_send_allowed(double now);
 
@@ -754,6 +761,10 @@ void servo_cartesian(JAKAZuRobot &robot,
         deadband_off[0] = ctrl_now.tran.x - ctrl_origin.tran.x;
         deadband_off[1] = ctrl_now.tran.y - ctrl_origin.tran.y;
         deadband_off[2] = ctrl_now.tran.z - ctrl_origin.tran.z;
+        // Write here, not from the 8 ms timer: a later send can consume this
+        // increment, and the row would then report a value that is no longer
+        // pending. The 1 s gate inside keeps the rate at about one row/s.
+        flush_deadband_diagnostic();
         return;
     }
 
@@ -781,6 +792,10 @@ void servo_cartesian(JAKAZuRobot &robot,
     const double cmd_x = arm_tcp_at_grip.tran.x + off_x;
     const double cmd_y = arm_tcp_at_grip.tran.y + off_y;
     const double cmd_z = arm_tcp_at_grip.tran.z + off_z;
+    last_cmd_x = cmd_x;
+    last_cmd_y = cmd_y;
+    last_cmd_z = cmd_z;
+    last_cmd_valid = true;
 
     // Tracking gate: withhold the increment while the arm is measurably behind
     // the commanded point. ctrl_prev is deliberately NOT advanced, so the
@@ -912,6 +927,10 @@ bool servo_hold(JAKAZuRobot &robot)
     int ret = robot.servo_p(&hold, MoveMode::INCR);
     if (ret != 0)
     {
+        blackbox_line("servo", "hold_failed", hold, 0.0, 0.0, 0.0,
+                      last_cmd_valid ? last_cmd_x : 0.0,
+                      last_cmd_valid ? last_cmd_y : 0.0,
+                      last_cmd_valid ? last_cmd_z : 0.0, ret, true);
         if (debug)
         {
             RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"),
@@ -919,7 +938,17 @@ bool servo_hold(JAKAZuRobot &robot)
         }
         return false;
     }
+    // The hold owns this interpolation window: the next guided send must wait
+    // for the minimum spacing instead of landing inside it.
+    last_servo_send = steady_seconds();
     guard_accel.reset();
+    // Only log the hold point when a command point is known: a zero cmd column
+    // would make the report's lag analysis see a false 300 mm lag while holding.
+    if (last_cmd_valid)
+    {
+        blackbox_line("servo", "hold", hold, 0.0, 0.0, 0.0,
+                      last_cmd_x, last_cmd_y, last_cmd_z, ret, true);
+    }
     return true;
 }
 
@@ -934,7 +963,6 @@ void hold_stream_callback()
     if (!arm_ok || rearming)
         return;
     poll_servo_feedback();
-    flush_deadband_diagnostic();
 
     // Timer-driven servo: exactly one command per 8 ms window, whatever the ROS
     // message jitter is. The message-driven path is kept as a fallback.
@@ -1092,6 +1120,10 @@ void rearm_worker()
         {
             arm_tcp_y_at_grip = tcp_at_grip.tran.y;
             arm_tcp_at_grip = tcp_at_grip;
+            last_cmd_x = tcp_at_grip.tran.x;
+            last_cmd_y = tcp_at_grip.tran.y;
+            last_cmd_z = tcp_at_grip.tran.z;
+            last_cmd_valid = true;
         }
         // Every Grip press starts a clean governor epoch: no inherited velocity
         // and a fresh chance for the tracking gate.
@@ -1497,6 +1529,9 @@ int main(int argc, char *argv[])
    if (!std::isfinite(servo_max_rotation_deg) ||
        servo_max_rotation_deg < 0.0 || servo_max_rotation_deg > 180.0)
        servo_max_rotation_deg = 180.0;
+   if (!std::isfinite(servo_min_period_s) || servo_min_period_s < 0.008 ||
+       servo_min_period_s > 0.060)
+       servo_min_period_s = 0.0085;
 
    if (!blackbox_dir.empty())
    {
