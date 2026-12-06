@@ -8,6 +8,7 @@
 #include <cmath>
 #include <memory>
 #include <mutex>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -21,6 +22,7 @@
 #include "jaka_driver/jktypes.h"
 #include "jaka_driver/orientation_math.hpp"
 #include "jaka_driver/pgi140_gripper.hpp"
+#include "jaka_driver/servo_guard.hpp"
 
 using namespace std;
 
@@ -111,30 +113,89 @@ bool enable_y_limit = true; // true = clamp arm TCP y to its workspace range
 bool arm_is_right = false;  // mirror of arm_name == "right"
 double arm_tcp_y_at_grip = 0.0; // arm's absolute TCP y captured at grip press (mm)
 bool arm_tcp_valid = false;     // whether the grip-time TCP read succeeded
-CartesianPose arm_tcp_at_grip_pose{}; // full TCP pose captured at grip press (mm)
 
-// Lightweight on-disk black box. Every servo_p call writes the commanded
-// increment, command point, sampled TCP, six joint angles, controller error
-// code and SDK return value. Recording is observational only: opening or
-// writing the file can never change the control path.
-std::ofstream blackbox;
-double blackbox_flush_time = 0.0;
-CartesianPose actual_tcp{};
-JointValue actual_joints{};
-bool feedback_valid = false;
+// ---------------------------------------------------------------------------
+// Conservative servo governors. They sit between the hand mapping and
+// servo_p(INCR) and can only ever make the command smaller or later:
+//   leash : clamp the accumulated hand offset to a sphere round the grip point
+//   accel : bound how fast the per-cycle increment may change (mm/s^2)
+//   gate  : withhold new increments while the arm is measurably behind
+// Each one is switchable at runtime with `ros2 param set`; 0 disables it.
+// The gate is closed loop, so it stays off unless the measured SDK feedback
+// calls fit comfortably inside one 8 ms servo cycle.
+// ---------------------------------------------------------------------------
+double servo_leash_radius_mm = 600.0;
+double servo_trans_accel_mm_s2 = 1500.0;
+// Tracking gate. OFF by default and kept only as an experiment: it compares the
+// dead reckoned command point with the measured TCP, and under INCR servo the
+// command point is always ahead of the arm, so a small threshold self latches.
+// When enabled it now drops the pending motion instead of dumping it on release.
+double servo_max_track_error_mm = 0.0;
+double servo_track_deadman_s = 2.0;
+double servo_feedback_budget_us = 200.0;   // average us per 8 ms cycle
+bool servo_feedback_enabled = true;
+// Optional wrist-singularity slow down. The wrist is singular when J5 is 0 or
+// +-180 deg, and there the same Cartesian step asks for a much larger joint
+// step. Enabled by default: it is a mitigation, not a diagnosis.
+bool servo_singularity_slowdown = true;
+double servo_singularity_threshold_deg = 15.0;
+double servo_singularity_min_scale = 0.35;
+double servo_max_rotation_deg = 180.0;  // posture lock cone; 180 = unlocked
+bool actual_joints_valid = false;
+double actual_joints_time = 0.0;
+// The controller opens one step_num*8 ms interpolation window per servo_p call.
+// A second command inside that window is reported as a continuous servo command
+// and the step is dropped, so the message driven path keeps a minimum spacing.
+double servo_min_period_s = 0.0085;
+bool servo_timer_driven = false;  // true: one command per window from the timer
+double last_servo_send = 0.0;
+constexpr double PI_D = 3.14159265358979323846;
+// Max translation per 8 ms servo cycle. The old 5.0 mm/cycle value is 625 mm/s,
+// not the 125 mm/s its comment claimed, and that slew is what pushed joint 3
+// past the controller's position-deviation window near the offending pose.
+// 2.0 mm/cycle = 250 mm/s: half of the old cap, twice the fix branch's 125 mm/s.
+// Live-tunable with servo_max_tran_step_mm.
+double servo_max_tran_step = 2.0;
+jaka_guard::AccelState guard_accel;
+
+constexpr double SERVO_CYCLE_S = 0.008;
+CartesianPose arm_tcp_at_grip{};   // commanded TCP captured at the Grip press
+CartesianPose actual_tcp{};        // get_actual_tcp_position()
+JointValue actual_joints{};        // get_actual_joint_position()
+bool actual_tcp_valid = false;
+double actual_tcp_time = 0.0;
 double last_feedback_us = 0.0;
-int last_errcode = 0;
-int feedback_source = 0;
 bool feedback_polling = false;
 int feedback_stride = 1;
 unsigned long feedback_tick = 0;
 bool status_polling = false;
 int status_stride = 13;
 unsigned long status_tick = 0;
+int last_errcode = 0;
+double track_hold_since = -1.0;
+bool track_gate_gave_up = false;
+rclcpp::Node::SharedPtr g_node;
+
+std::ofstream blackbox;
+double blackbox_flush_time = 0.0;
+
+// Deadband diagnostic: counts the servo_cartesian calls the 0.5 mm deadband
+// suppressed and remembers the pending (unsent) increment. Read-only: it never
+// changes the command path, and teleop_report.py ignores non-"servo" rows.
+int deadband_skip_count = 0;
+CartesianPose deadband_incr{};
+double deadband_off[3] = {0.0, 0.0, 0.0};
+double deadband_flush_time = 0.0;
+
+// Last commanded TCP (mm). The hold rows carry it so the report's lag analysis
+// compares the measured TCP with the last commanded point instead of zero.
 double last_cmd_x = 0.0;
 double last_cmd_y = 0.0;
 double last_cmd_z = 0.0;
 bool last_cmd_valid = false;
+
+bool servo_hold(JAKAZuRobot &robot);
+bool servo_send_allowed(double now);
 
 double steady_seconds()
 {
@@ -142,6 +203,9 @@ double steady_seconds()
         std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
+// Black box: one row per servo cycle plus event rows, so an alarm can be
+// replayed afterwards. It never changes control behaviour and every failure to
+// open or write it is non-fatal.
 void blackbox_header()
 {
     blackbox << "t,kind,reason,incr_x,incr_y,incr_z,off_x,off_y,off_z,"
@@ -160,8 +224,8 @@ void blackbox_line(const char *kind, const char *reason, const CartesianPose &in
              << ',' << incr.tran.x << ',' << incr.tran.y << ',' << incr.tran.z
              << ',' << ox << ',' << oy << ',' << oz
              << ',' << cx << ',' << cy << ',' << cz
-             << ',' << actual_tcp.tran.x << ',' << actual_tcp.tran.y
-             << ',' << actual_tcp.tran.z << ',' << (feedback_valid ? 1 : 0);
+             << ',' << actual_tcp.tran.x << ',' << actual_tcp.tran.y << ',' << actual_tcp.tran.z
+             << ',' << (actual_tcp_valid ? 1 : 0);
     for (int i = 0; i < 6; ++i)
         blackbox << ',' << actual_joints.jVal[i];
     blackbox << ',' << last_errcode << ',' << ret << ',' << (held ? 1 : 0)
@@ -171,6 +235,29 @@ void blackbox_line(const char *kind, const char *reason, const CartesianPose &in
         blackbox.flush();
         blackbox_flush_time = t;
     }
+}
+
+// One CSV row per second while the deadband is suppressing commands. The row
+// carries the pending increment and the number of suppressed cycles, so a later
+// report can tell whether slow motion is still quantised into 0.5 mm steps.
+// Read-only: it never touches the servo command path.
+void flush_deadband_diagnostic()
+{
+    if (!gripped)
+    {
+        deadband_skip_count = 0;
+        return;
+    }
+    if (!blackbox.is_open() || deadband_skip_count == 0)
+        return;
+    const double now = steady_seconds();
+    if (deadband_flush_time != 0.0 && now - deadband_flush_time < 1.0)
+        return;
+    blackbox_line("deadband", "skip", deadband_incr,
+                  deadband_off[0], deadband_off[1], deadband_off[2],
+                  0.0, 0.0, 0.0, deadband_skip_count, false);
+    deadband_skip_count = 0;
+    deadband_flush_time = now;
 }
 
 template <class F>
@@ -184,34 +271,45 @@ double measure_us(F call, int repeats)
     return dt / static_cast<double>(repeats);
 }
 
-// Some controllers do not implement get_actual_*; others return everything in
-// get_robot_status. Measure both once and use the working, affordable source.
-void calibrate_blackbox_feedback()
+// Measure the real cost of every candidate feedback getter once, then pick the
+// cheapest one that actually returns data. get_actual_* is not available on
+// every controller, and get_robot_status() returns TCP, the six joints and the
+// error code in a single call, so it is often both cheaper and more complete.
+// 0 = none, 1 = get_actual_tcp_position + get_actual_joint_position,
+// 2 = get_robot_status.
+int feedback_source = 0;
+
+void calibrate_servo_feedback()
 {
     feedback_polling = false;
     status_polling = false;
     feedback_source = 0;
-    if (!blackbox.is_open() || !arm_ok)
+    if (!servo_feedback_enabled)
+    {
+        RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"),
+                    "[%s] servo_feedback_enabled=false: tracking gate and alarm log are off",
+                    arm_name.c_str());
         return;
+    }
 
     CartesianPose tcp{};
     JointValue joints{};
-    RobotStatus status{};
-    RobotStatus_simple simple{};
+    RobotStatus big{};
+    RobotStatus_simple status{};
     const bool tcp_ok = (robot.get_actual_tcp_position(&tcp) == 0);
     const bool joint_ok = (robot.get_actual_joint_position(&joints) == 0);
-    const bool status_ok = (robot.get_robot_status(&status) == 0);
+    const bool big_ok = (robot.get_robot_status(&big) == 0);
     const double tcp_us = measure_us([&]() {robot.get_actual_tcp_position(&tcp);}, 20);
     const double joint_us = measure_us([&]() {robot.get_actual_joint_position(&joints);}, 20);
-    const double status_us = measure_us([&]() {robot.get_robot_status(&status);}, 10);
-    const double simple_us = measure_us([&]() {robot.get_robot_status_simple(&simple);}, 10);
+    const double big_us = measure_us([&]() {robot.get_robot_status(&big);}, 10);
+    const double status_us = measure_us([&]() {robot.get_robot_status_simple(&status);}, 10);
     const double pair_us = tcp_us + joint_us;
 
     double motion_us = 0.0;
-    if (status_ok && (!tcp_ok || !joint_ok || status_us <= pair_us))
+    if (big_ok && (!tcp_ok || !joint_ok || big_us <= pair_us))
     {
         feedback_source = 2;
-        motion_us = status_us;
+        motion_us = big_us;
     }
     else if (tcp_ok && joint_ok)
     {
@@ -219,58 +317,65 @@ void calibrate_blackbox_feedback()
         motion_us = pair_us;
     }
 
+    // A blocking getter inside the servo thread delays the next servo_p call, so
+    // the decimation is chosen for the average overhead per cycle, not for a
+    // "looks fast enough" threshold.
     feedback_stride = std::max(1, std::min(8,
-        static_cast<int>(std::ceil(motion_us / 200.0))));
-    feedback_polling = feedback_source != 0 && motion_us <= 4000.0;
+        static_cast<int>(std::ceil(motion_us / servo_feedback_budget_us))));
+    feedback_polling = (feedback_source != 0) && (motion_us <= 4000.0);
     status_stride = std::max(13, std::min(200,
-        static_cast<int>(std::ceil(simple_us / 100.0))));
-    status_polling = simple_us <= 10000.0;
+        static_cast<int>(std::ceil(status_us / 100.0))));
+    status_polling = (status_us <= 10000.0);
 
     RCLCPP_INFO(rclcpp::get_logger("rc_ctrl"),
-                "[%s] black box feedback: status=%.0fus(ok=%d) actual=%.0fus(ok=%d) "
-                "joints=%.0fus(ok=%d) simple=%.0fus(ok=%d) source=%s every %d call(s)",
-                arm_name.c_str(), status_us, status_ok ? 1 : 0, tcp_us,
-                tcp_ok ? 1 : 0, joint_us, joint_ok ? 1 : 0, simple_us,
-                status_polling ? 1 : 0,
-                feedback_source == 2 ? "robot_status" :
-                    (feedback_source == 1 ? "actual_*" : "none"),
-                feedback_stride);
+                "[%s] feedback calibration: actual_tcp=%.0fus(ok=%d) actual_joints=%.0fus(ok=%d) "
+                "robot_status=%.0fus(ok=%d) simple=%.0fus",
+                arm_name.c_str(), tcp_us, tcp_ok ? 1 : 0, joint_us, joint_ok ? 1 : 0,
+                big_us, big_ok ? 1 : 0, status_us);
+    RCLCPP_INFO(rclcpp::get_logger("rc_ctrl"),
+                "[%s] feedback source=%s every %d cycle(s) (%.0f us/cycle), "
+                "gate=%s, alarm log=%s every %d cycle(s)",
+                arm_name.c_str(),
+                feedback_source == 2 ? "robot_status" : (feedback_source == 1 ? "actual_*" : "none"),
+                feedback_stride, feedback_polling ? motion_us / feedback_stride : 0.0,
+                feedback_polling ? "on" : "off",
+                status_polling ? "on" : "off", status_stride);
     if (!feedback_polling)
-    {
         RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"),
-                    "[%s] black box cannot sample TCP/joints without delaying servo; "
-                    "commands and alarms will still be recorded",
-                    arm_name.c_str());
-    }
+                    "[%s] no affordable motion feedback (robot_status=%.0fus ok=%d, "
+                    "actual=%.0fus ok=%d/%d); tracking gate and singularity slow down "
+                    "stay off", arm_name.c_str(), big_us, big_ok ? 1 : 0,
+                    pair_us, tcp_ok ? 1 : 0, joint_ok ? 1 : 0);
 }
 
-void poll_blackbox_feedback()
+// Poll the measured state and the controller alarm code, at the decimation the
+// calibration chose. Called from the 8 ms timer, in the same thread as servo_p.
+void poll_servo_feedback()
 {
-    if (!blackbox.is_open() || !arm_ok || rearming)
-        return;
-
-    if (feedback_polling &&
-        (++feedback_tick % static_cast<unsigned long>(feedback_stride) == 0))
+    if (feedback_polling && (++feedback_tick % static_cast<unsigned long>(feedback_stride) == 0))
     {
         const double t0 = steady_seconds();
         if (feedback_source == 2)
         {
-            RobotStatus status{};
-            if (robot.get_robot_status(&status) == 0)
+            RobotStatus st{};
+            if (robot.get_robot_status(&st) == 0)
             {
-                actual_tcp.tran.x = status.cartesiantran_position[0];
-                actual_tcp.tran.y = status.cartesiantran_position[1];
-                actual_tcp.tran.z = status.cartesiantran_position[2];
-                actual_tcp.rpy.rx = status.cartesiantran_position[3];
-                actual_tcp.rpy.ry = status.cartesiantran_position[4];
-                actual_tcp.rpy.rz = status.cartesiantran_position[5];
+                actual_tcp.tran.x = st.cartesiantran_position[0];
+                actual_tcp.tran.y = st.cartesiantran_position[1];
+                actual_tcp.tran.z = st.cartesiantran_position[2];
+                actual_tcp.rpy.rx = st.cartesiantran_position[3];
+                actual_tcp.rpy.ry = st.cartesiantran_position[4];
+                actual_tcp.rpy.rz = st.cartesiantran_position[5];
                 for (int i = 0; i < 6; ++i)
-                    actual_joints.jVal[i] = status.joint_position[i];
-                feedback_valid = true;
+                    actual_joints.jVal[i] = st.joint_position[i];
+                actual_tcp_valid = true;
+                actual_joints_valid = true;
+                actual_tcp_time = actual_joints_time = steady_seconds();
             }
             else
             {
-                feedback_valid = false;
+                actual_tcp_valid = false;
+                actual_joints_valid = false;
             }
         }
         else if (feedback_source == 1)
@@ -278,29 +383,147 @@ void poll_blackbox_feedback()
             CartesianPose tcp{};
             JointValue joints{};
             const int ret_tcp = robot.get_actual_tcp_position(&tcp);
-            const int ret_joints = robot.get_actual_joint_position(&joints);
+            const int ret_joint = robot.get_actual_joint_position(&joints);
+            actual_tcp_valid = (ret_tcp == 0);
             if (ret_tcp == 0)
                 actual_tcp = tcp;
-            if (ret_joints == 0)
+            actual_joints_valid = (ret_joint == 0);
+            if (ret_joint == 0)
                 actual_joints = joints;
-            feedback_valid = ret_tcp == 0 && ret_joints == 0;
+            actual_tcp_time = actual_joints_time = steady_seconds();
         }
         last_feedback_us = (steady_seconds() - t0) * 1e6;
     }
 
-    if (status_polling &&
-        (++status_tick % static_cast<unsigned long>(status_stride) == 0))
+    if (status_polling && (++status_tick % static_cast<unsigned long>(status_stride) == 0))
     {
-        RobotStatus_simple simple{};
-        if (robot.get_robot_status_simple(&simple) == 0 &&
-            simple.errcode != last_errcode)
+        RobotStatus_simple status{};
+        if (robot.get_robot_status_simple(&status) == 0)
         {
-            last_errcode = simple.errcode;
-            CartesianPose none{};
-            blackbox_line("event", last_errcode != 0 ? "alarm" : "alarm_cleared",
-                          none, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, false);
-            blackbox.flush();
+            const int errcode = status.errcode;
+            if (errcode != last_errcode)
+            {
+                size_t msg_len = 0;
+                while (msg_len < sizeof(status.errmsg) && status.errmsg[msg_len] != '\0')
+                    ++msg_len;
+                const std::string msg(status.errmsg, msg_len);
+                CartesianPose none{};
+                if (errcode != 0)
+                    RCLCPP_ERROR(rclcpp::get_logger("rc_ctrl"),
+                                 "[%s] CONTROLLER ALARM errcode=%d (0x%X) msg='%s'",
+                                 arm_name.c_str(), errcode, static_cast<unsigned>(errcode),
+                                 msg.c_str());
+                else
+                    RCLCPP_INFO(rclcpp::get_logger("rc_ctrl"),
+                                "[%s] controller alarm cleared (was %d)",
+                                arm_name.c_str(), last_errcode);
+                last_errcode = errcode;
+                blackbox_line("event", errcode != 0 ? "alarm" : "alarm_cleared", none,
+                              0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, false);
+                if (blackbox.is_open())
+                    blackbox.flush();
+            }
         }
+    }
+}
+
+// Re-read the governor limits so they can be changed with `ros2 param set`
+// while the node runs. Invalid values are ignored, never applied.
+void refresh_governor_params()
+{
+    if (!g_node)
+        return;
+    double value = 0.0;
+    if (g_node->get_parameter("servo_max_tran_step_mm", value) &&
+        std::isfinite(value) && value > 0.0 && value <= 5.0)
+        servo_max_tran_step = value;
+    if (g_node->get_parameter("servo_leash_radius_mm", value) &&
+        std::isfinite(value) && value >= 0.0)
+        servo_leash_radius_mm = value;
+    if (g_node->get_parameter("servo_trans_accel_mm_s2", value) &&
+        std::isfinite(value) && value >= 0.0)
+        servo_trans_accel_mm_s2 = value;
+    if (g_node->get_parameter("servo_max_track_error_mm", value) &&
+        std::isfinite(value) && value >= 0.0)
+        servo_max_track_error_mm = value;
+    if (g_node->get_parameter("servo_singularity_threshold_deg", value) &&
+        std::isfinite(value) && value >= 0.0 && value < 90.0)
+        servo_singularity_threshold_deg = value;
+    if (g_node->get_parameter("servo_singularity_min_scale", value) &&
+        std::isfinite(value) && value > 0.0 && value <= 1.0)
+        servo_singularity_min_scale = value;
+    if (g_node->get_parameter("servo_max_rotation_deg", value) &&
+        std::isfinite(value) && value >= 0.0 && value <= 180.0)
+        servo_max_rotation_deg = value;
+    bool flag = false;
+    if (g_node->get_parameter("servo_singularity_slowdown", flag))
+        servo_singularity_slowdown = flag;
+    if (g_node->get_parameter("servo_timer_driven", flag))
+        servo_timer_driven = flag;
+    if (g_node->get_parameter("servo_min_period_ms", value) &&
+        std::isfinite(value) && value >= 8.0 && value <= 60.0)
+        servo_min_period_s = value / 1000.0;
+}
+
+// Angle to the nearest wrist singularity, in radians. JAKA reports joint values
+// in radians (jktypes.h), so |J5| itself is the measure once wrapped.
+double wrist_singularity_angle()
+{
+    double j5 = actual_joints.jVal[4];
+    if (!std::isfinite(j5))
+        return 0.0;
+    double wrapped = std::fmod(j5, 2.0 * PI_D);
+    if (wrapped < 0.0)
+        wrapped += 2.0 * PI_D;
+    const double to_zero = std::min(wrapped, 2.0 * PI_D - wrapped);
+    const double to_pi = std::fabs(wrapped - PI_D);
+    return std::min(to_zero, to_pi);
+}
+
+double singularity_scale()
+{
+    const double threshold = servo_singularity_threshold_deg * PI_D / 180.0;
+    if (!(threshold > 0.0))
+        return 1.0;
+    const double ratio = std::sin(wrist_singularity_angle()) / std::sin(threshold);
+    return std::max(servo_singularity_min_scale, std::min(1.0, ratio));
+}
+
+// One-shot readout of the controller configuration. This is diagnostic only:
+// a wrong payload or a TCP that does not match the real tool is one of the few
+// things that produce a load dependent joint deviation alarm.
+void log_robot_configuration()
+{
+    char version[256] = {0};
+    int tool_id = -1;
+    int user_id = -1;
+    PayLoad payload{};
+    JointValue joints{};
+    const int ret_version = robot.get_sdk_version(version);
+    const int ret_tool = robot.get_tool_id(&tool_id);
+    const int ret_user = robot.get_user_frame_id(&user_id);
+    const int ret_payload = robot.get_payload(&payload);
+    const int ret_joints = robot.get_actual_joint_position(&joints);
+
+    RCLCPP_INFO(rclcpp::get_logger("rc_ctrl"),
+                "[%s] controller: sdk='%s'(ret=%d) tool=%d(ret=%d) user=%d(ret=%d)",
+                arm_name.c_str(), version, ret_version, tool_id, ret_tool,
+                user_id, ret_user);
+    RCLCPP_INFO(rclcpp::get_logger("rc_ctrl"),
+                "[%s] payload: mass=%.3f kg centroid=(%.1f,%.1f,%.1f) mm (ret=%d); "
+                "a zero or stale payload makes gravity compensation wrong and "
+                "shows up as a load dependent joint deviation alarm",
+                arm_name.c_str(), payload.mass, payload.centroid.x, payload.centroid.y,
+                payload.centroid.z, ret_payload);
+    if (ret_joints == 0)
+    {
+        actual_joints = joints;
+        RCLCPP_INFO(rclcpp::get_logger("rc_ctrl"),
+                    "[%s] joints(rad): %.4f %.4f %.4f %.4f %.4f %.4f -> J5 is %.1f deg "
+                    "from the wrist singularity",
+                    arm_name.c_str(), joints.jVal[0], joints.jVal[1], joints.jVal[2],
+                    joints.jVal[3], joints.jVal[4], joints.jVal[5],
+                    wrist_singularity_angle() * 180.0 / PI_D);
     }
 }
 
@@ -330,7 +553,6 @@ bool pose_to_ctrl(const geometry_msgs::msg::PoseStamped &msg,
 // Per-cycle Cartesian servo limits. servo_p is fed one increment per 8 ms
 // interpolation cycle.
 constexpr double SERVO_TRAN_DEADBAND = 0.5;   // mm: ignore smaller translation deltas
-constexpr double SERVO_MAX_TRAN_STEP = 5.0;   // mm per cycle (~125 mm/s)
 constexpr double Y_LIMIT_MM = 110.0;         // workspace y boundary: left > -110, right < +110
 
 // Drive one arm to track the controller's displacement since grip press, in
@@ -346,13 +568,34 @@ constexpr double Y_LIMIT_MM = 110.0;         // workspace y boundary: left > -11
 // frame. We maintain the cumulative rotation actually sent to the robot, so a
 // per-cycle speed clamp does not silently discard part of a fast hand rotation.
 void servo_cartesian(JAKAZuRobot &robot,
-                     const geometry_msgs::msg::PoseStamped::SharedPtr msg,
+                     const geometry_msgs::msg::PoseStamped &msg,
                      const CtrlPose &ctrl_origin,
                      CtrlPose &ctrl_prev,
                      const char *arm_name)
 {
+    refresh_governor_params();
+
+    // Per-cycle command caps. The optional singularity term shrinks both the
+    // translation and the rotation step when J5 approaches 0 or +-180 deg, where
+    // the same Cartesian command costs a much larger joint motion.
+    double step_cap = servo_max_tran_step;
+    double rot_cap = rotation_max_step;
+    if (servo_singularity_slowdown && actual_joints_valid &&
+        steady_seconds() - actual_joints_time <= 0.3)
+    {
+        const double scale = singularity_scale();
+        step_cap *= scale;
+        rot_cap *= scale;
+        static int sing_count = 0;
+        if (scale < 0.999 && ++sing_count % 50 == 0)
+            RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"),
+                        "[%s] near wrist singularity: J5 is %.1f deg from 0/180, "
+                        "step scaled to %.0f%%", arm_name,
+                        wrist_singularity_angle() * 180.0 / PI_D, scale * 100.0);
+    }
+
     CtrlPose ctrl_now;
-    if (!pose_to_ctrl(*msg, ctrl_now))
+    if (!pose_to_ctrl(msg, ctrl_now))
     {
         if (debug)
         {
@@ -375,6 +618,28 @@ void servo_cartesian(JAKAZuRobot &robot,
             ctrl_now.tran.y = ctrl_origin.tran.y + (Y_LIMIT_MM - arm_tcp_y_at_grip);
         else if (!arm_is_right && pred_y < -Y_LIMIT_MM)
             ctrl_now.tran.y = ctrl_origin.tran.y + (-Y_LIMIT_MM - arm_tcp_y_at_grip);
+    }
+
+    // Leash: keep the hand displacement since the Grip press inside a sphere.
+    // It is a relative displacement, so it needs no frame calibration and cannot
+    // fight the y-limit; it only stops the operator from asking for a target the
+    // arm cannot reach.
+    if (servo_leash_radius_mm > 0.0)
+    {
+        double off_x = ctrl_now.tran.x - ctrl_origin.tran.x;
+        double off_y = ctrl_now.tran.y - ctrl_origin.tran.y;
+        double off_z = ctrl_now.tran.z - ctrl_origin.tran.z;
+        if (jaka_guard::clamp_sphere(servo_leash_radius_mm, off_x, off_y, off_z))
+        {
+            ctrl_now.tran.x = ctrl_origin.tran.x + off_x;
+            ctrl_now.tran.y = ctrl_origin.tran.y + off_y;
+            ctrl_now.tran.z = ctrl_origin.tran.z + off_z;
+            static int leash_count = 0;
+            if (++leash_count % 50 == 0)
+                RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"),
+                            "[%s] leash: hand offset clamped to %.0f mm",
+                            arm_name, servo_leash_radius_mm);
+        }
     }
 
     CartesianPose incr;
@@ -404,6 +669,22 @@ void servo_cartesian(JAKAZuRobot &robot,
                 desired_rotation, desired_angle * rotation_scale);
         }
 
+        // Posture lock: keep the commanded tool orientation inside a cone round
+        // the Grip press posture. 180 deg (default) means no limit, 0 freezes the
+        // orientation completely. Freezing it removes the rotation command that
+        // drives J4/J6 through the wrist singularity; the wrist then only moves
+        // as far as the geometry of the translation requires.
+        if (servo_max_rotation_deg < 179.0)
+        {
+            const double limit = servo_max_rotation_deg * PI_D / 180.0;
+            const double angle = jaka_teleop::quat_rotation_angle(desired_rotation);
+            if (angle > limit)
+            {
+                desired_rotation =
+                    jaka_teleop::quat_scaled_to_angle(desired_rotation, limit);
+            }
+        }
+
         // Rotation which has not yet reached the robot.
         Quaternion remaining_rotation = jaka_teleop::quat_multiply(
             desired_rotation,
@@ -416,7 +697,7 @@ void servo_cartesian(JAKAZuRobot &robot,
         if (remaining_angle >= rotation_deadband && rotation_gain > 0.0)
         {
             const double requested_step = remaining_angle * rotation_gain;
-            const double applied_step = std::min(requested_step, rotation_max_step);
+            const double applied_step = std::min(requested_step, rot_cap);
             rotation_step = jaka_teleop::quat_scaled_to_angle(
                 remaining_rotation, applied_step);
             has_rotation_step = applied_step > 1e-6;
@@ -472,46 +753,110 @@ void servo_cartesian(JAKAZuRobot &robot,
     double max_tran = std::max(std::fabs(incr.tran.x),
                       std::max(std::fabs(incr.tran.y), std::fabs(incr.tran.z)));
     if (max_tran < SERVO_TRAN_DEADBAND && !has_rotation_step)
+    {
+        ++deadband_skip_count;
+        deadband_incr.tran.x = incr.tran.x;
+        deadband_incr.tran.y = incr.tran.y;
+        deadband_incr.tran.z = incr.tran.z;
+        deadband_off[0] = ctrl_now.tran.x - ctrl_origin.tran.x;
+        deadband_off[1] = ctrl_now.tran.y - ctrl_origin.tran.y;
+        deadband_off[2] = ctrl_now.tran.z - ctrl_origin.tran.z;
+        // Write here, not from the 8 ms timer: a later send can consume this
+        // increment, and the row would then report a value that is no longer
+        // pending. The 1 s gate inside keeps the rate at about one row/s.
+        flush_deadband_diagnostic();
         return;
+    }
 
     // Velocity clamp: scale translation to its per-cycle cap, preserving
     // direction. A fast handle swing moves the arm at the capped speed instead
     // of commanding an overspeed Cartesian move.
-    if (max_tran > SERVO_MAX_TRAN_STEP)
+    if (max_tran > step_cap)
     {
-        double s = SERVO_MAX_TRAN_STEP / max_tran;
+        double s = step_cap / max_tran;
         incr.tran.x *= s;
         incr.tran.y *= s;
         incr.tran.z *= s;
     }
 
-    poll_blackbox_feedback();
+    // Acceleration limit: bound how fast the per-cycle increment may change, so
+    // a sudden handle motion cannot ask the controller for a velocity step.
+    jaka_guard::limit_accel(servo_trans_accel_mm_s2, SERVO_CYCLE_S, guard_accel,
+                            incr.tran.x, incr.tran.y, incr.tran.z);
+
+    // Commanded TCP = grip TCP + accumulated hand offset. Rotation happens about
+    // the TCP, so it does not move this point.
     const double off_x = ctrl_now.tran.x - ctrl_origin.tran.x;
     const double off_y = ctrl_now.tran.y - ctrl_origin.tran.y;
     const double off_z = ctrl_now.tran.z - ctrl_origin.tran.z;
-    double cmd_x = 0.0;
-    double cmd_y = 0.0;
-    double cmd_z = 0.0;
-    if (arm_tcp_valid)
+    const double cmd_x = arm_tcp_at_grip.tran.x + off_x;
+    const double cmd_y = arm_tcp_at_grip.tran.y + off_y;
+    const double cmd_z = arm_tcp_at_grip.tran.z + off_z;
+    last_cmd_x = cmd_x;
+    last_cmd_y = cmd_y;
+    last_cmd_z = cmd_z;
+    last_cmd_valid = true;
+
+    // Tracking gate: withhold the increment while the arm is measurably behind
+    // the commanded point. ctrl_prev is deliberately NOT advanced, so the
+    // pending motion collapses onto the current hand pose instead of queueing.
+    bool held = false;
+    double behind = -1.0;
+    const double now_s = steady_seconds();
+    // A decimated poll is still usable, so the staleness window follows the
+    // measured step count instead of a fixed 50 ms.
+    const double feedback_max_age_s = 0.02 + SERVO_CYCLE_S * feedback_stride * 3.0;
+    if (servo_max_track_error_mm > 0.0 && actual_tcp_valid && arm_tcp_valid &&
+        !track_gate_gave_up && now_s - actual_tcp_time <= feedback_max_age_s)
     {
-        cmd_x = arm_tcp_at_grip_pose.tran.x + off_x;
-        cmd_y = arm_tcp_at_grip_pose.tran.y + off_y;
-        cmd_z = arm_tcp_at_grip_pose.tran.z + off_z;
-        last_cmd_valid = true;
+        behind = jaka_guard::distance_mm(
+            cmd_x, cmd_y, cmd_z, actual_tcp.tran.x, actual_tcp.tran.y, actual_tcp.tran.z);
+        if (behind > servo_max_track_error_mm)
+        {
+            if (track_hold_since < 0.0)
+                track_hold_since = now_s;
+            if (now_s - track_hold_since > servo_track_deadman_s)
+            {
+                track_gate_gave_up = true;
+                RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"),
+                            "[%s] tracking gate gave up: arm stayed %.1f mm behind for "
+                            "%.1f s; release and press Grip to re-arm the gate",
+                            arm_name, behind, servo_track_deadman_s);
+            }
+            else
+            {
+                held = true;
+            }
+        }
+        else
+        {
+            track_hold_since = -1.0;
+        }
     }
-    else if (feedback_valid)
+    else
     {
-        cmd_x = actual_tcp.tran.x;
-        cmd_y = actual_tcp.tran.y;
-        cmd_z = actual_tcp.tran.z;
-        last_cmd_valid = true;
+        track_hold_since = -1.0;
     }
-    if (last_cmd_valid)
+
+    if (held)
     {
-        last_cmd_x = cmd_x;
-        last_cmd_y = cmd_y;
-        last_cmd_z = cmd_z;
+        servo_hold(robot);
+        // Drop the pending motion instead of keeping it. Otherwise the moment
+        // the gate releases, the whole accumulated offset is commanded at once
+        // and the arm lurches out of the hold.
+        ctrl_prev = ctrl_now;
+        blackbox_line("servo", "track_hold", incr, off_x, off_y, off_z,
+                      cmd_x, cmd_y, cmd_z, 0, true);
+        static int hold_count = 0;
+        if (++hold_count % 125 == 0)
+            RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"),
+                        "[%s] holding: arm is %.1f mm behind the commanded point",
+                        arm_name, behind);
+        return;
     }
+
+    if (!servo_timer_driven && !servo_send_allowed(now_s))
+        return;  // the previous interpolation window is still open; retry next tick
 
     int ret = robot.servo_p(&incr, MoveMode::INCR);
     if (ret != 0)
@@ -522,6 +867,9 @@ void servo_cartesian(JAKAZuRobot &robot,
                       cmd_x, cmd_y, cmd_z, ret, false);
         return;
     }
+    guard_accel.x = incr.tran.x;
+    guard_accel.y = incr.tran.y;
+    guard_accel.z = incr.tran.z;
     blackbox_line("servo", "sent", incr, off_x, off_y, off_z,
                   cmd_x, cmd_y, cmd_z, ret, false);
 
@@ -554,6 +902,19 @@ void servo_cartesian(JAKAZuRobot &robot,
     }
 }
 
+// The controller interpolates exactly one step_num*8 ms window per servo_p call.
+// A second command that arrives before that window closes makes the controller
+// report a "continuous servo command" warning and drop the step. The timer
+// driven path cannot overlap by construction; this guard protects the message
+// driven default against the back-to-back bursts the ROS callbacks produce.
+bool servo_send_allowed(double now)
+{
+    if (now - last_servo_send < servo_min_period_s)
+        return false;
+    last_servo_send = now;
+    return true;
+}
+
 bool servo_hold(JAKAZuRobot &robot)
 {
     CartesianPose hold;
@@ -563,12 +924,13 @@ bool servo_hold(JAKAZuRobot &robot)
     hold.rpy.rx = 0.0;
     hold.rpy.ry = 0.0;
     hold.rpy.rz = 0.0;
-    poll_blackbox_feedback();
     int ret = robot.servo_p(&hold, MoveMode::INCR);
     if (ret != 0)
     {
         blackbox_line("servo", "hold_failed", hold, 0.0, 0.0, 0.0,
-                      last_cmd_x, last_cmd_y, last_cmd_z, ret, true);
+                      last_cmd_valid ? last_cmd_x : 0.0,
+                      last_cmd_valid ? last_cmd_y : 0.0,
+                      last_cmd_valid ? last_cmd_z : 0.0, ret, true);
         if (debug)
         {
             RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"),
@@ -576,8 +938,17 @@ bool servo_hold(JAKAZuRobot &robot)
         }
         return false;
     }
-    blackbox_line("servo", "hold", hold, 0.0, 0.0, 0.0,
-                  last_cmd_x, last_cmd_y, last_cmd_z, ret, true);
+    // The hold owns this interpolation window: the next guided send must wait
+    // for the minimum spacing instead of landing inside it.
+    last_servo_send = steady_seconds();
+    guard_accel.reset();
+    // Only log the hold point when a command point is known: a zero cmd column
+    // would make the report's lag analysis see a false 300 mm lag while holding.
+    if (last_cmd_valid)
+    {
+        blackbox_line("servo", "hold", hold, 0.0, 0.0, 0.0,
+                      last_cmd_x, last_cmd_y, last_cmd_z, ret, true);
+    }
     return true;
 }
 
@@ -587,9 +958,29 @@ bool servo_hold(JAKAZuRobot &robot)
 // last joint target while its clutch is disengaged.
 void hold_stream_callback()
 {
+    // The SDK connection is single-owner: never poll it while the re-arm thread
+    // is inside power_on/enable/servo_move_enable.
     if (!arm_ok || rearming)
         return;
-    poll_blackbox_feedback();
+
+    // Timer-driven servo: exactly one command per 8 ms window, whatever the ROS
+    // message jitter is. The message-driven path is kept as a fallback.
+    // NOTE: the servo command goes FIRST and the feedback poll runs after it,
+    // so a dense poll stride (diagnostic servo_feedback_budget_us runs) cannot
+    // shift the 8 ms send cadence. The next tick's command may then use
+    // feedback that is one poll period old, which is fine for the singularity
+    // governor and the (disabled by default) tracking gate.
+    if (gripped && servo_timer_driven)
+    {
+        geometry_msgs::msg::PoseStamped pose;
+        {
+            std::lock_guard<std::mutex> lk(latest_mtx);
+            pose = latest_pose;
+        }
+        servo_cartesian(robot, pose, ctrl_origin, ctrl_prev, arm_name.c_str());
+        poll_servo_feedback();
+        return;
+    }
     if (gripped || !hold_stream_enabled)
         return;
 
@@ -609,6 +1000,9 @@ void hold_stream_callback()
     {
         hold_stream_failure_count = 0;
     }
+    // Poll after the hold command as well: keeps the black box act_* columns
+    // and the alarm check alive while the arm is holding position.
+    poll_servo_feedback();
 }
 
 // Re-arm the robot if protection dropped it out of servo. Called on every grip
@@ -729,17 +1123,21 @@ void rearm_worker()
         // y-limit is enforced against the actual position (grip TCP + handle
         // offset) without a stale per-cycle read-back.
         CartesianPose tcp_at_grip;
-        last_cmd_valid = false;
         arm_tcp_valid = (robot.get_tcp_position(&tcp_at_grip) == 0);
         if (arm_tcp_valid)
         {
             arm_tcp_y_at_grip = tcp_at_grip.tran.y;
-            arm_tcp_at_grip_pose = tcp_at_grip;
+            arm_tcp_at_grip = tcp_at_grip;
             last_cmd_x = tcp_at_grip.tran.x;
             last_cmd_y = tcp_at_grip.tran.y;
             last_cmd_z = tcp_at_grip.tran.z;
             last_cmd_valid = true;
         }
+        // Every Grip press starts a clean governor epoch: no inherited velocity
+        // and a fresh chance for the tracking gate.
+        guard_accel.reset();
+        track_hold_since = -1.0;
+        track_gate_gave_up = false;
         // Write origin/prev BEFORE publishing gripped=true so the atomic gate
         // makes these writes visible to target_callback.
         ctrl_origin = origin;
@@ -764,6 +1162,13 @@ void handle_grip(float value)
     const bool now = jaka_teleop::grip_state(
         was_pressed, value, grip_press_threshold, grip_release_threshold);
     grip_now = now;  // mirror current grip so the re-arm thread can check it
+    if (now != was_pressed)
+    {
+        RCLCPP_INFO(rclcpp::get_logger("rc_ctrl"),
+                    "[%s] Grip %s (raw=%.3f, press>%.2f release<%.2f)",
+                    arm_name.c_str(), now ? "pressed" : "released", value,
+                    grip_press_threshold, grip_release_threshold);
+    }
     if (now)
         hold_stream_enabled = false;
     if (now && !gripped && !rearming)
@@ -778,9 +1183,10 @@ void handle_grip(float value)
     else if (!now)
     {
         gripped = false;
-        const bool hold_already_streaming = hold_stream_enabled.exchange(true);
-        if (!hold_already_streaming && !rearming && arm_ok)
-            servo_hold(robot);
+        // Let the 8 ms timer send the first zero increment. Calling servo_hold
+        // here as well lands inside the window of the previous command often
+        // enough that the controller reports a continuous-servo-command warning.
+        hold_stream_enabled = true;
     }
 }
 
@@ -792,9 +1198,9 @@ void target_callback(const geometry_msgs::msg::PoseStamped::SharedPtr msg)
         std::lock_guard<std::mutex> lk(latest_mtx);
         latest_pose = *msg;
     }
-    if (gripped)
+    if (gripped && !servo_timer_driven)
     {
-        servo_cartesian(robot, msg, ctrl_origin, ctrl_prev, arm_name.c_str());
+        servo_cartesian(robot, *msg, ctrl_origin, ctrl_prev, arm_name.c_str());
     }
     // Not gripped: the independent 125 Hz timer keeps sending zero increments.
     if(debug)
@@ -995,6 +1401,7 @@ int main(int argc, char *argv[])
     setlocale(LC_ALL, "C");
     rclcpp::init(argc, argv);
     auto node = rclcpp::Node::make_shared("rc_ctrl_node");
+    g_node = node;
 
     // Which arm this process controls. The JAKA SDK limits us to one connection
     // per process, so one instance drives exactly one arm and the launch file
@@ -1073,6 +1480,93 @@ int main(int argc, char *argv[])
    grip_release_threshold = node->declare_parameter<double>(
        "grip_release_threshold", 0.4);
    enable_y_limit = node->declare_parameter<bool>("enable_y_limit", true);
+   servo_max_tran_step = node->declare_parameter<double>(
+       "servo_max_tran_step_mm", 2.0);
+   if (!std::isfinite(servo_max_tran_step) || servo_max_tran_step <= 0.0 ||
+       servo_max_tran_step > 5.0)
+   {
+       RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"),
+                   "[%s] servo_max_tran_step_mm must be in (0, 5]; using 2.0",
+                   arm_name.c_str());
+       servo_max_tran_step = 2.0;
+   }
+
+   // Conservative governor limits. All are live-tunable with `ros2 param set`.
+   servo_leash_radius_mm = node->declare_parameter<double>(
+       "servo_leash_radius_mm", 600.0);
+   servo_trans_accel_mm_s2 = node->declare_parameter<double>(
+       "servo_trans_accel_mm_s2", 1500.0);
+   servo_max_track_error_mm = node->declare_parameter<double>(
+       "servo_max_track_error_mm", 0.0);
+   servo_track_deadman_s = node->declare_parameter<double>(
+       "servo_track_deadman_s", 2.0);
+   servo_feedback_enabled = node->declare_parameter<bool>(
+       "servo_feedback_enabled", true);
+   servo_feedback_budget_us = node->declare_parameter<double>(
+       "servo_feedback_budget_us", 200.0);
+   servo_singularity_slowdown = node->declare_parameter<bool>(
+       "servo_singularity_slowdown", true);
+   servo_singularity_threshold_deg = node->declare_parameter<double>(
+       "servo_singularity_threshold_deg", 15.0);
+   servo_singularity_min_scale = node->declare_parameter<double>(
+       "servo_singularity_min_scale", 0.35);
+   servo_max_rotation_deg = node->declare_parameter<double>(
+       "servo_max_rotation_deg", 180.0);
+   servo_timer_driven = node->declare_parameter<bool>(
+       "servo_timer_driven", false);
+   servo_min_period_s = node->declare_parameter<double>(
+       "servo_min_period_ms", 8.5) / 1000.0;
+   const std::string blackbox_dir = node->declare_parameter<std::string>(
+       "servo_blackbox_dir", std::string("log/teleop"));
+   if (!std::isfinite(servo_leash_radius_mm) || servo_leash_radius_mm < 0.0)
+       servo_leash_radius_mm = 600.0;
+   if (!std::isfinite(servo_trans_accel_mm_s2) || servo_trans_accel_mm_s2 < 0.0)
+       servo_trans_accel_mm_s2 = 1500.0;
+   if (!std::isfinite(servo_max_track_error_mm) || servo_max_track_error_mm < 0.0)
+       servo_max_track_error_mm = 0.0;
+   if (!std::isfinite(servo_track_deadman_s) || servo_track_deadman_s < 0.0)
+       servo_track_deadman_s = 2.0;
+   if (!std::isfinite(servo_feedback_budget_us) || servo_feedback_budget_us < 50.0)
+       servo_feedback_budget_us = 200.0;
+   if (!std::isfinite(servo_singularity_threshold_deg) ||
+       servo_singularity_threshold_deg < 0.0 || servo_singularity_threshold_deg >= 90.0)
+       servo_singularity_threshold_deg = 15.0;
+   if (!std::isfinite(servo_singularity_min_scale) ||
+       servo_singularity_min_scale <= 0.0 || servo_singularity_min_scale > 1.0)
+       servo_singularity_min_scale = 0.35;
+   if (!std::isfinite(servo_max_rotation_deg) ||
+       servo_max_rotation_deg < 0.0 || servo_max_rotation_deg > 180.0)
+       servo_max_rotation_deg = 180.0;
+   if (!std::isfinite(servo_min_period_s) || servo_min_period_s < 0.008 ||
+       servo_min_period_s > 0.060)
+       servo_min_period_s = 0.0085;
+
+   if (!blackbox_dir.empty())
+   {
+       std::error_code ec;
+       std::filesystem::create_directories(blackbox_dir, ec);
+       const auto stamp = std::to_string(std::chrono::duration_cast<
+           std::chrono::milliseconds>(
+               std::chrono::system_clock::now().time_since_epoch()).count());
+       const std::string path = blackbox_dir + "/" + arm_name + "_" + stamp + ".csv";
+       blackbox.open(path, std::ios::out | std::ios::trunc);
+       if (blackbox.is_open())
+       {
+           // 6 significant digits rounded every timestamp to 10 ms, which made
+           // the servo cadence unreadable. Keep microseconds in the t column.
+           blackbox << std::setprecision(12);
+           blackbox_header();
+           blackbox.flush();
+           RCLCPP_INFO(rclcpp::get_logger("rc_ctrl"),
+                       "[%s] black box: %s", arm_name.c_str(), path.c_str());
+       }
+       else
+       {
+           RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"),
+                       "[%s] cannot open black box '%s'; continuing without it",
+                       arm_name.c_str(), path.c_str());
+       }
+   }
 
    rotation_scale = std::max(0.0, std::min(1.0, rotation_scale));
    rotation_gain = std::max(0.0, std::min(1.0, rotation_gain));
@@ -1102,33 +1596,6 @@ int main(int argc, char *argv[])
        grip_release_threshold = 0.4;
    }
 
-   const std::string blackbox_dir = node->declare_parameter<std::string>(
-       "servo_blackbox_dir", std::string("log/teleop"));
-   if (!blackbox_dir.empty())
-   {
-       std::error_code ec;
-       std::filesystem::create_directories(blackbox_dir, ec);
-       const auto stamp = std::to_string(std::chrono::duration_cast<
-           std::chrono::milliseconds>(
-               std::chrono::system_clock::now().time_since_epoch()).count());
-       const std::string path = blackbox_dir + "/" + arm_name + "_" + stamp + ".csv";
-       blackbox.open(path, std::ios::out | std::ios::trunc);
-       if (blackbox.is_open())
-       {
-           blackbox << std::setprecision(12);
-           blackbox_header();
-           blackbox.flush();
-           RCLCPP_INFO(rclcpp::get_logger("rc_ctrl"),
-                       "[%s] black box: %s", arm_name.c_str(), path.c_str());
-       }
-       else
-       {
-           RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"),
-                       "[%s] cannot open black box '%s'; continuing without it",
-                       arm_name.c_str(), path.c_str());
-       }
-   }
-
 
     gripper = std::make_unique<pgi140::Pgi140Gripper>(robot, gripper_config);
     arm_ok = bring_up_arm(robot, ip, arm_name.c_str());
@@ -1136,9 +1603,10 @@ int main(int argc, char *argv[])
     {
         gripper.reset();
     }
-    else
+    if (arm_ok)
     {
-        calibrate_blackbox_feedback();
+        calibrate_servo_feedback();
+        log_robot_configuration();
     }
 
     // Subscribe to the handle target topic and the shared button topic.
@@ -1166,8 +1634,19 @@ int main(int argc, char *argv[])
                 "continuous 125 Hz hold when disengaged",
                 arm_name.c_str(), grip_press_threshold, grip_release_threshold);
     RCLCPP_INFO(rclcpp::get_logger("rc_ctrl"),
-                "[%s] black box recording: %s",
-                arm_name.c_str(), blackbox.is_open() ? "on" : "off");
+                "[%s] servo translation cap: %.2f mm/8 ms cycle (%.0f mm/s)",
+                arm_name.c_str(), servo_max_tran_step, servo_max_tran_step * 125.0);
+    RCLCPP_INFO(rclcpp::get_logger("rc_ctrl"),
+                "[%s] governors: leash=%.0fmm accel=%.0fmm/s2 track_gate=%.1fmm "
+                "deadman=%.1fs singularity=%s(%.0fdeg,min %.2f) rotation_lock=%.0fdeg "
+                "timer_driven=%s min_period=%.1fms blackbox=%s",
+                arm_name.c_str(), servo_leash_radius_mm, servo_trans_accel_mm_s2,
+                servo_max_track_error_mm, servo_track_deadman_s,
+                servo_singularity_slowdown ? "on" : "off",
+                servo_singularity_threshold_deg, servo_singularity_min_scale,
+                servo_max_rotation_deg,
+                servo_timer_driven ? "on" : "off", servo_min_period_s * 1000.0,
+                blackbox.is_open() ? "on" : "off");
 
     rclcpp::spin(node);
 

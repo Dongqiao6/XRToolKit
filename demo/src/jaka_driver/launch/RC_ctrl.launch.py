@@ -115,6 +115,25 @@ def generate_launch_description():
     enable_y_limit_arg = DeclareLaunchArgument(
         'enable_y_limit', default_value='true',
         description='true = clamp arm TCP y (left > -110 mm, right < 110 mm)')
+    servo_max_tran_step_mm_arg = DeclareLaunchArgument(
+        'servo_max_tran_step_mm', default_value='2.0',
+        description='Translation step cap per 8 ms cycle in mm (2.0 = 250 mm/s)')
+    servo_trans_accel_mm_s2_arg = DeclareLaunchArgument(
+        'servo_trans_accel_mm_s2', default_value='1500.0',
+        description='Cartesian acceleration limit for the per-cycle increment (0 disables)')
+    servo_singularity_slowdown_arg = DeclareLaunchArgument(
+        'servo_singularity_slowdown', default_value='true',
+        description='Scale translation and rotation steps down near the wrist singularity')
+    servo_timer_driven_arg = DeclareLaunchArgument(
+        'servo_timer_driven', default_value='false',
+        description='true = drive servo_p from the 8 ms timer, false = from pose messages')
+    servo_min_period_ms_arg = DeclareLaunchArgument(
+        'servo_min_period_ms', default_value='8.5',
+        description='Minimum spacing between message-driven servo_p commands in ms')
+    servo_feedback_budget_us_arg = DeclareLaunchArgument(
+        'servo_feedback_budget_us', default_value='200.0',
+        description='Average feedback-poll budget per 8 ms cycle in us; larger '
+                    'values shrink the decimation stride (1500 => poll every cycle)')
 
     # One process per arm: the JAKA SDK holds a single global connection per
     # process, so each rc_ctrl_node instance drives exactly one robot. Two
@@ -159,6 +178,12 @@ def generate_launch_description():
             'grip_press_threshold': ParameterValue(LaunchConfiguration('grip_press_threshold'), value_type=float),
             'grip_release_threshold': ParameterValue(LaunchConfiguration('grip_release_threshold'), value_type=float),
             'enable_y_limit': ParameterValue(LaunchConfiguration('enable_y_limit'), value_type=bool),
+            'servo_max_tran_step_mm': ParameterValue(LaunchConfiguration('servo_max_tran_step_mm'), value_type=float),
+            'servo_trans_accel_mm_s2': ParameterValue(LaunchConfiguration('servo_trans_accel_mm_s2'), value_type=float),
+            'servo_singularity_slowdown': ParameterValue(LaunchConfiguration('servo_singularity_slowdown'), value_type=bool),
+            'servo_timer_driven': ParameterValue(LaunchConfiguration('servo_timer_driven'), value_type=bool),
+            'servo_min_period_ms': ParameterValue(LaunchConfiguration('servo_min_period_ms'), value_type=float),
+            'servo_feedback_budget_us': ParameterValue(LaunchConfiguration('servo_feedback_budget_us'), value_type=float),
         }]
     )
     rc_ctrl_right_node = Node(
@@ -200,6 +225,12 @@ def generate_launch_description():
             'grip_press_threshold': ParameterValue(LaunchConfiguration('grip_press_threshold'), value_type=float),
             'grip_release_threshold': ParameterValue(LaunchConfiguration('grip_release_threshold'), value_type=float),
             'enable_y_limit': ParameterValue(LaunchConfiguration('enable_y_limit'), value_type=bool),
+            'servo_max_tran_step_mm': ParameterValue(LaunchConfiguration('servo_max_tran_step_mm'), value_type=float),
+            'servo_trans_accel_mm_s2': ParameterValue(LaunchConfiguration('servo_trans_accel_mm_s2'), value_type=float),
+            'servo_singularity_slowdown': ParameterValue(LaunchConfiguration('servo_singularity_slowdown'), value_type=bool),
+            'servo_timer_driven': ParameterValue(LaunchConfiguration('servo_timer_driven'), value_type=bool),
+            'servo_min_period_ms': ParameterValue(LaunchConfiguration('servo_min_period_ms'), value_type=float),
+            'servo_feedback_budget_us': ParameterValue(LaunchConfiguration('servo_feedback_budget_us'), value_type=float),
         }]
     )
 
@@ -236,6 +267,12 @@ def generate_launch_description():
         grip_press_threshold_arg,
         grip_release_threshold_arg,
         enable_y_limit_arg,
+        servo_max_tran_step_mm_arg,
+        servo_trans_accel_mm_s2_arg,
+        servo_singularity_slowdown_arg,
+        servo_timer_driven_arg,
+        servo_min_period_ms_arg,
+        servo_feedback_budget_us_arg,
         rc_ctrl_left_node,
         rc_ctrl_right_node,
         LogInfo(msg="RC control nodes launched.")
