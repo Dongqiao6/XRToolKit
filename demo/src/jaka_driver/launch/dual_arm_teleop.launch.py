@@ -106,6 +106,10 @@ def generate_launch_description():
     servo_min_period_ms_arg = DeclareLaunchArgument(
         'servo_min_period_ms', default_value='8.5',
         description='Minimum spacing between message-driven servo_p commands in ms')
+    servo_feedback_budget_us_arg = DeclareLaunchArgument(
+        'servo_feedback_budget_us', default_value='200.0',
+        description='Average feedback-poll budget per 8 ms cycle in us; larger '
+                    'values shrink the decimation stride (1500 => poll every cycle)')
     debug_arg = DeclareLaunchArgument(
         'debug', default_value='false',
         description='Enable debug logging for rc_ctrl_node')
@@ -182,6 +186,7 @@ def generate_launch_description():
             'servo_singularity_slowdown': LaunchConfiguration('servo_singularity_slowdown'),
             'servo_timer_driven': LaunchConfiguration('servo_timer_driven'),
             'servo_min_period_ms': LaunchConfiguration('servo_min_period_ms'),
+            'servo_feedback_budget_us': LaunchConfiguration('servo_feedback_budget_us'),
             'debug': LaunchConfiguration('debug'),
         }.items(),
     )
@@ -229,6 +234,7 @@ def generate_launch_description():
         servo_singularity_slowdown_arg,
         servo_timer_driven_arg,
         servo_min_period_ms_arg,
+        servo_feedback_budget_us_arg,
         debug_arg,
         xrt_publish_rate_arg,
         xrt_smooth_alpha_arg,

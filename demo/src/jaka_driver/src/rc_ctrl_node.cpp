@@ -962,10 +962,14 @@ void hold_stream_callback()
     // is inside power_on/enable/servo_move_enable.
     if (!arm_ok || rearming)
         return;
-    poll_servo_feedback();
 
     // Timer-driven servo: exactly one command per 8 ms window, whatever the ROS
     // message jitter is. The message-driven path is kept as a fallback.
+    // NOTE: the servo command goes FIRST and the feedback poll runs after it,
+    // so a dense poll stride (diagnostic servo_feedback_budget_us runs) cannot
+    // shift the 8 ms send cadence. The next tick's command may then use
+    // feedback that is one poll period old, which is fine for the singularity
+    // governor and the (disabled by default) tracking gate.
     if (gripped && servo_timer_driven)
     {
         geometry_msgs::msg::PoseStamped pose;
@@ -974,6 +978,7 @@ void hold_stream_callback()
             pose = latest_pose;
         }
         servo_cartesian(robot, pose, ctrl_origin, ctrl_prev, arm_name.c_str());
+        poll_servo_feedback();
         return;
     }
     if (gripped || !hold_stream_enabled)
@@ -995,6 +1000,9 @@ void hold_stream_callback()
     {
         hold_stream_failure_count = 0;
     }
+    // Poll after the hold command as well: keeps the black box act_* columns
+    // and the alarm check alive while the arm is holding position.
+    poll_servo_feedback();
 }
 
 // Re-arm the robot if protection dropped it out of servo. Called on every grip

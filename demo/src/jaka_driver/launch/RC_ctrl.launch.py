@@ -130,6 +130,10 @@ def generate_launch_description():
     servo_min_period_ms_arg = DeclareLaunchArgument(
         'servo_min_period_ms', default_value='8.5',
         description='Minimum spacing between message-driven servo_p commands in ms')
+    servo_feedback_budget_us_arg = DeclareLaunchArgument(
+        'servo_feedback_budget_us', default_value='200.0',
+        description='Average feedback-poll budget per 8 ms cycle in us; larger '
+                    'values shrink the decimation stride (1500 => poll every cycle)')
 
     # One process per arm: the JAKA SDK holds a single global connection per
     # process, so each rc_ctrl_node instance drives exactly one robot. Two
@@ -179,6 +183,7 @@ def generate_launch_description():
             'servo_singularity_slowdown': ParameterValue(LaunchConfiguration('servo_singularity_slowdown'), value_type=bool),
             'servo_timer_driven': ParameterValue(LaunchConfiguration('servo_timer_driven'), value_type=bool),
             'servo_min_period_ms': ParameterValue(LaunchConfiguration('servo_min_period_ms'), value_type=float),
+            'servo_feedback_budget_us': ParameterValue(LaunchConfiguration('servo_feedback_budget_us'), value_type=float),
         }]
     )
     rc_ctrl_right_node = Node(
@@ -225,6 +230,7 @@ def generate_launch_description():
             'servo_singularity_slowdown': ParameterValue(LaunchConfiguration('servo_singularity_slowdown'), value_type=bool),
             'servo_timer_driven': ParameterValue(LaunchConfiguration('servo_timer_driven'), value_type=bool),
             'servo_min_period_ms': ParameterValue(LaunchConfiguration('servo_min_period_ms'), value_type=float),
+            'servo_feedback_budget_us': ParameterValue(LaunchConfiguration('servo_feedback_budget_us'), value_type=float),
         }]
     )
 
@@ -266,6 +272,7 @@ def generate_launch_description():
         servo_singularity_slowdown_arg,
         servo_timer_driven_arg,
         servo_min_period_ms_arg,
+        servo_feedback_budget_us_arg,
         rc_ctrl_left_node,
         rc_ctrl_right_node,
         LogInfo(msg="RC control nodes launched.")
