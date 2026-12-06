@@ -27,3 +27,4 @@ camera_zone/models/pose_landmarker_heavy.task
 camera_zone/backup_*/
 camera_zone/*.bak_*
 camera_zone/.quest_ip
+.dsh/
