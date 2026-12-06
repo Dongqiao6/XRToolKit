@@ -1,0 +1,67 @@
+{
+  "control": {
+    "commissioned": false,
+    "force_frame": "tool",
+    "force_signs": [1, -1],
+    "min_gap_mm": 180,
+    "max_gap_mm": 340,
+    "clamp_travel_mm": 32,
+    "contact_n": 1.5,
+    "target_n": 12,
+    "slip_n": 8,
+    "max_n": 20,
+    "max_force_delta_n": 30,
+    "lift_mm": 12,
+    "release_gap_mm": 8,
+    "workspace_left": [[480, 80, -385], [650, 340, -290]],
+    "workspace_right": [[480, -160, -385], [650, 120, -290]],
+    "place_z_mm": [-365, -360],
+    "base_speed_m_s": 0.04,
+    "base_turn_rad_s": 0.12
+  },
+  "vision": {
+    "commissioned": false,
+    "serial": "REPLACE_WITH_MEASURED_CAMERA_SERIAL",
+    "camera_node": "/leju_vision",
+    "frame_id": "head_color_optical_frame",
+    "depth_frame_id": "head_aligned_depth_optical_frame",
+    "color_topic": "/leju/cameras/head/color/image_raw",
+    "depth_topic": "/leju/cameras/head/depth_aligned/image_raw",
+    "meta_topic": "/leju/cameras/head/meta",
+    "image_size": [848, 480],
+    "depth_scale_m": 0.001,
+    "model_path": "models/efficientdet_lite0.tflite",
+    "confidence": 0.5,
+    "max_age_s": 0.35,
+    "freeze_s": 0.35,
+    "rois": [
+      {
+        "name": "example_replace_with_measured_zone",
+        "xyxy": [40, 30, 808, 445],
+        "min_depth_m": 0.30,
+        "max_depth_m": 1.15,
+        "valid_max_depth_m": 3.5,
+        "min_valid_fraction": 0.85,
+        "min_obstacle_pixels": 35
+      }
+    ]
+  },
+  "io": {
+    "max_arm_mm_s": 5.0,
+    "max_base_m_s": 0.04,
+    "max_base_yaw_rad_s": 0.12,
+    "force_sensor_contract": {
+      "left": {"data_type": 1, "reference_point": 0, "frame": 0},
+      "right": {"data_type": 1, "reference_point": 0, "frame": 0}
+    }
+  },
+  "evidence": {
+    "robot_setup": "",
+    "force_axis": "",
+    "workspace_and_stations": "",
+    "loaded_hold": "",
+    "stop_distance": "",
+    "vision_coverage": "",
+    "input_freshness": ""
+  }
+}
