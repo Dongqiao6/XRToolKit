@@ -308,6 +308,8 @@ int cmd_dual(int argc, char** argv) {
   std::string loop_csv = tagname + "_loop.csv";
   std::string fb_csv = tagname + "_fb.csv";
   std::ofstream floop(loop_csv), ffb(fb_csv);
+  floop.precision(9);
+  ffb.precision(9);  // t_s is monotonic seconds (~1e4); need >6 sig figs for ms resolution
   floop << "seq,interval_us,loop_us,retL,retR,tgtL5,tgtR5\n";
   ffb << "t_s,fxL,fyL,fzL,fxR,fyR,fzR,vL,vR,detailL0,detailR0,"
       << "statL,statR,"
@@ -467,6 +469,7 @@ int cmd_observe(int argc, char** argv) {
       ? ("observe_" + std::to_string(static_cast<long>(now_s())) + ".csv")
       : out;
   std::ofstream f(csv);
+  f.precision(12);  // t_s is realtime epoch (~1.7e9); need high precision
   f << "t_s,ret_pos,ret_ts,j0,j1,j2,j3,j4,j5,fx,fy,fz\n";
 
   const uint64_t period_ns = 1000000000ULL / static_cast<uint64_t>(rate);
