@@ -28,6 +28,7 @@
 #include <chrono>
 #include <cmath>
 #include <csignal>
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -62,6 +63,33 @@ double realtime_s() {
   struct timespec ts;
   clock_gettime(CLOCK_REALTIME, &ts);
   return static_cast<double>(ts.tv_sec) + static_cast<double>(ts.tv_nsec) / 1e9;
+}
+
+// ---- minimal PGI-140 Modbus-RTU "read holding register" frame (READ-ONLY) ----
+uint16_t crc16_modbus(const uint8_t* data, size_t size) {
+  uint16_t crc = 0xFFFF;
+  for (size_t i = 0; i < size; ++i) {
+    crc ^= data[i];
+    for (int bit = 0; bit < 8; ++bit) {
+      crc = (crc & 0x0001U) ? static_cast<uint16_t>((crc >> 1) ^ 0xA001U)
+                            : static_cast<uint16_t>(crc >> 1);
+    }
+  }
+  return crc;
+}
+
+std::vector<uint8_t> make_read_reg(uint8_t slave, uint16_t reg, uint16_t count) {
+  std::vector<uint8_t> f = {
+      slave, 0x03U,
+      static_cast<uint8_t>((reg >> 8U) & 0xFFU),
+      static_cast<uint8_t>(reg & 0xFFU),
+      static_cast<uint8_t>((count >> 8U) & 0xFFU),
+      static_cast<uint8_t>(count & 0xFFU),
+  };
+  const uint16_t crc = crc16_modbus(f.data(), f.size());
+  f.push_back(static_cast<uint8_t>(crc & 0xFFU));
+  f.push_back(static_cast<uint8_t>((crc >> 8U) & 0xFFU));
+  return f;
 }
 
 const char* errname(int e) {
@@ -168,7 +196,8 @@ void print_usage() {
       "             [--move-mode abs|incr] [--fb-hz N] [--power]\n"
       "  observe    --ip IP --rate HZ --duration S [--out FILE]\n"
       "  concurrent --ip IP [--client IP] [--port P] --duration S\n"
-      "             [--vel-deg-s D --joint 0..5] [--power]\n");
+      "             [--vel-deg-s D --joint 0..5] [--probe-gripper]\n"
+      "             [--gripper-chn N --gripper-slave N] [--power]\n");
 }
 
 double percentile(std::vector<uint64_t> v, double q) {
@@ -498,6 +527,11 @@ int cmd_concurrent(int argc, char** argv) {
   if (get_arg(argc, argv, "--vel-deg-s", &s)) vel_deg_s = as_double(s, vel_deg_s);
   if (get_arg(argc, argv, "--joint", &s)) joint = as_int(s, joint);
   bool power = has_flag(argc, argv, "--power");
+  bool probe_gripper = has_flag(argc, argv, "--probe-gripper");
+  int gripper_chn = 1;      // SDK RS485 channel (1 = RS485L, matching the demo)
+  int gripper_slave = 1;    // PGI Modbus slave id
+  if (get_arg(argc, argv, "--gripper-chn", &s)) gripper_chn = as_int(s, gripper_chn);
+  if (get_arg(argc, argv, "--gripper-slave", &s)) gripper_slave = as_int(s, gripper_slave);
 
   std::printf("== concurrent: EDG driving + 50 Hz force/probe == ip=%s client=%s port=%d "
               "duration=%.1f s drift=%.3f deg/s\n",
@@ -524,6 +558,12 @@ int cmd_concurrent(int argc, char** argv) {
   std::atomic<int> n_edg{0}, n_sdk_force{0}, n_sdk_pos{0}, n_sdk_status{0};
   std::atomic<int> edg_err{0}, sdk_force_err{0}, sdk_pos_err{0}, sdk_status_err{0};
   std::atomic<int> n_servo{0}, servo_err{0};
+  std::atomic<int> n_gripper{0}, gripper_err{0};
+
+  // READ-ONLY Modbus "read holding register" frame (function 0x03) — does NOT
+  // move the gripper. Used to probe whether send_tio_rs_command gets -58.
+  std::vector<uint8_t> gframe;
+  if (probe_gripper) gframe = make_read_reg(static_cast<uint8_t>(gripper_slave), 0x0103U, 1);
 
   // Drive EDG at 125 Hz (hold, or slow drift if --vel-deg-s). This is what
   // makes the controller actually push EDG status frames.
@@ -574,6 +614,13 @@ int cmd_concurrent(int argc, char** argv) {
       int g = bot.get_robot_status_simple(&sts);
       if (g == ERR_SUCC) ++n_sdk_status; else sdk_status_err = g;
 
+      // Actual gripper control channel: send a READ-ONLY Modbus read frame.
+      if (probe_gripper) {
+        int gr = bot.send_tio_rs_command(gripper_chn, gframe.data(),
+                                         static_cast<int>(gframe.size()));
+        if (gr == ERR_SUCC) ++n_gripper; else gripper_err = gr;
+      }
+
       std::this_thread::sleep_until(next);
       next += period;
     }
@@ -594,6 +641,10 @@ int cmd_concurrent(int argc, char** argv) {
   std::printf("get_torque_sensor_data       : %d ok (last err %s)\n", n_sdk_force.load(), errname(sdk_force_err.load()));
   std::printf("get_actual_joint_position    : %d ok (last err %s)\n", n_sdk_pos.load(), errname(sdk_pos_err.load()));
   std::printf("get_robot_status_simple      : %d ok (last err %s)\n", n_sdk_status.load(), errname(sdk_status_err.load()));
+  if (probe_gripper) {
+    std::printf("send_tio_rs_command (gripper): %d ok (last err %s)\n",
+                n_gripper.load(), errname(gripper_err.load()));
+  }
   std::printf("=> -58 (ERR_EDG_RUNNING) on the normal-SDK calls means the normal\n");
   std::printf("   channel is blocked while EDG drives; PGI gripper via send_tio_rs_command\n");
   std::printf("   would also -58. If they stay 0, reads coexist with EDG on this firmware.\n");
