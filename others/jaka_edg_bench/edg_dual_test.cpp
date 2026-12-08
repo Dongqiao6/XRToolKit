@@ -238,25 +238,21 @@ int cmd_dual(int argc, char** argv) {
     std::this_thread::sleep_for(std::chrono::milliseconds(1500));
   }
 
-  r = L.servo_move_enable(true, true);
-  std::printf("servo_move_enable left  : %s\n", errname(r));
-  r = R.servo_move_enable(true, true);
-  std::printf("servo_move_enable right : %s\n", errname(r));
-
-  // EDG is an *external* guider: we do the trajectory planning, so disable the
-  // controller's internal servo filter. Without this, small per-cycle targets
-  // get smoothed to nothing and the arm may not move at all.
-  std::printf("servo_move_use_none_filter left  : %s\n",
-              errname(L.servo_move_use_none_filter(0)));
-  std::printf("servo_move_use_none_filter right : %s\n",
-              errname(R.servo_move_use_none_filter(0)));
-
   // Read current joints BEFORE enabling EDG (normal interface may be blocked after).
   JointValue jL{}, jR{};
   r = L.get_actual_joint_position(&jL);
   int rj = R.get_actual_joint_position(&jR);
   std::printf("read current joints: left=%s right=%s\n", errname(r), errname(rj));
 
+  // EDG is an *external* guider: we do the trajectory planning, so disable the
+  // controller's internal servo filter.
+  std::printf("servo_move_use_none_filter left  : %s\n",
+              errname(L.servo_move_use_none_filter(0)));
+  std::printf("servo_move_use_none_filter right : %s\n",
+              errname(R.servo_move_use_none_filter(0)));
+
+  // CRITICAL ORDER (per JAKA manual): call edg_init BEFORE servo_move_enable.
+  // The manual states "必须先调用edg_init后再调用servo_move_enable".
   r = L.edg_init(true, o.client.c_str(), o.left_port, 0);
   int r2 = R.edg_init(true, o.client.c_str(), o.right_port, 0);
   std::printf("edg_init left  (port %d): %s\n", o.left_port, errname(r));
@@ -265,6 +261,11 @@ int cmd_dual(int argc, char** argv) {
     std::printf("aborting: edg_init failed (check ports differ + client IP reachable)\n");
     return 3;
   }
+
+  r = L.servo_move_enable(true, true);
+  std::printf("servo_move_enable left  : %s\n", errname(r));
+  r = R.servo_move_enable(true, true);
+  std::printf("servo_move_enable right : %s\n", errname(r));
 
   std::signal(SIGINT, on_signal);
   std::signal(SIGTERM, on_signal);
@@ -502,12 +503,13 @@ int cmd_concurrent(int argc, char** argv) {
   std::printf("login: %s\n", errname(r));
   if (r != ERR_SUCC) return 2;
   if (power) { bot.power_on(); bot.enable_robot(); std::this_thread::sleep_for(std::chrono::milliseconds(1500)); }
-  std::printf("servo_move_enable: %s\n", errname(bot.servo_move_enable(true, true)));
-  std::printf("servo_move_use_none_filter: %s\n", errname(bot.servo_move_use_none_filter(0)));
 
   JointValue j0{};
   std::printf("read joints: %s\n", errname(bot.get_actual_joint_position(&j0)));
+  std::printf("servo_move_use_none_filter: %s\n", errname(bot.servo_move_use_none_filter(0)));
+  // edg_init MUST come before servo_move_enable (per JAKA manual).
   std::printf("edg_init: %s\n", errname(bot.edg_init(true, client.c_str(), port, 0)));
+  std::printf("servo_move_enable: %s\n", errname(bot.servo_move_enable(true, true)));
 
   std::signal(SIGINT, on_signal);
   std::signal(SIGTERM, on_signal);
