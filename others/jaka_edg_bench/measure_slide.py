@@ -25,7 +25,7 @@ def last_j5(csv_path):
 
 def read_final(bin_, ip, here):
     out = os.path.join("/tmp", f"final_{ip.replace('.', '_')}.csv")
-    subprocess.run([bin_, "observe", "--ip", ip, "--rate", 5,
+    subprocess.run([bin_, "observe", "--ip", ip, "--rate", "5",
                     "--duration", "1", "--out", out],
                    cwd=here, capture_output=True, timeout=20)
     return last_j5(out)
