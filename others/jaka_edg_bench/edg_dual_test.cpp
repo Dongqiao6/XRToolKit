@@ -124,6 +124,7 @@ struct Opts {
   int rate = 125;           // Hz target (edg step_num=1 -> nominal 125 Hz)
   double vel_deg_s = 0.0;   // 0 = hold at current pose; >0 = slow constant joint drift
   int joint = 5;            // joint index to drift (0..5), only if vel_deg_s != 0
+  int fb_hz = 1;            // EDG feedback sample rate (Hz); use 125 for kill test
   std::string move_mode = "abs";  // "abs" (absolute target) or "incr" (per-cycle delta)
   bool power = false;       // attempt power_on + enable (default: assume done)
   bool dual = true;         // dual mode drives both arms; observe/concurrent set this
@@ -164,7 +165,7 @@ void print_usage() {
       "  check\n"
       "  dual       --left IP --right IP --client IP --left-port P --right-port P\n"
       "             --duration S --rate HZ --vel-deg-s D [--joint 0..5]\n"
-      "             [--move-mode abs|incr] [--power]\n"
+      "             [--move-mode abs|incr] [--fb-hz N] [--power]\n"
       "  observe    --ip IP --rate HZ --duration S [--out FILE]\n"
       "  concurrent --ip IP [--client IP] [--port P] --duration S\n"
       "             [--vel-deg-s D --joint 0..5] [--power]\n");
@@ -202,6 +203,7 @@ int cmd_dual(int argc, char** argv) {
   if (get_arg(argc, argv, "--rate", &s)) o.rate = as_int(s, o.rate);
   if (get_arg(argc, argv, "--vel-deg-s", &s)) o.vel_deg_s = as_double(s, o.vel_deg_s);
   if (get_arg(argc, argv, "--joint", &s)) o.joint = as_int(s, o.joint);
+  if (get_arg(argc, argv, "--fb-hz", &s)) o.fb_hz = as_int(s, o.fb_hz);
   if (get_arg(argc, argv, "--move-mode", &s)) o.move_mode = s;
   if (has_flag(argc, argv, "--power")) o.power = true;
 
@@ -285,6 +287,7 @@ int cmd_dual(int argc, char** argv) {
   std::vector<uint64_t> interval_us, loop_us;
   int missed = 0;
   int errL = 0, errR = 0;
+  const int fb_every = std::max(1, o.rate / std::max(1, o.fb_hz));
   uint64_t start = now_ns();
   uint64_t prev_t0 = start;
   uint64_t next = start + period_ns;
@@ -324,8 +327,9 @@ int cmd_dual(int argc, char** argv) {
     const uint64_t loop = (now_ns() - t0) / 1000;
     loop_us.push_back(loop);
 
-    // Sample feedback once per second to keep the hot loop light.
-    if ((seq % o.rate) == 0) {
+    // Sample feedback every fb_every cycles (fb_hz controls the rate; use a
+    // high rate like 125 for the kill test so the last position is captured).
+    if ((seq % fb_every) == 0) {
       EDGState sL{}, sR{};
       unsigned long dL[3] = {0, 0, 0}, dR[3] = {0, 0, 0};
       const int stL = L.edg_get_stat(&sL, 0);
@@ -344,10 +348,12 @@ int cmd_dual(int argc, char** argv) {
       for (int k = 0; k < 6; ++k) ffb << ',' << sL.jointVal.jVal[k];
       for (int k = 0; k < 6; ++k) ffb << ',' << sR.jointVal.jVal[k];
       ffb << '\n';
+      ffb.flush();  // survive SIGKILL during the kill test
     }
 
     floop << seq << ',' << (interval / 1000) << ',' << loop << ',' << eL << ',' << eR
           << ',' << tgtL.jVal[5] << ',' << tgtR.jVal[5] << '\n';
+    if ((seq % 125) == 0) floop.flush();  // keep loop.csv fresh for the kill test
 
     next += period_ns;
     if (static_cast<int64_t>(next - now_ns()) <= 0) {

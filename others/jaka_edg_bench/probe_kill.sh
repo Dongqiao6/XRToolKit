@@ -46,6 +46,7 @@ echo "== starting dual-arm EDG sender (drift $DRIFT deg/s on joint 6) =="
 "$BIN" dual --left "$LEFT" --right "$RIGHT" --client "$CLIENT" \
   --left-port 10010 --right-port 10011 \
   --rate 125 --duration "$TOTAL" --vel-deg-s "$DRIFT" --joint 5 \
+  --fb-hz 125 \
   > dual.log 2>&1 &
 DPID=$!
 
@@ -65,12 +66,39 @@ wait "$DPID" 2>/dev/null || true
 echo "== sender log tail =="
 tail -n 16 dual.log || true
 
+# The sender flushed its EDG feedback (joint positions) every cycle at 125 Hz,
+# so the newest fb.csv holds the arm's position right up to ~8 ms before the kill.
+echo "== state at death (from sender's flushed EDG feedback) =="
+python3 - "$HERE" <<'PY'
+import csv, glob, os, sys
+here = sys.argv[1]
+cands = sorted(glob.glob(os.path.join(here, "edg_dual_*_fb.csv")), key=os.path.getmtime)
+if not cands:
+    print("no fb.csv found"); sys.exit(0)
+fb = cands[-1]
+rows = list(csv.DictReader(open(fb)))
+if not rows:
+    print(f"{os.path.basename(fb)}: empty (no feedback flushed)"); sys.exit(0)
+r = rows[-1]
+print(f"file={os.path.basename(fb)}  rows={len(rows)}")
+print(f"last jL5={float(r['jL5']):.5f} rad  jR5={float(r['jR5']):.5f} rad")
+# velocity from last few samples (deg/s)
+def vel(col):
+    xs = [float(x[col]) for x in rows[-6:]]
+    ts = [float(x['t_s']) for x in rows[-6:]]
+    if len(xs) > 1 and ts[-1] > ts[0]:
+        return (xs[-1] - xs[0]) / (ts[-1] - ts[0]) * 57.2958
+    return 0.0
+vl, vr = vel('jL5'), vel('jR5')
+print(f"velocity at death: left {vl:+.2f} deg/s, right {vr:+.2f} deg/s")
+print(f"estimated coast @300ms watchdog: left {abs(vl)*0.3:.2f} deg, right {abs(vr)*0.3:.2f} deg (upper bound)")
+PY
+
 if [ -s "$TRACE" ]; then
   echo "== EDG UDP stop analysis =="
   python3 "$HERE/analyze_trace.py" "$TRACE" --kill-time "$KILL_TS"
 else
-  echo "== no tcpdump trace; measure stop physically =="
-  echo "   expected watchdog window: ~200-300 ms at ${DRIFT} deg/s ="
-  echo "   ~$(python3 -c "print(round($DRIFT*0.3/1.0,2))") deg of coast (upper bound)."
+  echo "== no tcpdump trace; confirm stop physically =="
+  echo "   (the fb.csv above gives velocity at death; true slide still needs tcpdump or marker+video)"
 fi
 echo "done"
