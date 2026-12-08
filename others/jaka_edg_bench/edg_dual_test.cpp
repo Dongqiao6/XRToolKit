@@ -129,6 +129,14 @@ bool get_arg(int argc, char** argv, const char* key, std::string* out) {
   return false;
 }
 
+// True if a boolean flag is present anywhere in argv.
+bool has_flag(int argc, char** argv, const char* flag) {
+  for (int i = 1; i < argc; ++i) {
+    if (std::string(argv[i]) == flag) return true;
+  }
+  return false;
+}
+
 int as_int(const std::string& s, int dflt) {
   char* end = nullptr;
   long v = std::strtol(s.c_str(), &end, 10);
@@ -184,7 +192,7 @@ int cmd_dual(int argc, char** argv) {
   if (get_arg(argc, argv, "--rate", &s)) o.rate = as_int(s, o.rate);
   if (get_arg(argc, argv, "--vel-deg-s", &s)) o.vel_deg_s = as_double(s, o.vel_deg_s);
   if (get_arg(argc, argv, "--joint", &s)) o.joint = as_int(s, o.joint);
-  if (get_arg(argc, argv, "--power", &s)) o.power = true;
+  if (has_flag(argc, argv, "--power")) o.power = true;
 
   std::printf("== EDG dual-arm 125 Hz test ==\n");
   std::printf("left  %s  edg_port=%d\n", o.left.c_str(), o.left_port);
@@ -421,7 +429,7 @@ int cmd_concurrent(int argc, char** argv) {
   if (get_arg(argc, argv, "--ip", &s)) ip = s;
   if (get_arg(argc, argv, "--duration", &s)) duration = as_double(s, duration);
   bool power = false;
-  if (get_arg(argc, argv, "--power", &s)) power = true;
+  if (has_flag(argc, argv, "--power")) power = true;
 
   std::printf("== concurrent: EDG + 50 Hz force/gripper probe == ip=%s duration=%.1f s\n",
               ip.c_str(), duration);
