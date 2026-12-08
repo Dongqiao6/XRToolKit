@@ -1,0 +1,1094 @@
+{
+  "method": "Sequential one-process-per-variant Windows x86-64 replay on same tape during local prototype and media jobs",
+  "tape_sha256": "dc86bc9b9b270a609f1982f562ad05d83e63612053410954010e70ac8a83ddb5",
+  "variants": {
+    "scalar": {
+      "mode": "full",
+      "geometry_path": "scalar",
+      "jacobian_path": "scalar",
+      "transform_path": "scalar",
+      "gc": "on",
+      "recomputed_constraint_rows": false,
+      "hold_steps_solve_qp": false,
+      "tape_sha256": "dc86bc9b9b270a609f1982f562ad05d83e63612053410954010e70ac8a83ddb5",
+      "platform": "Windows-10-10.0.26200-SP0",
+      "machine": "AMD64",
+      "python": "3.10.10",
+      "target_machine_class": false,
+      "feasibility_tolerance": 1e-05,
+      "solver_abs_tolerance": 1e-07,
+      "deadline_miss_ratio_limit": 0.01,
+      "warmup_frames": 32,
+      "solvers": {
+        "daqp": {
+          "solver_version": "0.11.2",
+          "frames": 4096,
+          "qp_attempts": 3898,
+          "accepted": 3888,
+          "ratio_accepted": 0.9974345818368394,
+          "closed_form_box_optima": 0,
+          "max_active_matrix_rows": 29,
+          "attempted_active_row_count": {
+            "p50": 0.0,
+            "p95": 5.0,
+            "p99": 12.0,
+            "max": 23.0
+          },
+          "fail_status": {
+            "rejected:-1": 10
+          },
+          "rejected_tick_ids": [
+            366,
+            4774,
+            4776,
+            4777,
+            4779,
+            4781,
+            4783,
+            4784,
+            4786,
+            4788
+          ],
+          "primal_residual_accepted_inf": {
+            "p50": 0.0,
+            "p95": 1.0408340855860843e-17,
+            "p99": 1.0800388361431639e-16,
+            "max": 3.7643499428696714e-16
+          },
+          "stationarity_accepted_inf": {
+            "p50": 0.0,
+            "p95": 2.220446049250313e-16,
+            "p99": 2.220446049250313e-16,
+            "max": 4.996003610813204e-16
+          },
+          "delta_from_logged_reference_inf_all_accepted": {
+            "p50": 1.6653345369377348e-16,
+            "p95": 2.9604236365886814e-06,
+            "p99": 7.293959410838679e-06,
+            "max": 0.00022200045909404054
+          },
+          "objective_accepted": {
+            "p50": -0.01979551402004571,
+            "p95": 0.0,
+            "p99": 0.00014993696749659164,
+            "max": 0.052884370838144984
+          },
+          "geometry_ms": {
+            "p50": 1.8158999999999998,
+            "p95": 2.4321,
+            "p99": 2.8605200000000015,
+            "max": 4.8472
+          },
+          "jacobian_ms": {
+            "p50": 0.018099999999999998,
+            "p95": 0.9414499999999999,
+            "p99": 1.923570000000003,
+            "max": 3.7996999999999996
+          },
+          "assembly_ms": {
+            "p50": 0.0179,
+            "p95": 0.026525,
+            "p99": 0.048305000000000015,
+            "max": 1.0774
+          },
+          "python_wrapper_residual_ms": {
+            "p50": 0.055099999999999996,
+            "p95": 0.09519999999999999,
+            "p99": 0.1785350000000001,
+            "max": 2.3423
+          },
+          "qp_update_ms_attempted": {
+            "p50": 0.011099999999999999,
+            "p95": 0.0162,
+            "p99": 0.0277,
+            "max": 0.1702
+          },
+          "qp_solve_ms_attempted": {
+            "p50": 0.007699999999999999,
+            "p95": 0.0118,
+            "p99": 0.025599999999999998,
+            "max": 0.18
+          },
+          "qp_call_ms_attempted": {
+            "p50": 0.0189,
+            "p95": 0.02831499999999996,
+            "p99": 0.050929999999999746,
+            "max": 0.1923
+          },
+          "qp_native_solve_ms_where_available": {
+            "p50": 0.0012,
+            "p95": 0.0026,
+            "p99": 0.005102999999999974,
+            "max": 0.0341
+          },
+          "total_cycle_ms": {
+            "p50": 2.02665,
+            "p95": 3.2135249999999997,
+            "p99": 4.052500000000006,
+            "max": 6.4079999999999995
+          },
+          "over_8ms": {
+            "frames": 0,
+            "ratio": 0.0
+          },
+          "over_16ms": {
+            "frames": 0,
+            "ratio": 0.0
+          },
+          "frequency_decision": "支持 125 Hz 单速率",
+          "nominal_compute_hz_from_p99": 246.76125848241787,
+          "gc_events": 11,
+          "gc_measured_ms": 0.5781999999999999,
+          "frames_with_gc": 11,
+          "gc_frame_ms": {
+            "p50": 0.0511,
+            "p95": 0.08804999999999999,
+            "p99": 0.09193,
+            "max": 0.0929
+          },
+          "convex_queries": 262024,
+          "nonconverged_convex_queries": 0,
+          "jacobian_rows_with_recorded_pairs": 7159,
+          "jacobian_rows_with_valid_witness": 7157,
+          "jacobian_delta_from_recorded_inf": {
+            "p50": 4.39738962465519e-08,
+            "p95": 5.084425174040757e-07,
+            "p99": 1.4571260493292914e-06,
+            "max": 4.473436803764663e-06
+          }
+        }
+      }
+    },
+    "batch": {
+      "mode": "full",
+      "geometry_path": "batch",
+      "jacobian_path": "scalar",
+      "transform_path": "scalar",
+      "gc": "on",
+      "recomputed_constraint_rows": false,
+      "hold_steps_solve_qp": false,
+      "tape_sha256": "dc86bc9b9b270a609f1982f562ad05d83e63612053410954010e70ac8a83ddb5",
+      "platform": "Windows-10-10.0.26200-SP0",
+      "machine": "AMD64",
+      "python": "3.10.10",
+      "target_machine_class": false,
+      "feasibility_tolerance": 1e-05,
+      "solver_abs_tolerance": 1e-07,
+      "deadline_miss_ratio_limit": 0.01,
+      "warmup_frames": 32,
+      "solvers": {
+        "daqp": {
+          "solver_version": "0.11.2",
+          "frames": 4096,
+          "qp_attempts": 3898,
+          "accepted": 3888,
+          "ratio_accepted": 0.9974345818368394,
+          "closed_form_box_optima": 0,
+          "max_active_matrix_rows": 29,
+          "attempted_active_row_count": {
+            "p50": 0.0,
+            "p95": 5.0,
+            "p99": 12.0,
+            "max": 23.0
+          },
+          "fail_status": {
+            "rejected:-1": 10
+          },
+          "rejected_tick_ids": [
+            366,
+            4774,
+            4776,
+            4777,
+            4779,
+            4781,
+            4783,
+            4784,
+            4786,
+            4788
+          ],
+          "primal_residual_accepted_inf": {
+            "p50": 0.0,
+            "p95": 1.0408340855860843e-17,
+            "p99": 1.0800388361431639e-16,
+            "max": 3.7643499428696714e-16
+          },
+          "stationarity_accepted_inf": {
+            "p50": 0.0,
+            "p95": 2.220446049250313e-16,
+            "p99": 2.220446049250313e-16,
+            "max": 4.996003610813204e-16
+          },
+          "delta_from_logged_reference_inf_all_accepted": {
+            "p50": 1.6653345369377348e-16,
+            "p95": 2.9604236365886814e-06,
+            "p99": 7.293959410838679e-06,
+            "max": 0.00022200045909404054
+          },
+          "objective_accepted": {
+            "p50": -0.01979551402004571,
+            "p95": 0.0,
+            "p99": 0.00014993696749659164,
+            "max": 0.052884370838144984
+          },
+          "geometry_ms": {
+            "p50": 1.5699999999999998,
+            "p95": 2.1055249999999996,
+            "p99": 2.5791400000000073,
+            "max": 5.8292
+          },
+          "jacobian_ms": {
+            "p50": 0.01745,
+            "p95": 0.8891,
+            "p99": 1.61345,
+            "max": 2.7235
+          },
+          "assembly_ms": {
+            "p50": 0.0179,
+            "p95": 0.025525,
+            "p99": 0.05022000000000007,
+            "max": 0.8581
+          },
+          "python_wrapper_residual_ms": {
+            "p50": 0.0528,
+            "p95": 0.08652499999999999,
+            "p99": 0.15232000000000007,
+            "max": 1.0109
+          },
+          "qp_update_ms_attempted": {
+            "p50": 0.010199999999999999,
+            "p95": 0.014199999999999999,
+            "p99": 0.025611999999999895,
+            "max": 1.0216
+          },
+          "qp_solve_ms_attempted": {
+            "p50": 0.0068,
+            "p95": 0.0104,
+            "p99": 0.021320999999999823,
+            "max": 0.2133
+          },
+          "qp_call_ms_attempted": {
+            "p50": 0.016999999999999998,
+            "p95": 0.0248,
+            "p99": 0.04470299999999997,
+            "max": 1.0348
+          },
+          "qp_native_solve_ms_where_available": {
+            "p50": 0.001,
+            "p95": 0.0021999999999999997,
+            "p99": 0.004005999999999949,
+            "max": 0.0475
+          },
+          "total_cycle_ms": {
+            "p50": 1.7546,
+            "p95": 2.9012000000000002,
+            "p99": 3.5453650000000043,
+            "max": 6.1101
+          },
+          "over_8ms": {
+            "frames": 0,
+            "ratio": 0.0
+          },
+          "over_16ms": {
+            "frames": 0,
+            "ratio": 0.0
+          },
+          "frequency_decision": "支持 125 Hz 单速率",
+          "nominal_compute_hz_from_p99": 282.0584058340957,
+          "gc_events": 11,
+          "gc_measured_ms": 0.5902,
+          "frames_with_gc": 11,
+          "gc_frame_ms": {
+            "p50": 0.0447,
+            "p95": 0.10735,
+            "p99": 0.14211000000000001,
+            "max": 0.1508
+          },
+          "convex_queries": 262024,
+          "nonconverged_convex_queries": 0,
+          "jacobian_rows_with_recorded_pairs": 7159,
+          "jacobian_rows_with_valid_witness": 7157,
+          "jacobian_delta_from_recorded_inf": {
+            "p50": 4.39738962465519e-08,
+            "p95": 5.084425174040757e-07,
+            "p99": 1.4571260493292914e-06,
+            "max": 4.473436803764663e-06
+          }
+        }
+      }
+    },
+    "vector": {
+      "mode": "full",
+      "geometry_path": "batch",
+      "jacobian_path": "vector",
+      "transform_path": "scalar",
+      "gc": "on",
+      "recomputed_constraint_rows": false,
+      "hold_steps_solve_qp": false,
+      "tape_sha256": "dc86bc9b9b270a609f1982f562ad05d83e63612053410954010e70ac8a83ddb5",
+      "platform": "Windows-10-10.0.26200-SP0",
+      "machine": "AMD64",
+      "python": "3.10.10",
+      "target_machine_class": false,
+      "feasibility_tolerance": 1e-05,
+      "solver_abs_tolerance": 1e-07,
+      "deadline_miss_ratio_limit": 0.01,
+      "warmup_frames": 32,
+      "solvers": {
+        "daqp": {
+          "solver_version": "0.11.2",
+          "frames": 4096,
+          "qp_attempts": 3898,
+          "accepted": 3888,
+          "ratio_accepted": 0.9974345818368394,
+          "closed_form_box_optima": 0,
+          "max_active_matrix_rows": 29,
+          "attempted_active_row_count": {
+            "p50": 0.0,
+            "p95": 5.0,
+            "p99": 12.0,
+            "max": 23.0
+          },
+          "fail_status": {
+            "rejected:-1": 10
+          },
+          "rejected_tick_ids": [
+            366,
+            4774,
+            4776,
+            4777,
+            4779,
+            4781,
+            4783,
+            4784,
+            4786,
+            4788
+          ],
+          "primal_residual_accepted_inf": {
+            "p50": 0.0,
+            "p95": 1.0408340855860843e-17,
+            "p99": 1.0800388361431639e-16,
+            "max": 3.7643499428696714e-16
+          },
+          "stationarity_accepted_inf": {
+            "p50": 0.0,
+            "p95": 2.220446049250313e-16,
+            "p99": 2.220446049250313e-16,
+            "max": 4.996003610813204e-16
+          },
+          "delta_from_logged_reference_inf_all_accepted": {
+            "p50": 1.6653345369377348e-16,
+            "p95": 2.9604236365886814e-06,
+            "p99": 7.293959410838679e-06,
+            "max": 0.00022200045909404054
+          },
+          "objective_accepted": {
+            "p50": -0.01979551402004571,
+            "p95": 0.0,
+            "p99": 0.00014993696749659164,
+            "max": 0.052884370838144984
+          },
+          "geometry_ms": {
+            "p50": 1.5228,
+            "p95": 1.94355,
+            "p99": 2.1990850000000033,
+            "max": 6.4734
+          },
+          "jacobian_ms": {
+            "p50": 0.01715,
+            "p95": 0.238225,
+            "p99": 0.3469700000000006,
+            "max": 1.0031999999999999
+          },
+          "assembly_ms": {
+            "p50": 0.0169,
+            "p95": 0.023899999999999998,
+            "p99": 0.04474500000000016,
+            "max": 0.2874
+          },
+          "python_wrapper_residual_ms": {
+            "p50": 0.051399999999999994,
+            "p95": 0.0805,
+            "p99": 0.14562500000000045,
+            "max": 0.6472
+          },
+          "qp_update_ms_attempted": {
+            "p50": 0.0098,
+            "p95": 0.0123,
+            "p99": 0.02136599999999944,
+            "max": 1.2549
+          },
+          "qp_solve_ms_attempted": {
+            "p50": 0.0068,
+            "p95": 0.0094,
+            "p99": 0.017211999999999898,
+            "max": 0.0781
+          },
+          "qp_call_ms_attempted": {
+            "p50": 0.0166,
+            "p95": 0.0214,
+            "p99": 0.039708999999999925,
+            "max": 1.2665
+          },
+          "qp_native_solve_ms_where_available": {
+            "p50": 0.001,
+            "p95": 0.0017,
+            "p99": 0.0036,
+            "max": 0.0136
+          },
+          "total_cycle_ms": {
+            "p50": 1.6693500000000001,
+            "p95": 2.214425,
+            "p99": 2.50121,
+            "max": 7.042199999999999
+          },
+          "over_8ms": {
+            "frames": 0,
+            "ratio": 0.0
+          },
+          "over_16ms": {
+            "frames": 0,
+            "ratio": 0.0
+          },
+          "frequency_decision": "支持 125 Hz 单速率",
+          "nominal_compute_hz_from_p99": 399.80649365707,
+          "gc_events": 11,
+          "gc_measured_ms": 0.5277999999999999,
+          "frames_with_gc": 11,
+          "gc_frame_ms": {
+            "p50": 0.0436,
+            "p95": 0.08199999999999999,
+            "p99": 0.09952000000000001,
+            "max": 0.10389999999999999
+          },
+          "convex_queries": 262024,
+          "nonconverged_convex_queries": 0,
+          "jacobian_rows_with_recorded_pairs": 7159,
+          "jacobian_rows_with_valid_witness": 7157,
+          "jacobian_delta_from_recorded_inf": {
+            "p50": 4.39738962465519e-08,
+            "p95": 5.084425174040757e-07,
+            "p99": 1.457126049330818e-06,
+            "max": 4.473436803764663e-06
+          }
+        }
+      }
+    },
+    "packed": {
+      "mode": "full",
+      "geometry_path": "batch",
+      "jacobian_path": "vector",
+      "transform_path": "packed",
+      "gc": "off",
+      "recomputed_constraint_rows": false,
+      "hold_steps_solve_qp": false,
+      "tape_sha256": "dc86bc9b9b270a609f1982f562ad05d83e63612053410954010e70ac8a83ddb5",
+      "platform": "Windows-10-10.0.26200-SP0",
+      "machine": "AMD64",
+      "python": "3.10.10",
+      "target_machine_class": false,
+      "feasibility_tolerance": 1e-05,
+      "solver_abs_tolerance": 1e-07,
+      "deadline_miss_ratio_limit": 0.01,
+      "warmup_frames": 32,
+      "solvers": {
+        "daqp": {
+          "solver_version": "0.11.2",
+          "frames": 4096,
+          "qp_attempts": 3898,
+          "accepted": 3888,
+          "ratio_accepted": 0.9974345818368394,
+          "closed_form_box_optima": 0,
+          "max_active_matrix_rows": 29,
+          "attempted_active_row_count": {
+            "p50": 0.0,
+            "p95": 5.0,
+            "p99": 12.0,
+            "max": 23.0
+          },
+          "fail_status": {
+            "rejected:-1": 10
+          },
+          "rejected_tick_ids": [
+            366,
+            4774,
+            4776,
+            4777,
+            4779,
+            4781,
+            4783,
+            4784,
+            4786,
+            4788
+          ],
+          "primal_residual_accepted_inf": {
+            "p50": 0.0,
+            "p95": 1.0408340855860843e-17,
+            "p99": 1.0800388361431639e-16,
+            "max": 3.7643499428696714e-16
+          },
+          "stationarity_accepted_inf": {
+            "p50": 0.0,
+            "p95": 2.220446049250313e-16,
+            "p99": 2.220446049250313e-16,
+            "max": 4.996003610813204e-16
+          },
+          "delta_from_logged_reference_inf_all_accepted": {
+            "p50": 1.6653345369377348e-16,
+            "p95": 2.9604236365886814e-06,
+            "p99": 7.293959410838679e-06,
+            "max": 0.00022200045909404054
+          },
+          "objective_accepted": {
+            "p50": -0.01979551402004571,
+            "p95": 0.0,
+            "p99": 0.00014993696749659164,
+            "max": 0.052884370838144984
+          },
+          "geometry_ms": {
+            "p50": 2.08805,
+            "p95": 2.615075,
+            "p99": 2.9597100000000003,
+            "max": 4.4386
+          },
+          "jacobian_ms": {
+            "p50": 0.0169,
+            "p95": 0.25365,
+            "p99": 0.36774500000000016,
+            "max": 1.0333999999999999
+          },
+          "assembly_ms": {
+            "p50": 0.0173,
+            "p95": 0.0235,
+            "p99": 0.03822000000000007,
+            "max": 0.19549999999999998
+          },
+          "python_wrapper_residual_ms": {
+            "p50": 0.053399999999999996,
+            "p95": 0.0795,
+            "p99": 0.13412000000000007,
+            "max": 0.3075
+          },
+          "qp_update_ms_attempted": {
+            "p50": 0.01,
+            "p95": 0.0126,
+            "p99": 0.019514999999999873,
+            "max": 0.10959999999999999
+          },
+          "qp_solve_ms_attempted": {
+            "p50": 0.0068,
+            "p95": 0.0097,
+            "p99": 0.018617999999999846,
+            "max": 1.0887
+          },
+          "qp_call_ms_attempted": {
+            "p50": 0.0169,
+            "p95": 0.022099999999999998,
+            "p99": 0.03720299999999997,
+            "max": 1.1013
+          },
+          "qp_native_solve_ms_where_available": {
+            "p50": 0.001,
+            "p95": 0.0019,
+            "p99": 0.004,
+            "max": 0.44389999999999996
+          },
+          "total_cycle_ms": {
+            "p50": 2.23965,
+            "p95": 2.929075,
+            "p99": 3.2794600000000007,
+            "max": 4.8286
+          },
+          "over_8ms": {
+            "frames": 0,
+            "ratio": 0.0
+          },
+          "over_16ms": {
+            "frames": 0,
+            "ratio": 0.0
+          },
+          "frequency_decision": "支持 125 Hz 单速率",
+          "nominal_compute_hz_from_p99": 304.9282503826849,
+          "gc_events": 0,
+          "gc_measured_ms": 0.0,
+          "frames_with_gc": 0,
+          "gc_frame_ms": null,
+          "convex_queries": 262024,
+          "nonconverged_convex_queries": 0,
+          "jacobian_rows_with_recorded_pairs": 7159,
+          "jacobian_rows_with_valid_witness": 7157,
+          "jacobian_delta_from_recorded_inf": {
+            "p50": 4.39738962465519e-08,
+            "p95": 5.084425174040757e-07,
+            "p99": 1.457126049330818e-06,
+            "max": 4.473436801877284e-06
+          }
+        }
+      }
+    },
+    "gc_off": {
+      "mode": "full",
+      "geometry_path": "batch",
+      "jacobian_path": "vector",
+      "transform_path": "scalar",
+      "gc": "off",
+      "recomputed_constraint_rows": false,
+      "hold_steps_solve_qp": false,
+      "tape_sha256": "dc86bc9b9b270a609f1982f562ad05d83e63612053410954010e70ac8a83ddb5",
+      "platform": "Windows-10-10.0.26200-SP0",
+      "machine": "AMD64",
+      "python": "3.10.10",
+      "target_machine_class": false,
+      "feasibility_tolerance": 1e-05,
+      "solver_abs_tolerance": 1e-07,
+      "deadline_miss_ratio_limit": 0.01,
+      "warmup_frames": 32,
+      "solvers": {
+        "daqp": {
+          "solver_version": "0.11.2",
+          "frames": 4096,
+          "qp_attempts": 3898,
+          "accepted": 3888,
+          "ratio_accepted": 0.9974345818368394,
+          "closed_form_box_optima": 0,
+          "max_active_matrix_rows": 29,
+          "attempted_active_row_count": {
+            "p50": 0.0,
+            "p95": 5.0,
+            "p99": 12.0,
+            "max": 23.0
+          },
+          "fail_status": {
+            "rejected:-1": 10
+          },
+          "rejected_tick_ids": [
+            366,
+            4774,
+            4776,
+            4777,
+            4779,
+            4781,
+            4783,
+            4784,
+            4786,
+            4788
+          ],
+          "primal_residual_accepted_inf": {
+            "p50": 0.0,
+            "p95": 1.0408340855860843e-17,
+            "p99": 1.0800388361431639e-16,
+            "max": 3.7643499428696714e-16
+          },
+          "stationarity_accepted_inf": {
+            "p50": 0.0,
+            "p95": 2.220446049250313e-16,
+            "p99": 2.220446049250313e-16,
+            "max": 4.996003610813204e-16
+          },
+          "delta_from_logged_reference_inf_all_accepted": {
+            "p50": 1.6653345369377348e-16,
+            "p95": 2.9604236365886814e-06,
+            "p99": 7.293959410838679e-06,
+            "max": 0.00022200045909404054
+          },
+          "objective_accepted": {
+            "p50": -0.01979551402004571,
+            "p95": 0.0,
+            "p99": 0.00014993696749659164,
+            "max": 0.052884370838144984
+          },
+          "geometry_ms": {
+            "p50": 1.5498999999999998,
+            "p95": 2.1407749999999997,
+            "p99": 2.6169150000000005,
+            "max": 8.0383
+          },
+          "jacobian_ms": {
+            "p50": 0.0167,
+            "p95": 0.27885,
+            "p99": 0.46465000000000234,
+            "max": 2.2706999999999997
+          },
+          "assembly_ms": {
+            "p50": 0.0173,
+            "p95": 0.024399999999999998,
+            "p99": 0.049499999999999995,
+            "max": 0.6416999999999999
+          },
+          "python_wrapper_residual_ms": {
+            "p50": 0.0528,
+            "p95": 0.084725,
+            "p99": 0.15970000000000037,
+            "max": 0.5971
+          },
+          "qp_update_ms_attempted": {
+            "p50": 0.009899999999999999,
+            "p95": 0.014499999999999999,
+            "p99": 0.029611999999999895,
+            "max": 0.2294
+          },
+          "qp_solve_ms_attempted": {
+            "p50": 0.0068,
+            "p95": 0.0104,
+            "p99": 0.021808999999999922,
+            "max": 0.6153
+          },
+          "qp_call_ms_attempted": {
+            "p50": 0.0167,
+            "p95": 0.02511499999999996,
+            "p99": 0.04942699999999977,
+            "max": 0.6659999999999999
+          },
+          "qp_native_solve_ms_where_available": {
+            "p50": 0.001,
+            "p95": 0.0021999999999999997,
+            "p99": 0.0047,
+            "max": 0.5982999999999999
+          },
+          "total_cycle_ms": {
+            "p50": 1.6915499999999999,
+            "p95": 2.485475,
+            "p99": 3.1389,
+            "max": 8.9323
+          },
+          "over_8ms": {
+            "frames": 1,
+            "ratio": 0.000244140625
+          },
+          "over_16ms": {
+            "frames": 0,
+            "ratio": 0.0
+          },
+          "frequency_decision": "支持 125 Hz 单速率",
+          "nominal_compute_hz_from_p99": 318.58294306922807,
+          "gc_events": 0,
+          "gc_measured_ms": 0.0,
+          "frames_with_gc": 0,
+          "gc_frame_ms": null,
+          "convex_queries": 262024,
+          "nonconverged_convex_queries": 0,
+          "jacobian_rows_with_recorded_pairs": 7159,
+          "jacobian_rows_with_valid_witness": 7157,
+          "jacobian_delta_from_recorded_inf": {
+            "p50": 4.39738962465519e-08,
+            "p95": 5.084425174040757e-07,
+            "p99": 1.457126049330818e-06,
+            "max": 4.473436803764663e-06
+          }
+        }
+      }
+    }
+  },
+  "same_frame_numerical_equivalence": {
+    "scalar_vs_batch_geometry_queries": 262024,
+    "identical_pair_ids_codes_and_7_return_values": true,
+    "scalar_vs_vector_mapped_non_degenerate_jacobian_rows": 7157,
+    "jacobian_max_absolute_coefficient_difference": 1.1102230246251565e-16,
+    "all_variants_identical_rejected_tick_ids": true
+  },
+  "additional_untimed_configuration_checks": {
+    "from_fresh_windows_build_default_osqp": {
+      "mode": "full",
+      "geometry_path": "batch",
+      "jacobian_path": "vector",
+      "transform_path": "scalar",
+      "gc": "off",
+      "recomputed_constraint_rows": false,
+      "hold_steps_solve_qp": false,
+      "tape_sha256": "dc86bc9b9b270a609f1982f562ad05d83e63612053410954010e70ac8a83ddb5",
+      "platform": "Windows-10-10.0.26200-SP0",
+      "machine": "AMD64",
+      "python": "3.10.10",
+      "target_machine_class": false,
+      "feasibility_tolerance": 1e-05,
+      "solver_abs_tolerance": 1e-07,
+      "deadline_miss_ratio_limit": 0.01,
+      "warmup_frames": 32,
+      "solvers": {
+        "osqp": {
+          "solver_version": "1.0.5",
+          "frames": 4096,
+          "qp_attempts": 3898,
+          "accepted": 3888,
+          "ratio_accepted": 0.9974345818368394,
+          "closed_form_box_optima": 0,
+          "max_active_matrix_rows": 29,
+          "attempted_active_row_count": {
+            "p50": 0.0,
+            "p95": 5.0,
+            "p99": 12.0,
+            "max": 23.0
+          },
+          "fail_status": {
+            "rejected:primal infeasible": 10
+          },
+          "rejected_tick_ids": [
+            366,
+            4774,
+            4776,
+            4777,
+            4779,
+            4781,
+            4783,
+            4784,
+            4786,
+            4788
+          ],
+          "primal_residual_accepted_inf": {
+            "p50": 0.0,
+            "p95": 3.272598661421126e-09,
+            "p99": 2.437434248657106e-08,
+            "max": 9.482963897466945e-08
+          },
+          "stationarity_accepted_inf": {
+            "p50": 4.664994202397591e-09,
+            "p95": 7.548755680713503e-08,
+            "p99": 9.543149860771379e-08,
+            "max": 9.981813783376805e-08
+          },
+          "delta_from_logged_reference_inf_all_accepted": {
+            "p50": 9.145489229258567e-09,
+            "p95": 2.959924033088613e-06,
+            "p99": 7.305779569860769e-06,
+            "max": 0.0002212414893618675
+          },
+          "objective_accepted": {
+            "p50": -0.019795514020044817,
+            "p95": 0.0,
+            "p99": 0.00014993636640772963,
+            "max": 0.05288433423366311
+          },
+          "geometry_ms": {
+            "p50": 1.36395,
+            "p95": 1.8352,
+            "p99": 2.1931350000000016,
+            "max": 6.483
+          },
+          "jacobian_ms": {
+            "p50": 0.014799999999999999,
+            "p95": 0.245825,
+            "p99": 0.3424900000000014,
+            "max": 1.357
+          },
+          "assembly_ms": {
+            "p50": 0.0104,
+            "p95": 0.0214,
+            "p99": 0.037330000000000106,
+            "max": 0.2193
+          },
+          "python_wrapper_residual_ms": {
+            "p50": 0.0388,
+            "p95": 0.07479999999999999,
+            "p99": 0.12264500000000017,
+            "max": 0.3729
+          },
+          "qp_update_ms_attempted": {
+            "p50": 0.0689,
+            "p95": 0.1108,
+            "p99": 0.17020899999999992,
+            "max": 1.3419999999999999
+          },
+          "qp_solve_ms_attempted": {
+            "p50": 0.0433,
+            "p95": 0.1582299999999999,
+            "p99": 0.46151399999999393,
+            "max": 1.8903999999999999
+          },
+          "qp_call_ms_attempted": {
+            "p50": 0.11299999999999999,
+            "p95": 0.27659499999999954,
+            "p99": 0.5817979999999984,
+            "max": 1.9895999999999998
+          },
+          "qp_native_solve_ms_where_available": {
+            "p50": 0.0235,
+            "p95": 0.13095999999999988,
+            "p99": 0.4158299999999972,
+            "max": 1.8433
+          },
+          "total_cycle_ms": {
+            "p50": 1.589,
+            "p95": 2.345075,
+            "p99": 2.8461050000000037,
+            "max": 6.8416
+          },
+          "over_8ms": {
+            "frames": 0,
+            "ratio": 0.0
+          },
+          "over_16ms": {
+            "frames": 0,
+            "ratio": 0.0
+          },
+          "frequency_decision": "支持 125 Hz 单速率",
+          "nominal_compute_hz_from_p99": 351.35738140370745,
+          "gc_events": 0,
+          "gc_measured_ms": 0.0,
+          "frames_with_gc": 0,
+          "gc_frame_ms": null,
+          "convex_queries": 262024,
+          "nonconverged_convex_queries": 0,
+          "jacobian_rows_with_recorded_pairs": 7159,
+          "jacobian_rows_with_valid_witness": 7157,
+          "jacobian_delta_from_recorded_inf": {
+            "p50": 4.39738962465519e-08,
+            "p95": 5.084425174040757e-07,
+            "p99": 1.457126049330818e-06,
+            "max": 4.473436803764663e-06
+          }
+        }
+      }
+    },
+    "daqp_with_recomputed_geometric_rows": {
+      "mode": "full",
+      "geometry_path": "batch",
+      "jacobian_path": "vector",
+      "transform_path": "scalar",
+      "gc": "off",
+      "recomputed_constraint_rows": true,
+      "hold_steps_solve_qp": false,
+      "tape_sha256": "dc86bc9b9b270a609f1982f562ad05d83e63612053410954010e70ac8a83ddb5",
+      "platform": "Windows-10-10.0.26200-SP0",
+      "machine": "AMD64",
+      "python": "3.10.10",
+      "target_machine_class": false,
+      "feasibility_tolerance": 1e-05,
+      "solver_abs_tolerance": 1e-07,
+      "deadline_miss_ratio_limit": 0.01,
+      "warmup_frames": 32,
+      "solvers": {
+        "daqp": {
+          "solver_version": "0.11.2",
+          "frames": 4096,
+          "qp_attempts": 3898,
+          "accepted": 3888,
+          "ratio_accepted": 0.9974345818368394,
+          "closed_form_box_optima": 0,
+          "max_active_matrix_rows": 29,
+          "attempted_active_row_count": {
+            "p50": 0.0,
+            "p95": 5.0,
+            "p99": 12.0,
+            "max": 23.0
+          },
+          "fail_status": {
+            "rejected:-1": 10
+          },
+          "rejected_tick_ids": [
+            366,
+            4774,
+            4776,
+            4777,
+            4779,
+            4781,
+            4783,
+            4784,
+            4786,
+            4788
+          ],
+          "primal_residual_accepted_inf": {
+            "p50": 0.0,
+            "p95": 8.088148206741705e-18,
+            "p99": 1.1102230246251565e-16,
+            "max": 3.7491711124548743e-16
+          },
+          "stationarity_accepted_inf": {
+            "p50": 0.0,
+            "p95": 2.220446049250313e-16,
+            "p99": 2.220446049250313e-16,
+            "max": 4.996003610813204e-16
+          },
+          "delta_from_logged_reference_inf_all_accepted": {
+            "p50": 1.6653345369377348e-16,
+            "p95": 2.9517824243092776e-06,
+            "p99": 7.245027205741682e-06,
+            "max": 0.00022166502112874742
+          },
+          "objective_accepted": {
+            "p50": -0.01979551402004571,
+            "p95": 0.0,
+            "p99": 0.00014993697379654824,
+            "max": 0.05288437119623184
+          },
+          "geometry_ms": {
+            "p50": 1.55645,
+            "p95": 2.2539999999999996,
+            "p99": 3.143965000000006,
+            "max": 10.3606
+          },
+          "jacobian_ms": {
+            "p50": 0.0189,
+            "p95": 0.26387499999999997,
+            "p99": 0.4212600000000009,
+            "max": 1.3788
+          },
+          "assembly_ms": {
+            "p50": 0.0168,
+            "p95": 0.0313,
+            "p99": 0.06816500000000023,
+            "max": 2.6357
+          },
+          "python_wrapper_residual_ms": {
+            "p50": 0.051199999999999996,
+            "p95": 0.11435,
+            "p99": 0.23063500000000012,
+            "max": 1.0731
+          },
+          "qp_update_ms_attempted": {
+            "p50": 0.0103,
+            "p95": 0.0178,
+            "p99": 0.03470299999999998,
+            "max": 1.0524
+          },
+          "qp_solve_ms_attempted": {
+            "p50": 0.0069,
+            "p95": 0.012499999999999999,
+            "p99": 0.03000599999999995,
+            "max": 0.2522
+          },
+          "qp_call_ms_attempted": {
+            "p50": 0.0173,
+            "p95": 0.0319,
+            "p99": 0.06522099999999982,
+            "max": 1.0609
+          },
+          "qp_native_solve_ms_where_available": {
+            "p50": 0.0010999999999999998,
+            "p95": 0.0025,
+            "p99": 0.004508999999999924,
+            "max": 0.1921
+          },
+          "total_cycle_ms": {
+            "p50": 1.7325499999999998,
+            "p95": 2.571075,
+            "p99": 3.504555000000006,
+            "max": 10.851099999999999
+          },
+          "over_8ms": {
+            "frames": 2,
+            "ratio": 0.00048828125
+          },
+          "over_16ms": {
+            "frames": 0,
+            "ratio": 0.0
+          },
+          "frequency_decision": "支持 125 Hz 单速率",
+          "nominal_compute_hz_from_p99": 285.34293226957436,
+          "gc_events": 0,
+          "gc_measured_ms": 0.0,
+          "frames_with_gc": 0,
+          "gc_frame_ms": null,
+          "convex_queries": 262024,
+          "nonconverged_convex_queries": 0,
+          "jacobian_rows_with_recorded_pairs": 7159,
+          "jacobian_rows_with_valid_witness": 7157,
+          "jacobian_delta_from_recorded_inf": {
+            "p50": 4.39738962465519e-08,
+            "p95": 5.084425174040757e-07,
+            "p99": 1.457126049330818e-06,
+            "max": 4.473436803764663e-06
+          }
+        }
+      }
+    }
+  }
+}

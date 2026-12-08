@@ -1,0 +1,1403 @@
+{
+  "frames": 4096,
+  "tape_sha256": "dc86bc9b9b270a609f1982f562ad05d83e63612053410954010e70ac8a83ddb5",
+  "pair_queries": 262024,
+  "original_vertices": 9225,
+  "shape_count": 63,
+  "warmup_frames": 32,
+  "timing_ms": {
+    "gjk_reference": {
+      "p50": 1.45785,
+      "p95": 1.8575249999999999,
+      "p99": 2.1082600000000005,
+      "max": 4.2993
+    },
+    "fast_hull": {
+      "p50": 0.0935,
+      "p95": 0.1386,
+      "p99": 0.16112000000000007,
+      "max": 0.4231
+    }
+  },
+  "median_speedup": 15.59197860962567,
+  "gjk_status_mismatches": 0,
+  "extended_precision_fallbacks": 0,
+  "exact_distance_fast_minus_reference_mm": [
+    -1.0668785299650096e-06,
+    0.0
+  ],
+  "witness_point_maximum_delta_mm": 121.61547348675927,
+  "capsule_lower_bound_minus_reference_mm": [
+    -275.73254786360974,
+    -0.02018178681795213
+  ],
+  "minimum_strict_vertex_containment_mm": 0.009999999999996123,
+  "max_undercoverage_mm": 0.0,
+  "max_sampled_capsule_support_excess_mm": 315.81518924206296,
+  "max_certified_capsule_overcoverage_bound_mm": 676.6680231256134,
+  "per_geometry": [
+    {
+      "geom": "amr_lower_bumper_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        -0.3576570931698118,
+        0.0,
+        0.0
+      ],
+      "cap_b_m": [
+        0.3576570931698118,
+        0.0,
+        0.0
+      ],
+      "capsule_radius_mm": 332.57331394692085,
+      "capsule_spine_length_mm": 715.3141863396236,
+      "minimum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 305.57331394692085,
+      "overcoverage_certified_upper_bound_mm": 665.1366278938417
+    },
+    {
+      "geom": "amr_shell_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        -0.35479389919860915,
+        0.0,
+        0.0
+      ],
+      "cap_b_m": [
+        0.35479389919860915,
+        0.0,
+        0.0
+      ],
+      "capsule_radius_mm": 338.3390115628067,
+      "capsule_spine_length_mm": 709.5877983972183,
+      "minimum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 257.8390115628067,
+      "overcoverage_certified_upper_bound_mm": 676.6680231256134
+    },
+    {
+      "geom": "load_deck_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        -0.3464615948472244,
+        0.0,
+        0.0
+      ],
+      "cap_b_m": [
+        0.3464615948472244,
+        0.0,
+        0.0
+      ],
+      "capsule_radius_mm": 320.81518924206296,
+      "capsule_spine_length_mm": 692.9231896944488,
+      "minimum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 315.81518924206296,
+      "overcoverage_certified_upper_bound_mm": 641.6203784841259
+    },
+    {
+      "geom": "control_cabinet_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        -0.28957513713954347,
+        0.0,
+        0.0
+      ],
+      "cap_b_m": [
+        0.28957513713954347,
+        0.0,
+        0.0
+      ],
+      "capsule_radius_mm": 296.1461239419784,
+      "capsule_spine_length_mm": 579.150274279087,
+      "minimum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 198.72126108152187,
+      "overcoverage_certified_upper_bound_mm": 592.2822478839566
+    },
+    {
+      "geom": "main_tower_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        1.3877787807814457e-17,
+        0.0,
+        -0.3308306831095191
+      ],
+      "cap_b_m": [
+        1.3877787807814457e-17,
+        0.0,
+        0.3308306831095191
+      ],
+      "capsule_radius_mm": 319.59554655557366,
+      "capsule_spine_length_mm": 661.6613662190382,
+      "minimum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 224.59554655557366,
+      "overcoverage_certified_upper_bound_mm": 639.1810931111472
+    },
+    {
+      "geom": "sensor_stem_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        8.673617379884035e-19,
+        0.0,
+        -0.125
+      ],
+      "cap_b_m": [
+        8.673617379884035e-19,
+        0.0,
+        0.125
+      ],
+      "capsule_radius_mm": 28.2942712474619,
+      "capsule_spine_length_mm": 250.0,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 28.294271247461893,
+      "overcoverage_certified_upper_bound_mm": 56.57854249492381
+    },
+    {
+      "geom": "sensor_head_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        3.469446951953614e-18,
+        -0.07030015320684953,
+        -2.904347651255663e-19
+      ],
+      "cap_b_m": [
+        3.469446951953614e-18,
+        0.07030015320684953,
+        2.904347651255663e-19
+      ],
+      "capsule_radius_mm": 86.70678443636248,
+      "capsule_spine_length_mm": 140.60030641369906,
+      "minimum_vertex_containment_mm": 0.009999999999996123,
+      "maximum_vertex_containment_mm": 0.009999999999996123,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 64.2067844363625,
+      "overcoverage_certified_upper_bound_mm": 173.40356887272495
+    },
+    {
+      "geom": "top_camera_link_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        -4.336808689942018e-19,
+        -0.012948805512009408,
+        0.0
+      ],
+      "cap_b_m": [
+        -4.336808689942018e-19,
+        0.012948805512009408,
+        0.0
+      ],
+      "capsule_radius_mm": 25.27008180278619,
+      "capsule_spine_length_mm": 25.897611024018815,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 17.218887314795598,
+      "overcoverage_certified_upper_bound_mm": 50.53016360557238
+    },
+    {
+      "geom": "base_left_drive_wheel_collision_0",
+      "vertices": 64,
+      "cap_a_m": [
+        -4.336808689942018e-19,
+        -6.830473686658678e-18,
+        1.0842021724855044e-19
+      ],
+      "cap_b_m": [
+        -4.336808689942018e-19,
+        -6.830473686658678e-18,
+        1.0842021724855044e-19
+      ],
+      "capsule_radius_mm": 104.18895932170102,
+      "capsule_spine_length_mm": 0.0,
+      "minimum_vertex_containment_mm": 0.009999999999996123,
+      "maximum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 76.68895932170103,
+      "overcoverage_certified_upper_bound_mm": 208.36791864340205
+    },
+    {
+      "geom": "base_right_drive_wheel_collision_0",
+      "vertices": 64,
+      "cap_a_m": [
+        -4.336808689942018e-19,
+        -6.830473686658678e-18,
+        1.0842021724855044e-19
+      ],
+      "cap_b_m": [
+        -4.336808689942018e-19,
+        -6.830473686658678e-18,
+        1.0842021724855044e-19
+      ],
+      "capsule_radius_mm": 104.18895932170102,
+      "capsule_spine_length_mm": 0.0,
+      "minimum_vertex_containment_mm": 0.009999999999996123,
+      "maximum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 76.68895932170103,
+      "overcoverage_certified_upper_bound_mm": 208.36791864340205
+    },
+    {
+      "geom": "left_Link_00_collision_0",
+      "vertices": 437,
+      "cap_a_m": [
+        -0.0006734685928643909,
+        0.0009521989860899988,
+        -0.007446075732589395
+      ],
+      "cap_b_m": [
+        -0.0006734685928643909,
+        0.0009521989860899988,
+        0.030815693804240117
+      ],
+      "capsule_radius_mm": 81.50215250973093,
+      "capsule_spine_length_mm": 38.26176953682951,
+      "minimum_vertex_containment_mm": 0.009999999999996123,
+      "maximum_vertex_containment_mm": 48.51128376456998,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 64.6266166968584,
+      "overcoverage_certified_upper_bound_mm": 136.65694296451522
+    },
+    {
+      "geom": "left_Link_01_collision_0",
+      "vertices": 579,
+      "cap_a_m": [
+        -0.00015058969991073515,
+        -0.004998516840669102,
+        -0.012619589139937146
+      ],
+      "cap_b_m": [
+        -3.963135026922713e-05,
+        -0.008288567603585213,
+        0.010836901736173493
+      ],
+      "capsule_radius_mm": 89.75250322894182,
+      "capsule_spine_length_mm": 23.686361265483175,
+      "minimum_vertex_containment_mm": 0.009999999999996123,
+      "maximum_vertex_containment_mm": 31.74648843756027,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 32.247957246386,
+      "overcoverage_certified_upper_bound_mm": 151.2872448846618
+    },
+    {
+      "geom": "left_Link_02_collision_0",
+      "vertices": 765,
+      "cap_a_m": [
+        -0.00011586735094728257,
+        -0.04384962295431619,
+        -0.2155085809048349
+      ],
+      "cap_b_m": [
+        -0.00011586735094728257,
+        -0.04384962295431619,
+        0.21805837750434875
+      ],
+      "capsule_radius_mm": 136.4073828132016,
+      "capsule_spine_length_mm": 433.5669584091837,
+      "minimum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_vertex_containment_mm": 77.88248530569771,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 101.85925491302558,
+      "overcoverage_certified_upper_bound_mm": 197.10822498842006
+    },
+    {
+      "geom": "left_Link_03_collision_0",
+      "vertices": 696,
+      "cap_a_m": [
+        0.00023610574808522326,
+        0.01882123956698476,
+        -0.1887346279716087
+      ],
+      "cap_b_m": [
+        0.00023610574808522326,
+        0.01882123956698476,
+        0.1589896325867043
+      ],
+      "capsule_radius_mm": 99.98054022842656,
+      "capsule_spine_length_mm": 347.72426055831295,
+      "minimum_vertex_containment_mm": 0.009999999999996123,
+      "maximum_vertex_containment_mm": 65.6145967071401,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 65.91524330071141,
+      "overcoverage_certified_upper_bound_mm": 140.8405719113877
+    },
+    {
+      "geom": "left_Link_04_collision_0",
+      "vertices": 643,
+      "cap_a_m": [
+        0.00010111567114772146,
+        -0.009244665261279266,
+        -0.006243251078234147
+      ],
+      "cap_b_m": [
+        0.00010111567114772146,
+        -0.009244665261279266,
+        0.021611314498350367
+      ],
+      "capsule_radius_mm": 66.3229073612921,
+      "capsule_spine_length_mm": 27.854565576584513,
+      "minimum_vertex_containment_mm": 0.009999999999996123,
+      "maximum_vertex_containment_mm": 31.526884416092393,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 31.815185113808763,
+      "overcoverage_certified_upper_bound_mm": 101.89922673773506
+    },
+    {
+      "geom": "left_Link_05_collision_0",
+      "vertices": 562,
+      "cap_a_m": [
+        -8.034138232409487e-06,
+        0.004749021956799022,
+        -0.03015569245522607
+      ],
+      "cap_b_m": [
+        -8.034138232409487e-06,
+        0.004749021956799022,
+        0.016751686773917092
+      ],
+      "capsule_radius_mm": 62.774096986815,
+      "capsule_spine_length_mm": 46.90737922914316,
+      "minimum_vertex_containment_mm": 0.009999999999996123,
+      "maximum_vertex_containment_mm": 23.491302105903415,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 23.83727007451119,
+      "overcoverage_certified_upper_bound_mm": 102.75530111879202
+    },
+    {
+      "geom": "left_Link_06_collision_0",
+      "vertices": 682,
+      "cap_a_m": [
+        -0.0026308992594721147,
+        -0.0008176833789788297,
+        -0.0006647745933705638
+      ],
+      "cap_b_m": [
+        -0.0026020465333411076,
+        -0.0008176833789788297,
+        -0.0006647745933705638
+      ],
+      "capsule_radius_mm": 46.75868905609567,
+      "capsule_spine_length_mm": 0.028852726131007103,
+      "minimum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_vertex_containment_mm": 14.29770442223497,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 25.549347181401068,
+      "overcoverage_certified_upper_bound_mm": 79.24485854906752
+    },
+    {
+      "geom": "left_wrist_camera_bracket_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        -0.03262867376827399,
+        0.0,
+        0.0
+      ],
+      "cap_b_m": [
+        0.03262867376827399,
+        0.0,
+        0.0
+      ],
+      "capsule_radius_mm": 27.19114066416066,
+      "capsule_spine_length_mm": 65.25734753654798,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 24.69114066416066,
+      "overcoverage_certified_upper_bound_mm": 54.37228132832132
+    },
+    {
+      "geom": "left_wrist_camera_bracket_collision_1",
+      "vertices": 8,
+      "cap_a_m": [
+        -0.043,
+        0.0,
+        0.0
+      ],
+      "cap_b_m": [
+        0.043,
+        0.0,
+        0.0
+      ],
+      "capsule_radius_mm": 18.182781845386245,
+      "capsule_spine_length_mm": 86.0,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 18.18278184538624,
+      "overcoverage_certified_upper_bound_mm": 36.35556369077249
+    },
+    {
+      "geom": "left_wrist_camera_link_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        0.0,
+        -0.034032061916342345,
+        0.0
+      ],
+      "cap_b_m": [
+        0.0,
+        0.034032061916342345,
+        0.0
+      ],
+      "capsule_radius_mm": 29.717670151106564,
+      "capsule_spine_length_mm": 68.06412383268469,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 18.749732067448914,
+      "overcoverage_certified_upper_bound_mm": 59.42534030221312
+    },
+    {
+      "geom": "left_gripper_adapter_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        -1.734723475976807e-18,
+        -0.027939375171637214,
+        1.1370319620190506e-18
+      ],
+      "cap_b_m": [
+        -1.734723475976807e-18,
+        0.027939375171637214,
+        -1.1370319620190506e-18
+      ],
+      "capsule_radius_mm": 49.289051528353795,
+      "capsule_spine_length_mm": 55.878750343274426,
+      "minimum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 38.6890515283538,
+      "overcoverage_certified_upper_bound_mm": 98.5681030567076
+    },
+    {
+      "geom": "left_gripper_body_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        -0.029986572921494786,
+        0.0,
+        0.0
+      ],
+      "cap_b_m": [
+        0.029986572921494786,
+        0.0,
+        0.0
+      ],
+      "capsule_radius_mm": 56.15932753106782,
+      "capsule_spine_length_mm": 59.973145842989574,
+      "minimum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 37.64590045256259,
+      "overcoverage_certified_upper_bound_mm": 112.30865506213564
+    },
+    {
+      "geom": "left_finger_left_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        0.0,
+        -0.019572850282655346,
+        3.065929507416239e-20
+      ],
+      "cap_b_m": [
+        0.0,
+        0.019572850282655346,
+        -3.065929507416239e-20
+      ],
+      "capsule_radius_mm": 18.266731730766146,
+      "capsule_spine_length_mm": 39.14570056531069,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 12.266731730766146,
+      "overcoverage_certified_upper_bound_mm": 36.52346346153229
+    },
+    {
+      "geom": "left_finger_left_collision_1",
+      "vertices": 8,
+      "cap_a_m": [
+        0.0,
+        0.0,
+        -0.027
+      ],
+      "cap_b_m": [
+        0.0,
+        0.0,
+        0.027
+      ],
+      "capsule_radius_mm": 13.002320808847047,
+      "capsule_spine_length_mm": 54.0,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 13.002320808847045,
+      "overcoverage_certified_upper_bound_mm": 25.994641617694096
+    },
+    {
+      "geom": "left_finger_left_collision_2",
+      "vertices": 8,
+      "cap_a_m": [
+        -0.011145345330356037,
+        0.0,
+        0.0
+      ],
+      "cap_b_m": [
+        0.011145345330356037,
+        0.0,
+        0.0
+      ],
+      "capsule_radius_mm": 12.797648830891784,
+      "capsule_spine_length_mm": 22.290690660712073,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 10.637648830891784,
+      "overcoverage_certified_upper_bound_mm": 25.585297661783567
+    },
+    {
+      "geom": "left_finger_left_collision_3",
+      "vertices": 8,
+      "cap_a_m": [
+        -5.421010862427522e-20,
+        0.0,
+        -0.0189
+      ],
+      "cap_b_m": [
+        -5.421010862427522e-20,
+        0.0,
+        0.0189
+      ],
+      "capsule_radius_mm": 9.489430362632556,
+      "capsule_spine_length_mm": 37.8,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 9.489430362632556,
+      "overcoverage_certified_upper_bound_mm": 18.968860725265113
+    },
+    {
+      "geom": "left_finger_right_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        0.0,
+        -0.019572850282655346,
+        3.065929507416239e-20
+      ],
+      "cap_b_m": [
+        0.0,
+        0.019572850282655346,
+        -3.065929507416239e-20
+      ],
+      "capsule_radius_mm": 18.266731730766146,
+      "capsule_spine_length_mm": 39.14570056531069,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 12.266731730766146,
+      "overcoverage_certified_upper_bound_mm": 36.52346346153229
+    },
+    {
+      "geom": "left_finger_right_collision_1",
+      "vertices": 8,
+      "cap_a_m": [
+        0.0,
+        0.0,
+        -0.027
+      ],
+      "cap_b_m": [
+        0.0,
+        0.0,
+        0.027
+      ],
+      "capsule_radius_mm": 13.002320808847047,
+      "capsule_spine_length_mm": 54.0,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 13.002320808847045,
+      "overcoverage_certified_upper_bound_mm": 25.994641617694096
+    },
+    {
+      "geom": "left_finger_right_collision_2",
+      "vertices": 8,
+      "cap_a_m": [
+        -0.011145345330356037,
+        0.0,
+        0.0
+      ],
+      "cap_b_m": [
+        0.011145345330356037,
+        0.0,
+        0.0
+      ],
+      "capsule_radius_mm": 12.797648830891784,
+      "capsule_spine_length_mm": 22.290690660712073,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 10.637648830891784,
+      "overcoverage_certified_upper_bound_mm": 25.585297661783567
+    },
+    {
+      "geom": "left_finger_right_collision_3",
+      "vertices": 8,
+      "cap_a_m": [
+        -5.421010862427522e-20,
+        0.0,
+        -0.0189
+      ],
+      "cap_b_m": [
+        -5.421010862427522e-20,
+        0.0,
+        0.0189
+      ],
+      "capsule_radius_mm": 9.489430362632556,
+      "capsule_spine_length_mm": 37.8,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 9.489430362632556,
+      "overcoverage_certified_upper_bound_mm": 18.968860725265113
+    },
+    {
+      "geom": "right_Link_00_collision_0",
+      "vertices": 437,
+      "cap_a_m": [
+        -0.0006734685928643909,
+        0.0009521989860899988,
+        -0.007446075732589395
+      ],
+      "cap_b_m": [
+        -0.0006734685928643909,
+        0.0009521989860899988,
+        0.030815693804240117
+      ],
+      "capsule_radius_mm": 81.50215250973093,
+      "capsule_spine_length_mm": 38.26176953682951,
+      "minimum_vertex_containment_mm": 0.009999999999996123,
+      "maximum_vertex_containment_mm": 48.51128376456998,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 64.6266166968584,
+      "overcoverage_certified_upper_bound_mm": 136.65694296451522
+    },
+    {
+      "geom": "right_Link_01_collision_0",
+      "vertices": 579,
+      "cap_a_m": [
+        -0.00015058969991073515,
+        -0.004998516840669102,
+        -0.012619589139937146
+      ],
+      "cap_b_m": [
+        -3.963135026922713e-05,
+        -0.008288567603585213,
+        0.010836901736173493
+      ],
+      "capsule_radius_mm": 89.75250322894182,
+      "capsule_spine_length_mm": 23.686361265483175,
+      "minimum_vertex_containment_mm": 0.009999999999996123,
+      "maximum_vertex_containment_mm": 31.74648843756027,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 32.247957246386,
+      "overcoverage_certified_upper_bound_mm": 151.2872448846618
+    },
+    {
+      "geom": "right_Link_02_collision_0",
+      "vertices": 765,
+      "cap_a_m": [
+        -0.00011586735094728257,
+        -0.04384962295431619,
+        -0.2155085809048349
+      ],
+      "cap_b_m": [
+        -0.00011586735094728257,
+        -0.04384962295431619,
+        0.21805837750434875
+      ],
+      "capsule_radius_mm": 136.4073828132016,
+      "capsule_spine_length_mm": 433.5669584091837,
+      "minimum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_vertex_containment_mm": 77.88248530569771,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 101.85925491302558,
+      "overcoverage_certified_upper_bound_mm": 197.10822498842006
+    },
+    {
+      "geom": "right_Link_03_collision_0",
+      "vertices": 696,
+      "cap_a_m": [
+        0.00023610574808522326,
+        0.01882123956698476,
+        -0.1887346279716087
+      ],
+      "cap_b_m": [
+        0.00023610574808522326,
+        0.01882123956698476,
+        0.1589896325867043
+      ],
+      "capsule_radius_mm": 99.98054022842656,
+      "capsule_spine_length_mm": 347.72426055831295,
+      "minimum_vertex_containment_mm": 0.009999999999996123,
+      "maximum_vertex_containment_mm": 65.6145967071401,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 65.91524330071141,
+      "overcoverage_certified_upper_bound_mm": 140.8405719113877
+    },
+    {
+      "geom": "right_Link_04_collision_0",
+      "vertices": 643,
+      "cap_a_m": [
+        0.00010111567114772146,
+        -0.009244665261279266,
+        -0.006243251078234147
+      ],
+      "cap_b_m": [
+        0.00010111567114772146,
+        -0.009244665261279266,
+        0.021611314498350367
+      ],
+      "capsule_radius_mm": 66.3229073612921,
+      "capsule_spine_length_mm": 27.854565576584513,
+      "minimum_vertex_containment_mm": 0.009999999999996123,
+      "maximum_vertex_containment_mm": 31.526884416092393,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 31.815185113808763,
+      "overcoverage_certified_upper_bound_mm": 101.89922673773506
+    },
+    {
+      "geom": "right_Link_05_collision_0",
+      "vertices": 562,
+      "cap_a_m": [
+        -8.034138232409487e-06,
+        0.004749021956799022,
+        -0.03015569245522607
+      ],
+      "cap_b_m": [
+        -8.034138232409487e-06,
+        0.004749021956799022,
+        0.016751686773917092
+      ],
+      "capsule_radius_mm": 62.774096986815,
+      "capsule_spine_length_mm": 46.90737922914316,
+      "minimum_vertex_containment_mm": 0.009999999999996123,
+      "maximum_vertex_containment_mm": 23.491302105903415,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 23.83727007451119,
+      "overcoverage_certified_upper_bound_mm": 102.75530111879202
+    },
+    {
+      "geom": "right_Link_06_collision_0",
+      "vertices": 682,
+      "cap_a_m": [
+        -0.0026308992594721147,
+        -0.0008176833789788297,
+        -0.0006647745933705638
+      ],
+      "cap_b_m": [
+        -0.0026020465333411076,
+        -0.0008176833789788297,
+        -0.0006647745933705638
+      ],
+      "capsule_radius_mm": 46.75868905609567,
+      "capsule_spine_length_mm": 0.028852726131007103,
+      "minimum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_vertex_containment_mm": 14.29770442223497,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 25.549347181401068,
+      "overcoverage_certified_upper_bound_mm": 79.24485854906752
+    },
+    {
+      "geom": "right_wrist_camera_bracket_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        -0.03262867376827399,
+        0.0,
+        0.0
+      ],
+      "cap_b_m": [
+        0.03262867376827399,
+        0.0,
+        0.0
+      ],
+      "capsule_radius_mm": 27.19114066416066,
+      "capsule_spine_length_mm": 65.25734753654798,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 24.69114066416066,
+      "overcoverage_certified_upper_bound_mm": 54.37228132832132
+    },
+    {
+      "geom": "right_wrist_camera_bracket_collision_1",
+      "vertices": 8,
+      "cap_a_m": [
+        -0.043,
+        0.0,
+        0.0
+      ],
+      "cap_b_m": [
+        0.043,
+        0.0,
+        0.0
+      ],
+      "capsule_radius_mm": 18.182781845386245,
+      "capsule_spine_length_mm": 86.0,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 18.18278184538624,
+      "overcoverage_certified_upper_bound_mm": 36.35556369077249
+    },
+    {
+      "geom": "right_wrist_camera_link_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        0.0,
+        -0.034032061916342345,
+        0.0
+      ],
+      "cap_b_m": [
+        0.0,
+        0.034032061916342345,
+        0.0
+      ],
+      "capsule_radius_mm": 29.717670151106564,
+      "capsule_spine_length_mm": 68.06412383268469,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 18.749732067448914,
+      "overcoverage_certified_upper_bound_mm": 59.42534030221312
+    },
+    {
+      "geom": "right_gripper_adapter_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        -1.734723475976807e-18,
+        -0.027939375171637214,
+        1.1370319620190506e-18
+      ],
+      "cap_b_m": [
+        -1.734723475976807e-18,
+        0.027939375171637214,
+        -1.1370319620190506e-18
+      ],
+      "capsule_radius_mm": 49.289051528353795,
+      "capsule_spine_length_mm": 55.878750343274426,
+      "minimum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 38.6890515283538,
+      "overcoverage_certified_upper_bound_mm": 98.5681030567076
+    },
+    {
+      "geom": "right_gripper_body_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        -0.029986572921494786,
+        0.0,
+        0.0
+      ],
+      "cap_b_m": [
+        0.029986572921494786,
+        0.0,
+        0.0
+      ],
+      "capsule_radius_mm": 56.15932753106782,
+      "capsule_spine_length_mm": 59.973145842989574,
+      "minimum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 37.64590045256259,
+      "overcoverage_certified_upper_bound_mm": 112.30865506213564
+    },
+    {
+      "geom": "right_finger_left_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        0.0,
+        -0.019572850282655346,
+        3.065929507416239e-20
+      ],
+      "cap_b_m": [
+        0.0,
+        0.019572850282655346,
+        -3.065929507416239e-20
+      ],
+      "capsule_radius_mm": 18.266731730766146,
+      "capsule_spine_length_mm": 39.14570056531069,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 12.266731730766146,
+      "overcoverage_certified_upper_bound_mm": 36.52346346153229
+    },
+    {
+      "geom": "right_finger_left_collision_1",
+      "vertices": 8,
+      "cap_a_m": [
+        0.0,
+        0.0,
+        -0.027
+      ],
+      "cap_b_m": [
+        0.0,
+        0.0,
+        0.027
+      ],
+      "capsule_radius_mm": 13.002320808847047,
+      "capsule_spine_length_mm": 54.0,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 13.002320808847045,
+      "overcoverage_certified_upper_bound_mm": 25.994641617694096
+    },
+    {
+      "geom": "right_finger_left_collision_2",
+      "vertices": 8,
+      "cap_a_m": [
+        -0.011145345330356037,
+        0.0,
+        0.0
+      ],
+      "cap_b_m": [
+        0.011145345330356037,
+        0.0,
+        0.0
+      ],
+      "capsule_radius_mm": 12.797648830891784,
+      "capsule_spine_length_mm": 22.290690660712073,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 10.637648830891784,
+      "overcoverage_certified_upper_bound_mm": 25.585297661783567
+    },
+    {
+      "geom": "right_finger_left_collision_3",
+      "vertices": 8,
+      "cap_a_m": [
+        -5.421010862427522e-20,
+        0.0,
+        -0.0189
+      ],
+      "cap_b_m": [
+        -5.421010862427522e-20,
+        0.0,
+        0.0189
+      ],
+      "capsule_radius_mm": 9.489430362632556,
+      "capsule_spine_length_mm": 37.8,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 9.489430362632556,
+      "overcoverage_certified_upper_bound_mm": 18.968860725265113
+    },
+    {
+      "geom": "right_finger_right_collision_0",
+      "vertices": 8,
+      "cap_a_m": [
+        0.0,
+        -0.019572850282655346,
+        3.065929507416239e-20
+      ],
+      "cap_b_m": [
+        0.0,
+        0.019572850282655346,
+        -3.065929507416239e-20
+      ],
+      "capsule_radius_mm": 18.266731730766146,
+      "capsule_spine_length_mm": 39.14570056531069,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 12.266731730766146,
+      "overcoverage_certified_upper_bound_mm": 36.52346346153229
+    },
+    {
+      "geom": "right_finger_right_collision_1",
+      "vertices": 8,
+      "cap_a_m": [
+        0.0,
+        0.0,
+        -0.027
+      ],
+      "cap_b_m": [
+        0.0,
+        0.0,
+        0.027
+      ],
+      "capsule_radius_mm": 13.002320808847047,
+      "capsule_spine_length_mm": 54.0,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 13.002320808847045,
+      "overcoverage_certified_upper_bound_mm": 25.994641617694096
+    },
+    {
+      "geom": "right_finger_right_collision_2",
+      "vertices": 8,
+      "cap_a_m": [
+        -0.011145345330356037,
+        0.0,
+        0.0
+      ],
+      "cap_b_m": [
+        0.011145345330356037,
+        0.0,
+        0.0
+      ],
+      "capsule_radius_mm": 12.797648830891784,
+      "capsule_spine_length_mm": 22.290690660712073,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 10.637648830891784,
+      "overcoverage_certified_upper_bound_mm": 25.585297661783567
+    },
+    {
+      "geom": "right_finger_right_collision_3",
+      "vertices": 8,
+      "cap_a_m": [
+        -5.421010862427522e-20,
+        0.0,
+        -0.0189
+      ],
+      "cap_b_m": [
+        -5.421010862427522e-20,
+        0.0,
+        0.0189
+      ],
+      "capsule_radius_mm": 9.489430362632556,
+      "capsule_spine_length_mm": 37.8,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 9.489430362632556,
+      "overcoverage_certified_upper_bound_mm": 18.968860725265113
+    },
+    {
+      "geom": "task_rack_deck",
+      "vertices": 8,
+      "cap_a_m": [
+        -6.938893903907228e-18,
+        -0.1738729253349448,
+        3.235426086045667e-17
+      ],
+      "cap_b_m": [
+        -6.938893903907228e-18,
+        0.1738729253349448,
+        -3.235426086045667e-17
+      ],
+      "capsule_radius_mm": 215.05771390811674,
+      "capsule_spine_length_mm": 347.7458506698896,
+      "minimum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 193.05771390811677,
+      "overcoverage_certified_upper_bound_mm": 430.10542781623343
+    },
+    {
+      "geom": "task_rack_lower",
+      "vertices": 8,
+      "cap_a_m": [
+        -6.938893903907228e-18,
+        -0.17386283564738492,
+        1.0348760662639999e-19
+      ],
+      "cap_b_m": [
+        -6.938893903907228e-18,
+        0.17386283564738492,
+        -1.0348760662639999e-19
+      ],
+      "capsule_radius_mm": 215.2743789972662,
+      "capsule_spine_length_mm": 347.7256712947698,
+      "minimum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 191.2743789972662,
+      "overcoverage_certified_upper_bound_mm": 430.5387579945324
+    },
+    {
+      "geom": "task_rack_post_-1",
+      "vertices": 8,
+      "cap_a_m": [
+        8.673617379884035e-19,
+        0.0,
+        -0.685
+      ],
+      "cap_b_m": [
+        8.673617379884035e-19,
+        0.0,
+        0.685
+      ],
+      "capsule_radius_mm": 25.465844122715712,
+      "capsule_spine_length_mm": 1370.0,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 25.465844122715687,
+      "overcoverage_certified_upper_bound_mm": 50.92168824543142
+    },
+    {
+      "geom": "task_rack_post_1",
+      "vertices": 8,
+      "cap_a_m": [
+        8.673617379884035e-19,
+        0.0,
+        -0.685
+      ],
+      "cap_b_m": [
+        8.673617379884035e-19,
+        0.0,
+        0.685
+      ],
+      "capsule_radius_mm": 25.465844122715712,
+      "capsule_spine_length_mm": 1370.0,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 25.465844122715687,
+      "overcoverage_certified_upper_bound_mm": 50.92168824543142
+    },
+    {
+      "geom": "task_rack_header",
+      "vertices": 8,
+      "cap_a_m": [
+        8.673617379884035e-19,
+        -0.249,
+        0.0
+      ],
+      "cap_b_m": [
+        8.673617379884035e-19,
+        0.249,
+        0.0
+      ],
+      "capsule_radius_mm": 31.15482300479487,
+      "capsule_spine_length_mm": 498.0,
+      "minimum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_vertex_containment_mm": 0.009999999999999593,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 31.154823004794885,
+      "overcoverage_certified_upper_bound_mm": 62.29964600958974
+    },
+    {
+      "geom": "task_table_deck",
+      "vertices": 8,
+      "cap_a_m": [
+        -6.938893903907228e-18,
+        -0.21245383853378785,
+        -1.7284599373364604e-21
+      ],
+      "cap_b_m": [
+        -6.938893903907228e-18,
+        0.21245383853378785,
+        1.7284599373364604e-21
+      ],
+      "capsule_radius_mm": 244.77322817452412,
+      "capsule_spine_length_mm": 424.9076770675757,
+      "minimum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 218.77322817452412,
+      "overcoverage_certified_upper_bound_mm": 489.53645634904825
+    },
+    {
+      "geom": "task_table_leg_0.885_-1",
+      "vertices": 8,
+      "cap_a_m": [
+        -8.673617379884035e-19,
+        0.0,
+        -0.392
+      ],
+      "cap_b_m": [
+        -8.673617379884035e-19,
+        0.0,
+        0.392
+      ],
+      "capsule_radius_mm": 35.36533905932738,
+      "capsule_spine_length_mm": 784.0,
+      "minimum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 35.36533905932737,
+      "overcoverage_certified_upper_bound_mm": 70.72067811865476
+    },
+    {
+      "geom": "task_table_leg_0.885_1",
+      "vertices": 8,
+      "cap_a_m": [
+        -8.673617379884035e-19,
+        0.0,
+        -0.392
+      ],
+      "cap_b_m": [
+        -8.673617379884035e-19,
+        0.0,
+        0.392
+      ],
+      "capsule_radius_mm": 35.36533905932738,
+      "capsule_spine_length_mm": 784.0,
+      "minimum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 35.36533905932737,
+      "overcoverage_certified_upper_bound_mm": 70.72067811865476
+    },
+    {
+      "geom": "task_table_leg_1.144_-1",
+      "vertices": 8,
+      "cap_a_m": [
+        -8.673617379884035e-19,
+        0.0,
+        -0.392
+      ],
+      "cap_b_m": [
+        -8.673617379884035e-19,
+        0.0,
+        0.392
+      ],
+      "capsule_radius_mm": 35.36533905932738,
+      "capsule_spine_length_mm": 784.0,
+      "minimum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 35.36533905932737,
+      "overcoverage_certified_upper_bound_mm": 70.72067811865476
+    },
+    {
+      "geom": "task_table_leg_1.144_1",
+      "vertices": 8,
+      "cap_a_m": [
+        -8.673617379884035e-19,
+        0.0,
+        -0.392
+      ],
+      "cap_b_m": [
+        -8.673617379884035e-19,
+        0.0,
+        0.392
+      ],
+      "capsule_radius_mm": 35.36533905932738,
+      "capsule_spine_length_mm": 784.0,
+      "minimum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_vertex_containment_mm": 0.010000000000003062,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 35.36533905932737,
+      "overcoverage_certified_upper_bound_mm": 70.72067811865476
+    },
+    {
+      "geom": "task_table_rail",
+      "vertices": 8,
+      "cap_a_m": [
+        -4.336808689942018e-19,
+        -0.192,
+        0.0
+      ],
+      "cap_b_m": [
+        -4.336808689942018e-19,
+        0.192,
+        0.0
+      ],
+      "capsule_radius_mm": 90.80647570252933,
+      "capsule_spine_length_mm": 384.0,
+      "minimum_vertex_containment_mm": 0.009999999999996123,
+      "maximum_vertex_containment_mm": 0.009999999999996123,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 90.80647570252931,
+      "overcoverage_certified_upper_bound_mm": 181.60295140505866
+    },
+    {
+      "geom": "task_carton_collision",
+      "vertices": 8,
+      "cap_a_m": [
+        -3.469446951953614e-18,
+        0.0,
+        -0.05225132904688664
+      ],
+      "cap_b_m": [
+        -3.469446951953614e-18,
+        0.0,
+        0.05225132904688664
+      ],
+      "capsule_radius_mm": 137.3924427566663,
+      "capsule_spine_length_mm": 104.50265809377328,
+      "minimum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_vertex_containment_mm": 0.010000000000010001,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 89.64377180355292,
+      "overcoverage_certified_upper_bound_mm": 274.77488551333255
+    },
+    {
+      "geom": "demo_intruding_hand",
+      "vertices": 1,
+      "cap_a_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cap_b_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "capsule_radius_mm": 0.01,
+      "capsule_spine_length_mm": 0.0,
+      "minimum_vertex_containment_mm": 0.01,
+      "maximum_vertex_containment_mm": 0.01,
+      "maximum_undercoverage_mm": 0.0,
+      "sampled_maximum_support_excess_mm": 0.01,
+      "overcoverage_certified_upper_bound_mm": 0.01
+    }
+  ],
+  "capsule_role": "Pose-aware culling only. Exact original-hull witnesses form all active constraints.",
+  "grouped_live_frozen_pose_check": {
+    "frames": 4096,
+    "trace_sha256": "fba072f99e283e0ba3ed82ce14ae3359db6a4384c882074f67663a3f9cd8125a",
+    "geometry_ms_reference": {
+      "p50": 2.3602499999999997,
+      "p95": 3.2596,
+      "p99": 3.54159,
+      "max": 5.583699999999999
+    },
+    "geometry_ms_fast": {
+      "p50": 0.2698,
+      "p95": 0.3474,
+      "p99": 0.4083450000000002,
+      "max": 1.5161
+    },
+    "jacobian_ms_reference": {
+      "p50": 0.18489999999999998,
+      "p95": 0.3086,
+      "p99": 0.3921,
+      "max": 2.4668
+    },
+    "jacobian_ms_fast": {
+      "p50": 0.2314,
+      "p95": 0.40472499999999995,
+      "p99": 0.5604250000000001,
+      "max": 2.4438999999999997
+    },
+    "mean_exact_queries_reference_and_fast": [
+      63.981689453125,
+      55.219970703125
+    ],
+    "maximum_nearest_distance_abs_delta_m": 1.000100890991007e-09,
+    "maximum_near_constraint_coefficient_abs_delta": 6.500702753875487e-14,
+    "maximum_near_constraint_bound_abs_delta": 3.2000164740253467e-09,
+    "missing_near_pairs": 0,
+    "extra_near_pairs": 0,
+    "extended_precision_fallbacks": 0
+  },
+  "library_sha256": "545c2f490ec7fd57e3b686545ae3c81a1cd09761ad52fe39473121f1ff334257"
+}
