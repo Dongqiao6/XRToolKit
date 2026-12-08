@@ -130,6 +130,12 @@ edg_servo_j errors : left 0, right 0
 `--vel-deg-s` 是关节角速度（度/秒），`--joint 5` 是 6 号关节（手腕）。结束后程序
 会按顺序 `edg_init(false)` → `servo_move_enable(false)` → `login_out()`。
 
+跑完看 `edg_dual_*_fb.csv` 末尾新增的 `jL0..jL5` / `jR0..jR5` 列：漂移关节（6 号）
+的 `jL5`/`jR5` 应该随时间单调变 ~0.0174 rad/s（=1°/s）。**注意**：本固件的
+`EDGState.jointVel` 实测恒为 0（不填充），所以别用 `vL`/`vR` 判运动，要用
+`jointVal` 的变化量判。`torqSensor` 的 `fx/fy/fz` 非零且每秒在更新，说明 EDG 反馈
+链路是通的（这也正是“双腕力”的来源）。
+
 ---
 
 ## 3. 测试二：异常停机（杀发令进程，量滑行）
@@ -209,15 +215,19 @@ PY
 ```sh
 cd /home/admin/Documents/dj_main/XRToolKit/others/jaka_edg_bench
 ./edg_dual_test concurrent --ip 192.168.71.37 --duration 20
+# 想顺便在极低速下读力，加：--vel-deg-s 1.0 --joint 5
 ```
 
-`concurrent` 会：登录 → `servo_move_enable` → `edg_init`，然后另起一个 **50 Hz** 线程，
-每 20 ms 做四件事并统计各自返回码：
+`concurrent` 会：登录 → `servo_move_enable` → 读当前关节角 → `edg_init`，然后起**两个线程**：
 
-1. `edg_get_stat(&st)` → `st.torqSensor`（**EDG 原生的腕力来源**，应返回 `0`）；
-2. `get_torque_sensor_data(3, &ts)`（普通 SDK 腕力接口，可能返回 `-58`）；
-3. `get_actual_joint_position(&jv)`（普通 SDK，可能返回 `-58`）；
-4. `get_robot_status_simple(&sts)`（普通 SDK 命令通道探针，可能返回 `-58`）。
+- **125 Hz 驱动线程**：持续发 `edg_servo_j`（默认 hold 原地，或 `--vel-deg-s` 低速漂移）。
+  **这步必须有**——EDG 状态帧只有控制器收到 EDG 伺服命令后才会推给客户端，不驱动时
+  `edg_get_stat` 会一直返回 `-64`（`ERR_EDG_NO_DATA`，还没收到帧）。
+- **50 Hz 读线程**：每 20 ms 做四件事并统计各自返回码：
+  1. `edg_get_stat(&st)` → `st.torqSensor`（**EDG 原生腕力**，驱动起来后应返回 `0`）；
+  2. `get_torque_sensor_data(3, &ts)`（普通 SDK 腕力接口，可能返回 `-58`）；
+  3. `get_actual_joint_position(&jv)`（普通 SDK，可能返回 `-58`）；
+  4. `get_robot_status_simple(&sts)`（普通 SDK 命令通道探针，可能返回 `-58`）。
 
 判读：
 

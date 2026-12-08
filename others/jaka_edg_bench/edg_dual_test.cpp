@@ -157,7 +157,8 @@ void print_usage() {
       "  dual       --left IP --right IP --client IP --left-port P --right-port P\n"
       "             --duration S --rate HZ --vel-deg-s D [--joint 0..5] [--power]\n"
       "  observe    --ip IP --rate HZ --duration S [--out FILE]\n"
-      "  concurrent --ip IP --duration S [--power]\n");
+      "  concurrent --ip IP [--client IP] [--port P] --duration S\n"
+      "             [--vel-deg-s D --joint 0..5] [--power]\n");
 }
 
 double percentile(std::vector<uint64_t> v, double q) {
@@ -255,7 +256,9 @@ int cmd_dual(int argc, char** argv) {
   std::string fb_csv = tagname + "_fb.csv";
   std::ofstream floop(loop_csv), ffb(fb_csv);
   floop << "seq,interval_us,loop_us,retL,retR\n";
-  ffb << "t_s,fxL,fyL,fzL,fxR,fyR,fzR,vL,vR,detailL0,detailR0\n";
+  ffb << "t_s,fxL,fyL,fzL,fxR,fyR,fzR,vL,vR,detailL0,detailR0,"
+      << "statL,statR,"
+      << "jL0,jL1,jL2,jL3,jL4,jL5,jR0,jR1,jR2,jR3,jR4,jR5\n";
 
   std::vector<uint64_t> interval_us, loop_us;
   int missed = 0;
@@ -291,8 +294,8 @@ int cmd_dual(int argc, char** argv) {
     if ((seq % o.rate) == 0) {
       EDGState sL{}, sR{};
       unsigned long dL[3] = {0, 0, 0}, dR[3] = {0, 0, 0};
-      L.edg_get_stat(&sL, 0);
-      R.edg_get_stat(&sR, 0);
+      const int stL = L.edg_get_stat(&sL, 0);
+      const int stR = R.edg_get_stat(&sR, 0);
       L.edg_stat_details(dL);
       R.edg_stat_details(dR);
       double vL = 0.0, vR = 0.0;
@@ -303,7 +306,10 @@ int cmd_dual(int argc, char** argv) {
       ffb << now_s() << ',' << sL.torqSensor.fx << ',' << sL.torqSensor.fy << ','
           << sL.torqSensor.fz << ',' << sR.torqSensor.fx << ',' << sR.torqSensor.fy << ','
           << sR.torqSensor.fz << ',' << std::sqrt(vL) << ',' << std::sqrt(vR) << ','
-          << dL[0] << ',' << dR[0] << '\n';
+          << dL[0] << ',' << dR[0] << ',' << stL << ',' << stR;
+      for (int k = 0; k < 6; ++k) ffb << ',' << sL.jointVal.jVal[k];
+      for (int k = 0; k < 6; ++k) ffb << ',' << sR.jointVal.jVal[k];
+      ffb << '\n';
     }
 
     floop << seq << ',' << (interval / 1000) << ',' << loop << ',' << eL << ',' << eR << '\n';
@@ -421,18 +427,27 @@ int cmd_observe(int argc, char** argv) {
 }
 
 // ---------------------------------------------------------------------------
-// concurrent: EDG on + 50 Hz thread reading wrist force / probing normal calls
+// concurrent: EDG actively driving (125 Hz) + 50 Hz thread reading wrist force
+//             and probing normal (non-EDG) SDK calls for the -58 conflict
 // ---------------------------------------------------------------------------
 int cmd_concurrent(int argc, char** argv) {
   std::string ip = "192.168.71.37", s;
+  std::string client = "192.168.71.51";
+  int port = 10010;
   double duration = 20.0;
+  double vel_deg_s = 0.0;  // 0 = hold while reading force (safe default)
+  int joint = 5;
   if (get_arg(argc, argv, "--ip", &s)) ip = s;
+  if (get_arg(argc, argv, "--client", &s)) client = s;
+  if (get_arg(argc, argv, "--port", &s)) port = as_int(s, port);
   if (get_arg(argc, argv, "--duration", &s)) duration = as_double(s, duration);
-  bool power = false;
-  if (has_flag(argc, argv, "--power")) power = true;
+  if (get_arg(argc, argv, "--vel-deg-s", &s)) vel_deg_s = as_double(s, vel_deg_s);
+  if (get_arg(argc, argv, "--joint", &s)) joint = as_int(s, joint);
+  bool power = has_flag(argc, argv, "--power");
 
-  std::printf("== concurrent: EDG + 50 Hz force/gripper probe == ip=%s duration=%.1f s\n",
-              ip.c_str(), duration);
+  std::printf("== concurrent: EDG driving + 50 Hz force/probe == ip=%s client=%s port=%d "
+              "duration=%.1f s drift=%.3f deg/s\n",
+              ip.c_str(), client.c_str(), port, duration, vel_deg_s);
   std::printf("%s\n", lib_version_string().c_str());
 
   JAKAZuRobot bot;
@@ -441,7 +456,10 @@ int cmd_concurrent(int argc, char** argv) {
   if (r != ERR_SUCC) return 2;
   if (power) { bot.power_on(); bot.enable_robot(); std::this_thread::sleep_for(std::chrono::milliseconds(1500)); }
   std::printf("servo_move_enable: %s\n", errname(bot.servo_move_enable(true, true)));
-  std::printf("edg_init: %s\n", errname(bot.edg_init(true, "192.168.71.51", 10010, 0)));
+
+  JointValue j0{};
+  std::printf("read joints: %s\n", errname(bot.get_actual_joint_position(&j0)));
+  std::printf("edg_init: %s\n", errname(bot.edg_init(true, client.c_str(), port, 0)));
 
   std::signal(SIGINT, on_signal);
   std::signal(SIGTERM, on_signal);
@@ -449,11 +467,38 @@ int cmd_concurrent(int argc, char** argv) {
   std::atomic<bool> running{true};
   std::atomic<int> n_edg{0}, n_sdk_force{0}, n_sdk_pos{0}, n_sdk_status{0};
   std::atomic<int> edg_err{0}, sdk_force_err{0}, sdk_pos_err{0}, sdk_status_err{0};
+  std::atomic<int> n_servo{0}, servo_err{0};
 
-  std::thread t([&]() {
+  // Drive EDG at 125 Hz (hold, or slow drift if --vel-deg-s). This is what
+  // makes the controller actually push EDG status frames.
+  std::thread drive([&]() {
+    const uint64_t period_ns = 8000000ULL;  // 125 Hz
+    const uint64_t start = now_ns();
+    uint64_t next = start + period_ns;
+    while (running.load() && !g_stop.load()) {
+      JointValue tgt = j0;
+      if (vel_deg_s != 0.0 && joint >= 0 && joint < 6) {
+        tgt.jVal[joint] += deg2rad(vel_deg_s) * (static_cast<double>(now_ns() - start) / 1e9);
+      }
+      int e = bot.edg_servo_j(&tgt, ABS, 1, 0);
+      if (e == ERR_SUCC) ++n_servo; else servo_err = e;
+      next += period_ns;
+      if (static_cast<int64_t>(next - now_ns()) <= 0) {
+        next = now_ns() + period_ns;
+      } else {
+        struct timespec ts;
+        ts.tv_sec = static_cast<time_t>(next / 1000000000ULL);
+        ts.tv_nsec = static_cast<long>(next % 1000000000ULL);
+        clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, nullptr);
+      }
+    }
+  });
+
+  // 50 Hz reader: EDG-native wrist force + normal-SDK calls.
+  std::thread reader([&]() {
     const auto period = std::chrono::microseconds(20000);  // 50 Hz
     auto next = std::chrono::steady_clock::now() + period;
-    while (running.load()) {
+    while (running.load() && !g_stop.load()) {
       EDGState st{};
       int e = bot.edg_get_stat(&st, 0);
       if (e == ERR_SUCC) ++n_edg; else edg_err = e;
@@ -481,20 +526,22 @@ int cmd_concurrent(int argc, char** argv) {
   std::this_thread::sleep_for(std::chrono::milliseconds(
       static_cast<long long>(duration * 1000)));
   running.store(false);
-  t.join();
+  drive.join();
+  reader.join();
 
-  bot.edg_init(false, "192.168.71.51", 10010, 0);
+  bot.edg_init(false, client.c_str(), port, 0);
   bot.servo_move_enable(false, false);
   bot.login_out();
 
-  std::printf("edg_get_stat success           : %d (last err %s)\n", n_edg.load(), errname(edg_err.load()));
-  std::printf("get_torque_sensor_data success : %d (last err %s)\n", n_sdk_force.load(), errname(sdk_force_err.load()));
-  std::printf("get_actual_joint_position succ : %d (last err %s)\n", n_sdk_pos.load(), errname(sdk_pos_err.load()));
-  std::printf("get_robot_status_simple  succ  : %d (last err %s)\n", n_sdk_status.load(), errname(sdk_status_err.load()));
-  std::printf("=> if the three normal-SDK calls return -58 while edg_get_stat stays 0,\n");
-  std::printf("   EDG is on and the normal channel is blocked, so PGI gripper control\n");
-  std::printf("   via send_tio_rs_command will also return -58. Wrist force must then\n");
-  std::printf("   come from edg_get_stat().torqSensor, not get_torque_sensor_data.\n");
+  std::printf("edg_servo_j  (125 Hz drive)  : %d ok (last err %s)\n", n_servo.load(), errname(servo_err.load()));
+  std::printf("edg_get_stat (EDG wrist F/T) : %d ok (last err %s)\n", n_edg.load(), errname(edg_err.load()));
+  std::printf("get_torque_sensor_data       : %d ok (last err %s)\n", n_sdk_force.load(), errname(sdk_force_err.load()));
+  std::printf("get_actual_joint_position    : %d ok (last err %s)\n", n_sdk_pos.load(), errname(sdk_pos_err.load()));
+  std::printf("get_robot_status_simple      : %d ok (last err %s)\n", n_sdk_status.load(), errname(sdk_status_err.load()));
+  std::printf("=> -58 (ERR_EDG_RUNNING) on the normal-SDK calls means the normal\n");
+  std::printf("   channel is blocked while EDG drives; PGI gripper via send_tio_rs_command\n");
+  std::printf("   would also -58. If they stay 0, reads coexist with EDG on this firmware.\n");
+  std::printf("   edg_get_stat=-64 means no EDG frame arrived (drive thread must be running).\n");
   return 0;
 }
 
