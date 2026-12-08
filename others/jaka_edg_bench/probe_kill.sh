@@ -31,15 +31,28 @@ echo "left=$LEFT right=$RIGHT client=$CLIENT drift=$DRIFT deg/s kill_after=${KIL
 TRACE="edg_trace.txt"
 rm -f "$TRACE"
 
-if command -v tcpdump >/dev/null 2>&1 && sudo -n true >/dev/null 2>&1; then
-  echo "== tcpdump: capturing EDG UDP on $IFACE (ports 10010/10011) =="
-  sudo tcpdump -i "$IFACE" -nn -tt -l \
-    "udp and (dst port 10010 or dst port 10011)" > "$TRACE" 2>/dev/null &
-  TCPID=$!
+if command -v tcpdump >/dev/null 2>&1; then
+  # tcpdump needs root. Authenticate sudo ONCE (cached ~15 min) so the
+  # background capture below can run without re-prompting.
+  if ! sudo -n true >/dev/null 2>&1; then
+    echo "tcpdump needs sudo. Enter your password once (caches ~15 min):"
+    if ! sudo -v; then
+      echo "sudo auth failed -> skip precise stop timing (fall back to physical)."
+      HAVE_TCPDUMP=0
+    else
+      HAVE_TCPDUMP=1
+    fi
+  else
+    HAVE_TCPDUMP=1
+  fi
+  if [ "${HAVE_TCPDUMP:-0}" = "1" ]; then
+    echo "== tcpdump: capturing EDG UDP on $IFACE (ports 10010/10011) -> $TRACE =="
+    sudo -n tcpdump -i "$IFACE" -nn -tt -l \
+      "udp and (dst port 10010 or dst port 10011)" > "$TRACE" 2>/dev/null &
+    TCPID=$!
+  fi
 else
-  echo "NOTE: tcpdump (with passwordless sudo) not available -> no precise stop timing."
-  echo "      Install once: sudo apt-get install -y tcpdump  (then run with sudo)"
-  echo "      Falling back to manual observation; measure slide physically."
+  echo "NOTE: tcpdump not installed; measure slide physically."
 fi
 
 echo "== starting dual-arm EDG sender (drift $DRIFT deg/s on joint 6) =="
@@ -58,7 +71,7 @@ kill -9 "$DPID" 2>/dev/null || { echo "sender already exited (check dual.log)"; 
 # give the controller's watchdog window (~300 ms) + margin, then stop capture
 sleep 1
 if [ -n "${TCPID:-}" ]; then
-  sudo kill -INT "$TCPID" 2>/dev/null || true
+  sudo -n kill -INT "$TCPID" 2>/dev/null || true
   sleep 0.3
 fi
 wait "$DPID" 2>/dev/null || true
@@ -98,7 +111,11 @@ if [ -s "$TRACE" ]; then
   echo "== EDG UDP stop analysis =="
   python3 "$HERE/analyze_trace.py" "$TRACE" --kill-time "$KILL_TS"
 else
-  echo "== no tcpdump trace; confirm stop physically =="
-  echo "   (the fb.csv above gives velocity at death; true slide still needs tcpdump or marker+video)"
+  echo "== no tcpdump trace captured =="
+  echo "   (fb.csv above gives velocity at death; true slide needs the trace.)"
+  echo "   If tcpdump ran but $TRACE is empty, the filter may be wrong."
+  echo "   Debug: run a broad capture during a short dual test:"
+  echo "     sudo tcpdump -i $IFACE -nn udp"
+  echo "   and check which ports the EDG frames actually use."
 fi
 echo "done"
