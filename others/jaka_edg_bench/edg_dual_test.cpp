@@ -124,6 +124,7 @@ struct Opts {
   int rate = 125;           // Hz target (edg step_num=1 -> nominal 125 Hz)
   double vel_deg_s = 0.0;   // 0 = hold at current pose; >0 = slow constant joint drift
   int joint = 5;            // joint index to drift (0..5), only if vel_deg_s != 0
+  std::string move_mode = "abs";  // "abs" (absolute target) or "incr" (per-cycle delta)
   bool power = false;       // attempt power_on + enable (default: assume done)
   bool dual = true;         // dual mode drives both arms; observe/concurrent set this
 };
@@ -162,7 +163,8 @@ void print_usage() {
       "modes:\n"
       "  check\n"
       "  dual       --left IP --right IP --client IP --left-port P --right-port P\n"
-      "             --duration S --rate HZ --vel-deg-s D [--joint 0..5] [--power]\n"
+      "             --duration S --rate HZ --vel-deg-s D [--joint 0..5]\n"
+      "             [--move-mode abs|incr] [--power]\n"
       "  observe    --ip IP --rate HZ --duration S [--out FILE]\n"
       "  concurrent --ip IP [--client IP] [--port P] --duration S\n"
       "             [--vel-deg-s D --joint 0..5] [--power]\n");
@@ -200,13 +202,15 @@ int cmd_dual(int argc, char** argv) {
   if (get_arg(argc, argv, "--rate", &s)) o.rate = as_int(s, o.rate);
   if (get_arg(argc, argv, "--vel-deg-s", &s)) o.vel_deg_s = as_double(s, o.vel_deg_s);
   if (get_arg(argc, argv, "--joint", &s)) o.joint = as_int(s, o.joint);
+  if (get_arg(argc, argv, "--move-mode", &s)) o.move_mode = s;
   if (has_flag(argc, argv, "--power")) o.power = true;
 
   std::printf("== EDG dual-arm 125 Hz test ==\n");
   std::printf("left  %s  edg_port=%d\n", o.left.c_str(), o.left_port);
   std::printf("right %s  edg_port=%d\n", o.right.c_str(), o.right_port);
-  std::printf("client IP %s  rate=%d Hz  duration=%.1f s  drift=%.3f deg/s (joint %d)\n",
-              o.client.c_str(), o.rate, o.duration, o.vel_deg_s, o.joint);
+  std::printf("client IP %s  rate=%d Hz  duration=%.1f s  drift=%.3f deg/s (joint %d, %s)\n",
+              o.client.c_str(), o.rate, o.duration, o.vel_deg_s, o.joint,
+              o.move_mode.c_str());
   std::printf("%s\n", lib_version_string().c_str());
   std::printf("(ports MUST differ; default is 10010 on both -> conflict)\n\n");
   std::fflush(stdout);
@@ -270,7 +274,7 @@ int cmd_dual(int argc, char** argv) {
   std::string loop_csv = tagname + "_loop.csv";
   std::string fb_csv = tagname + "_fb.csv";
   std::ofstream floop(loop_csv), ffb(fb_csv);
-  floop << "seq,interval_us,loop_us,retL,retR\n";
+  floop << "seq,interval_us,loop_us,retL,retR,tgtL5,tgtR5\n";
   ffb << "t_s,fxL,fyL,fzL,fxR,fyR,fzR,vL,vR,detailL0,detailR0,"
       << "statL,statR,"
       << "jL0,jL1,jL2,jL3,jL4,jL5,jR0,jR1,jR2,jR3,jR4,jR5\n";
@@ -289,16 +293,28 @@ int cmd_dual(int argc, char** argv) {
     interval_us.push_back(interval / 1000);   // microseconds
     prev_t0 = t0;
 
-    JointValue tgtL = jL, tgtR = jR;
-    if (o.vel_deg_s != 0.0 && o.joint >= 0 && o.joint < 6) {
-      const double d = deg2rad(o.vel_deg_s) *
-                       (static_cast<double>(t0 - start) / 1e9);  // constant slow drift
-      tgtL.jVal[o.joint] += d;
-      tgtR.jVal[o.joint] += d;
+    const bool incr = (o.move_mode == "incr");
+    const MoveMode mm = incr ? INCR : ABS;
+    JointValue tgtL{}, tgtR{};
+    if (incr) {
+      // INCR: send only the per-cycle delta; zero on all other joints.
+      if (o.vel_deg_s != 0.0 && o.joint >= 0 && o.joint < 6) {
+        const double d = deg2rad(o.vel_deg_s) / static_cast<double>(o.rate);
+        tgtL.jVal[o.joint] = d;
+        tgtR.jVal[o.joint] = d;
+      }
+    } else {
+      tgtL = jL; tgtR = jR;
+      if (o.vel_deg_s != 0.0 && o.joint >= 0 && o.joint < 6) {
+        const double d = deg2rad(o.vel_deg_s) *
+                         (static_cast<double>(t0 - start) / 1e9);  // constant slow drift
+        tgtL.jVal[o.joint] += d;
+        tgtR.jVal[o.joint] += d;
+      }
     }
 
-    const int eL = L.edg_servo_j(&tgtL, ABS, 1, 0);
-    const int eR = R.edg_servo_j(&tgtR, ABS, 1, 0);
+    const int eL = L.edg_servo_j(&tgtL, mm, 1, 0);
+    const int eR = R.edg_servo_j(&tgtR, mm, 1, 0);
     if (eL != ERR_SUCC) { ++errL; }
     if (eR != ERR_SUCC) { ++errR; }
 
@@ -327,7 +343,8 @@ int cmd_dual(int argc, char** argv) {
       ffb << '\n';
     }
 
-    floop << seq << ',' << (interval / 1000) << ',' << loop << ',' << eL << ',' << eR << '\n';
+    floop << seq << ',' << (interval / 1000) << ',' << loop << ',' << eL << ',' << eR
+          << ',' << tgtL.jVal[5] << ',' << tgtR.jVal[5] << '\n';
 
     next += period_ns;
     if (static_cast<int64_t>(next - now_ns()) <= 0) {
