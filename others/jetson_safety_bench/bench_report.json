@@ -1,0 +1,152 @@
+{
+  "mode": "full",
+  "geometry_path": "batch",
+  "jacobian_path": "vector",
+  "transform_path": "scalar",
+  "gc": "off",
+  "recomputed_constraint_rows": false,
+  "hold_steps_solve_qp": false,
+  "tape_sha256": "dc86bc9b9b270a609f1982f562ad05d83e63612053410954010e70ac8a83ddb5",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "machine": "AMD64",
+  "python": "3.10.10",
+  "target_machine_class": false,
+  "feasibility_tolerance": 1e-05,
+  "solver_abs_tolerance": 1e-07,
+  "deadline_miss_ratio_limit": 0.01,
+  "warmup_frames": 32,
+  "solvers": {
+    "daqp": {
+      "solver_version": "0.11.2",
+      "frames": 4096,
+      "qp_attempts": 3898,
+      "accepted": 3888,
+      "ratio_accepted": 0.9974345818368394,
+      "closed_form_box_optima": 0,
+      "max_active_matrix_rows": 29,
+      "attempted_active_row_count": {
+        "p50": 0.0,
+        "p95": 5.0,
+        "p99": 12.0,
+        "max": 23.0
+      },
+      "fail_status": {
+        "rejected:-1": 10
+      },
+      "rejected_tick_ids": [
+        366,
+        4774,
+        4776,
+        4777,
+        4779,
+        4781,
+        4783,
+        4784,
+        4786,
+        4788
+      ],
+      "primal_residual_accepted_inf": {
+        "p50": 0.0,
+        "p95": 1.0408340855860843e-17,
+        "p99": 1.0800388361431639e-16,
+        "max": 3.7643499428696714e-16
+      },
+      "stationarity_accepted_inf": {
+        "p50": 0.0,
+        "p95": 2.220446049250313e-16,
+        "p99": 2.220446049250313e-16,
+        "max": 4.996003610813204e-16
+      },
+      "delta_from_logged_reference_inf_all_accepted": {
+        "p50": 1.6653345369377348e-16,
+        "p95": 2.9604236365886814e-06,
+        "p99": 7.293959410838679e-06,
+        "max": 0.00022200045909404054
+      },
+      "objective_accepted": {
+        "p50": -0.01979551402004571,
+        "p95": 0.0,
+        "p99": 0.00014993696749659164,
+        "max": 0.052884370838144984
+      },
+      "geometry_ms": {
+        "p50": 1.5498999999999998,
+        "p95": 2.1407749999999997,
+        "p99": 2.6169150000000005,
+        "max": 8.0383
+      },
+      "jacobian_ms": {
+        "p50": 0.0167,
+        "p95": 0.27885,
+        "p99": 0.46465000000000234,
+        "max": 2.2706999999999997
+      },
+      "assembly_ms": {
+        "p50": 0.0173,
+        "p95": 0.024399999999999998,
+        "p99": 0.049499999999999995,
+        "max": 0.6416999999999999
+      },
+      "python_wrapper_residual_ms": {
+        "p50": 0.0528,
+        "p95": 0.084725,
+        "p99": 0.15970000000000037,
+        "max": 0.5971
+      },
+      "qp_update_ms_attempted": {
+        "p50": 0.009899999999999999,
+        "p95": 0.014499999999999999,
+        "p99": 0.029611999999999895,
+        "max": 0.2294
+      },
+      "qp_solve_ms_attempted": {
+        "p50": 0.0068,
+        "p95": 0.0104,
+        "p99": 0.021808999999999922,
+        "max": 0.6153
+      },
+      "qp_call_ms_attempted": {
+        "p50": 0.0167,
+        "p95": 0.02511499999999996,
+        "p99": 0.04942699999999977,
+        "max": 0.6659999999999999
+      },
+      "qp_native_solve_ms_where_available": {
+        "p50": 0.001,
+        "p95": 0.0021999999999999997,
+        "p99": 0.0047,
+        "max": 0.5982999999999999
+      },
+      "total_cycle_ms": {
+        "p50": 1.6915499999999999,
+        "p95": 2.485475,
+        "p99": 3.1389,
+        "max": 8.9323
+      },
+      "over_8ms": {
+        "frames": 1,
+        "ratio": 0.000244140625
+      },
+      "over_16ms": {
+        "frames": 0,
+        "ratio": 0.0
+      },
+      "frequency_decision": "支持 125 Hz 单速率",
+      "nominal_compute_hz_from_p99": 318.58294306922807,
+      "gc_events": 0,
+      "gc_measured_ms": 0.0,
+      "frames_with_gc": 0,
+      "gc_frame_ms": null,
+      "convex_queries": 262024,
+      "nonconverged_convex_queries": 0,
+      "jacobian_rows_with_recorded_pairs": 7159,
+      "jacobian_rows_with_valid_witness": 7157,
+      "jacobian_delta_from_recorded_inf": {
+        "p50": 4.39738962465519e-08,
+        "p95": 5.084425174040757e-07,
+        "p99": 1.457126049330818e-06,
+        "max": 4.473436803764663e-06
+      }
+    }
+  }
+}

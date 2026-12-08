@@ -1,0 +1,140 @@
+{
+  "frames": 4096,
+  "platform": "Windows-10-10.0.26200-SP0",
+  "architecture": "AMD64",
+  "python": "3.10.10",
+  "daqp": "0.11.2",
+  "osqp": "1.0.5",
+  "gc": "off",
+  "tape_sha256": "c4e88d76338b0c6c317caf95633a4e6b066ee1e3450f144af376903417a8d086",
+  "library_sha256": "92f1408e5c049f7968f0f610e08c9c70d39e287b3c64c57740d07f40b09120db",
+  "wholebody_source_sha256": "3605d1a241637458dfcd9a1dae718c7ac398e4beda403d5880f36d4031dd9445",
+  "source_frozen_v2_tape_sha256": "32118502b1a017a1e8732eb29277c7c0e9fb60767c8a7076ad844e720eaf0a52",
+  "same_pose_same_witness_equivalence": {
+    "fk_max": 9.992007221626409e-16,
+    "mujoco_fk_max": 5.10702591327572e-15,
+    "point_jacobian_max": 3.3306690738754696e-16,
+    "anchor_motion_and_chain_row_max": 1.3322676295501878e-14
+  },
+  "fresh_fk_then_gjk_row_max_delta": 8.723577415992168e-14,
+  "fresh_fk_chain_row_max_delta": 1.0658141036401503e-14,
+  "description": "Same v2 captured state, checked FK calibration, candidate pairs and strict QP. v2 reuses cached robot FK and computes NumPy rows. v3 remeasures native FK and fused rows. Time omits live perception, physics, communication, geometric candidate selection and pure output assertions.",
+  "paths": {
+    "v2_cached_fk_python_rows": {
+      "fk_ms": {
+        "p50": 9.999999999999999e-05,
+        "p95": 9.999999999999999e-05,
+        "p99": 0.00019999999999999998,
+        "max": 0.0005
+      },
+      "geometry_ms": {
+        "p50": 0.0557,
+        "p95": 0.0991,
+        "p99": 0.13882000000000008,
+        "max": 0.4569
+      },
+      "jacobian_assembly_rows_ms": {
+        "p50": 0.08449999999999999,
+        "p95": 0.21262499999999998,
+        "p99": 0.3591100000000004,
+        "max": 1.2409999999999999
+      },
+      "copy_and_merge_ms": {
+        "p50": 0.0028,
+        "p95": 0.0087,
+        "p99": 0.012605000000000019,
+        "max": 0.12789999999999999
+      },
+      "qp_and_validation_ms": {
+        "p50": 0.0527,
+        "p95": 0.0984,
+        "p99": 0.13762000000000008,
+        "max": 0.31379999999999997
+      },
+      "cycle_ms": {
+        "p50": 0.2032,
+        "p95": 0.412325,
+        "p99": 0.6067100000000003,
+        "max": 1.4503
+      },
+      "validation_ms": {
+        "p50": 0.0172,
+        "p95": 0.029699999999999997,
+        "p99": 0.04732000000000007,
+        "max": 0.2547
+      },
+      "tiers": {
+        "3": 290,
+        "1": 3805,
+        "2": 1
+      },
+      "escalation_frames": 175,
+      "maximum_hard_residual": 4.0245584642661925e-16,
+      "accelerated_rows": [
+        7161,
+        38047
+      ],
+      "acceleration_exceedances": 0,
+      "above_8ms": 0,
+      "above_16ms": 0
+    },
+    "v3_native_fk_and_rows": {
+      "fk_ms": {
+        "p50": 0.0065,
+        "p95": 0.0118,
+        "p99": 0.02060500000000002,
+        "max": 0.09709999999999999
+      },
+      "geometry_ms": {
+        "p50": 0.047799999999999995,
+        "p95": 0.0822,
+        "p99": 0.12385000000000018,
+        "max": 0.36169999999999997
+      },
+      "jacobian_assembly_rows_ms": {
+        "p50": 0.0214,
+        "p95": 0.058875,
+        "p99": 0.09841000000000004,
+        "max": 0.22749999999999998
+      },
+      "copy_and_merge_ms": {
+        "p50": 0.0025,
+        "p95": 0.0084,
+        "p99": 0.015005000000000018,
+        "max": 0.16
+      },
+      "qp_and_validation_ms": {
+        "p50": 0.048299999999999996,
+        "p95": 0.08942499999999999,
+        "p99": 0.15302000000000007,
+        "max": 1.1762
+      },
+      "cycle_ms": {
+        "p50": 0.13235,
+        "p95": 0.246875,
+        "p99": 0.36360000000000037,
+        "max": 1.3903999999999999
+      },
+      "validation_ms": {
+        "p50": 0.0161,
+        "p95": 0.026925,
+        "p99": 0.04325000000000018,
+        "max": 0.20879999999999999
+      },
+      "tiers": {
+        "3": 290,
+        "1": 3805,
+        "2": 1
+      },
+      "escalation_frames": 175,
+      "maximum_hard_residual": 4.142519660632615e-15,
+      "accelerated_rows": [
+        7161,
+        38047
+      ],
+      "acceleration_exceedances": 0,
+      "above_8ms": 0,
+      "above_16ms": 0
+    }
+  }
+}
