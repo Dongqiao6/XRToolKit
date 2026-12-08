@@ -226,8 +226,10 @@ int cmd_dual(int argc, char** argv) {
   RobotStatus_simple ls{}, rs{};
   L.get_robot_status_simple(&ls);
   R.get_robot_status_simple(&rs);
-  std::printf("left  status: powered=%d enabled=%d errcode=%d\n", ls.powered_on, ls.enabled, ls.errcode);
-  std::printf("right status: powered=%d enabled=%d errcode=%d\n", rs.powered_on, rs.enabled, rs.errcode);
+  std::printf("left  status: powered=%d enabled=%d errcode=%d errmsg=%s\n",
+              ls.powered_on, ls.enabled, ls.errcode, ls.errmsg);
+  std::printf("right status: powered=%d enabled=%d errcode=%d errmsg=%s\n",
+              rs.powered_on, rs.enabled, rs.errcode, rs.errmsg);
 
   if (o.power) {
     std::printf("--power requested: powering on + enabling both arms\n");
@@ -360,6 +362,14 @@ int cmd_dual(int argc, char** argv) {
   }
 
   std::printf("cleaning up: edg_init(false) + servo_move_enable(false) + logout\n");
+  // Re-read status BEFORE disabling EDG, to catch alarms raised during motion.
+  RobotStatus_simple fsL{}, fsR{};
+  L.get_robot_status_simple(&fsL);
+  R.get_robot_status_simple(&fsR);
+  std::printf("left  final status: powered=%d enabled=%d errcode=%d errmsg=%s\n",
+              fsL.powered_on, fsL.enabled, fsL.errcode, fsL.errmsg);
+  std::printf("right final status: powered=%d enabled=%d errcode=%d errmsg=%s\n",
+              fsR.powered_on, fsR.enabled, fsR.errcode, fsR.errmsg);
   L.edg_init(false, o.client.c_str(), o.left_port, 0);
   R.edg_init(false, o.client.c_str(), o.right_port, 0);
   L.servo_move_enable(false, false);
@@ -408,6 +418,11 @@ int cmd_observe(int argc, char** argv) {
   int r = bot.login_in(ip.c_str());
   std::printf("login: %s\n", errname(r));
   if (r != ERR_SUCC) return 2;
+
+  RobotStatus_simple st0{};
+  bot.get_robot_status_simple(&st0);
+  std::printf("status: powered=%d enabled=%d errcode=%d errmsg=%s\n",
+              st0.powered_on, st0.enabled, st0.errcode, st0.errmsg);
 
   std::signal(SIGINT, on_signal);
   std::signal(SIGTERM, on_signal);
