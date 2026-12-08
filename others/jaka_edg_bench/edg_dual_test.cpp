@@ -267,8 +267,8 @@ int cmd_dual(int argc, char** argv) {
 
   while (!g_stop.load() && now_ns() - start < dur_ns) {
     const uint64_t t0 = now_ns();
-    const uint64_t interval = t0 - prev_t0;
-    interval_us.push_back(interval);
+    const uint64_t interval = t0 - prev_t0;   // nanoseconds
+    interval_us.push_back(interval / 1000);   // microseconds
     prev_t0 = t0;
 
     JointValue tgtL = jL, tgtR = jR;
@@ -306,7 +306,7 @@ int cmd_dual(int argc, char** argv) {
           << dL[0] << ',' << dR[0] << '\n';
     }
 
-    floop << seq << ',' << interval << ',' << loop << ',' << eL << ',' << eR << '\n';
+    floop << seq << ',' << (interval / 1000) << ',' << loop << ',' << eL << ',' << eR << '\n';
 
     next += period_ns;
     if (static_cast<int64_t>(next - now_ns()) <= 0) {
