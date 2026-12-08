@@ -141,70 +141,52 @@ edg_servo_j errors : left 0, right 0
 ## 3. 测试二：异常停机（杀发令进程，量滑行）
 
 原理：发令进程被 `kill -9` 后没有机会执行 `edg_init(false)` 清理，控制器侧的本地
-看门狗会在 ~200–300 ms 撤权停住机械臂。用**独立的只读登录**（`observe` 模式）在
-另一条连接上持续读关节角，量“撤权后滑了多久、滑了多远”。
+看门狗会在 ~200–300 ms 撤权停住机械臂。
 
-> 只读的 `observe` 走的是**普通 SDK 通道**（不是 EDG）。EDG 开着时普通通道可能返回
-> `-58`——这本身也是测试 3 要确认的现象；如果 `observe` 的 `ret_pos` 一直是 `-58`，
-> 说明普通通道读不了关节角，那就改用控制器 `10000` 端口的被动 JSON 流
-> （见 3.3 的替代方案）或物理手段（录像 + 标尺）量滑行。
+**实测发现（重要）**：控制器对同一根臂**只允许一个 SDK 登录**。所以“另起一个只读
+`observe` 登录来量关节角”这条路走不通——第二个登录会把第一个顶掉（`observe` 的
+`ret` 变成 `-3` 通信错），而且 `observe` 的普通 SDK 登录还会占住 EDG 反馈端口，
+让 `dual` 的 `edg_init` 报 `bind: Address already in use`（-57）。因此滑行测量改用
+**tcpdump 抓 EDG UDP 流**（被动、不登录、不被顶掉），或物理手段。
 
-### 3.1 一键脚本
+### 3.1 一键脚本（优先 tcpdump，退化到手动）
 
 ```sh
+# 一次性准备（需要 sudo）：装 tcpdump
+sudo apt-get install -y tcpdump
+
 cd /home/admin/Documents/dj_main/XRToolKit/others/jaka_edg_bench
 LEFT=192.168.71.37 RIGHT=192.168.71.36 CLIENT=192.168.71.51 \
-  KILL_AFTER=5 TOTAL=15 DRIFT=1.0 \
+  KILL_AFTER=5 TOTAL=15 DRIFT=1.0 IFACE=eno1 \
   bash probe_kill.sh
 ```
 
-脚本做的事：起两个 `observe`（左右各一个只读登录，200 Hz）→ 起 `dual`（1°/s 漂移）
-→ 5 秒后 `kill -9` 发令进程 → 等 observe 跑完 → 对两份 CSV 跑 `analyze_stop.py`。
+脚本做的事：起 `tcpdump -nn -tt` 抓 `eno1` 上发往 10010/10011 的 EDG UDP →
+起 `dual`（1°/s 漂移）→ 5 秒后 `kill -9` 发令进程并记录 kill 时刻 →
+跑 `analyze_trace.py` 算“kill 之后 EDG 帧还持续了多久”。
 
 ### 3.2 读结果
 
-`analyze_stop.py` 会打印两件事：
+`analyze_trace.py` 打印类似：
 
-1. **返回码直方图**：`get_actual_joint_position` 是否一直 `0`（能读），还是 `-58`
-   （普通通道被 EDG 占用）。这是判据 A。
-2. **停机延迟 / 滑行角**（仅当能读到关节角）：
-   ```text
-   kill_time=... stop_time=... stop_delay=212.3 ms
-   angular travel after moving ended: 0.00349 rad (0.200 deg total across 6 joints)
-   ```
-
-   停机延迟 = `stop_time - kill_time`；滑行 = 撤权后累计的关节角位移。
-   记录两臂各自的数值，**未经验证 ≤ ~300 ms 之前不要带载**。
-
-### 3.3 若 observe 返回 -58 读不到角（普通通道被占）
-
-这是预期内的一种结果，记下来即可。此时改用控制器 `10000` 端口的被动 JSON 流测滑行
-（该流只在控制器侧推，不登录、不发指令、不受 `-58` 影响；缺点是默认约 2 s 一条，
-对“滑了多久”只能给上界，量不了精细滑行）：
-
-```sh
-python3 - <<'PY'
-import socket, json, math, time
-s = socket.create_connection(("192.168.71.37", 10000), timeout=3)
-buf = ""
-dec = json.JSONDecoder()
-start = time.time()
-while time.time() - start < 20:
-    buf += s.recv(65536).decode("utf-8", "ignore")
-    while True:
-        i = buf.find('{"len"')
-        if i < 0: buf = ""; break
-        try: obj, end = dec.raw_decode(buf, i)
-        except ValueError: buf = buf[i:]; break
-        buf = buf[end:]
-        j = obj.get("joint_actual_position")
-        if isinstance(j, list) and len(j) >= 6:
-            print(f"{time.time()-start:6.2f}s", [round(float(x),3) for x in j[:6]])
-PY
+```text
+port 10010: 31 frames after kill, last at +248.3 ms, span 248.3 ms
+port 10011: 31 frames after kill, last at +248.0 ms, span 248.0 ms
+EDG stream stopped ~248.3 ms after SIGKILL
 ```
 
-要精细量滑行距离就用物理手段：低速下在 6 号关节贴个指针 + 标尺，全程录像，回看
-帧号换算滑行角。
+“kill 之后最后一帧” ≈ 控制器停止 EDG 会话的时刻，对应看门狗撤权窗口（预期
+~200–300 ms）。注意这只是 EDG 流的停止时刻，**机械臂物理停稳可能再晚几 ms**；要
+量真实滑行距离，用 3.3 的物理手段。
+
+### 3.3 物理量滑行（无依赖，最可靠）
+
+低速下在 6 号关节贴指针 + 标尺，全程录像，回看帧号：记录 kill 时刻到最后停稳的
+帧数差 = 停机延迟，乘上关节角速度 = 滑行角。1°/s 时 300 ms 对应约 0.3° 的滑行，
+肉眼看不明显，录像 + 慢放最准。
+
+> `observe` / `analyze_stop.py` 仍保留，但**不能和 EDG 同时连同一根臂**（会被顶成
+> `-3`）。它们只在“没有 EDG 会话、单纯验证普通 SDK 读取”时有用。
 
 ---
 

@@ -57,6 +57,13 @@ uint64_t now_ns() {
 
 double now_s() { return static_cast<double>(now_ns()) / 1e9; }
 
+// Wall-clock seconds (CLOCK_REALTIME), matching `date +%s.%N` used by probe_kill.
+double realtime_s() {
+  struct timespec ts;
+  clock_gettime(CLOCK_REALTIME, &ts);
+  return static_cast<double>(ts.tv_sec) + static_cast<double>(ts.tv_nsec) / 1e9;
+}
+
 const char* errname(int e) {
   switch (e) {
     case 0: return "ERR_SUCC(0)";
@@ -230,6 +237,14 @@ int cmd_dual(int argc, char** argv) {
   r = R.servo_move_enable(true, true);
   std::printf("servo_move_enable right : %s\n", errname(r));
 
+  // EDG is an *external* guider: we do the trajectory planning, so disable the
+  // controller's internal servo filter. Without this, small per-cycle targets
+  // get smoothed to nothing and the arm may not move at all.
+  std::printf("servo_move_use_none_filter left  : %s\n",
+              errname(L.servo_move_use_none_filter(0)));
+  std::printf("servo_move_use_none_filter right : %s\n",
+              errname(R.servo_move_use_none_filter(0)));
+
   // Read current joints BEFORE enabling EDG (normal interface may be blocked after).
   JointValue jL{}, jR{};
   r = L.get_actual_joint_position(&jL);
@@ -397,7 +412,7 @@ int cmd_observe(int argc, char** argv) {
     const int rt = bot.get_torque_sensor_data(3, &ts);
     ++counts_pos[rp];
     ++counts_ts[rt];
-    f << now_s() << ',' << rp << ',' << rt;
+    f << realtime_s() << ',' << rp << ',' << rt;
     for (int k = 0; k < 6; ++k) f << ',' << jv.jVal[k];
     f << ',' << ts.data.fx << ',' << ts.data.fy << ',' << ts.data.fz << '\n';
 
@@ -456,6 +471,7 @@ int cmd_concurrent(int argc, char** argv) {
   if (r != ERR_SUCC) return 2;
   if (power) { bot.power_on(); bot.enable_robot(); std::this_thread::sleep_for(std::chrono::milliseconds(1500)); }
   std::printf("servo_move_enable: %s\n", errname(bot.servo_move_enable(true, true)));
+  std::printf("servo_move_use_none_filter: %s\n", errname(bot.servo_move_use_none_filter(0)));
 
   JointValue j0{};
   std::printf("read joints: %s\n", errname(bot.get_actual_joint_position(&j0)));
