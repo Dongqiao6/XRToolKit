@@ -31,15 +31,15 @@ def main():
                 ts = float(toks[0])
             except ValueError:
                 continue
-            # find "> ip.port:" token
+            # destination token is the one after ">", like "192.168.71.51.10011:"
             dst = None
-            for t in toks:
-                if t == ">" :
-                    continue
-                if ":" in t and "." in t:
-                    hostport = t.split(":")[-1]
-                    if hostport.isdigit():
-                        dst = int(hostport)
+            for i, t in enumerate(toks):
+                if t == ">" and i + 1 < len(toks):
+                    dsttok = toks[i + 1].rstrip(":,")
+                    parts = dsttok.split(".")
+                    if parts and parts[-1].isdigit():
+                        dst = int(parts[-1])
+                    break
             if dst in (10010, 10011):
                 frames.append((ts, dst))
 
@@ -63,13 +63,14 @@ def main():
         else:
             print(f"  port {port}: 0 frames after kill (stream stopped at/before kill)")
 
-    # Estimate the watchdog window = time from kill to the last EDG frame.
+    # Estimate when the EDG UDP stream stopped (the EDG session close).
     last_all = max(t for t, _ in after) if after else None
     if last_all is not None:
         print(f"EDG stream stopped ~{(last_all - args.kill_time)*1000:.1f} ms after SIGKILL")
-        print("NOTE: this is when the controller stopped pushing EDG feedback;")
-        print("      the physical stop may lag a few ms behind this. Confirm with a")
-        print("      marker + video if you need the true slide distance.")
+        print("NOTE: this is when the controller stopped pushing EDG feedback, i.e. the")
+        print("      EDG SESSION close, NOT the physical stop. The arm can de-power earlier")
+        print("      (vendor watchdog ~200-300 ms). Measure the true slide from the joint")
+        print("      positions (fb.csv at kill vs a post-kill read), not from this stream.")
     return 0
 
 
