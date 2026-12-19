@@ -1,0 +1,28 @@
+# ROS 2 / colcon build outputs
+ros_ws/build/
+ros_ws/install/
+ros_ws/log/
+
+# Runtime outputs, logs and fetched wheels
+out/
+Log/
+wheels/
+
+# Local environments and Python caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.cache/
+.ros/
+
+# Generated/optional model artifacts
+models/gpu/
+models/*.onnx
+models/pose_landmarker_lite.task
+models/pose_landmarker_heavy.task
+
+# Local backups
+backup_*/
+*.bak_*
