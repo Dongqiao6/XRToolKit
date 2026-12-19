@@ -16,7 +16,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "geometry_msgs/msg/pose_stamped.hpp"
 #include "sensor_msgs/msg/joy.hpp"
-#include "std_msgs/msg/float64_multi_array.hpp"
+#include "jaka_msgs/msg/teleop_state.hpp"
 
 #include "jaka_driver/JAKAZuRobot.h"
 #include "jaka_driver/jkerr.h"
@@ -82,6 +82,7 @@ std::atomic<bool> hold_stream_enabled{false};
 // The worker and executor share this lock when changing the motion permit.
 std::mutex permit_mtx;
 std::atomic<bool> input_latched{true};
+std::atomic<bool> fault_latched{false};
 std::atomic<unsigned long> permit_epoch{0};
 std::atomic<double> last_pose_received{0.0}, last_joy_received{0.0};
 double input_timeout_s = 0.25;
@@ -255,6 +256,19 @@ bool check_input_watchdog()
     return false;
 }
 
+void latch_driver_fault(const char *reason)
+{
+    fault_latched = true;
+    std::lock_guard<std::mutex> lock(permit_mtx);
+    ++permit_epoch;
+    input_latched = true;
+    grip_now = false;
+    gripped = false;
+    hold_stream_enabled = true;
+    RCLCPP_ERROR(rclcpp::get_logger("rc_ctrl"), "[%s] %s; control locked until restart",
+                 arm_name.c_str(), reason);
+}
+
 // Statistics describe calls actually made, including failed calls and hold.
 int measured_servo_p(JAKAZuRobot &bot, CartesianPose *pose)
 {
@@ -272,6 +286,9 @@ int measured_servo_p(JAKAZuRobot &bot, CartesianPose *pose)
     const int ret = bot.servo_p(pose, MoveMode::INCR);
 #endif
     const double finish = steady_seconds();
+#ifdef XRT_EDG_BACKEND
+    if (ret != 0 && !fault_latched) latch_driver_fault("EDG command failed");
+#endif
     servo_duration_max_ms = std::max(servo_duration_max_ms, (finish - start) * 1000.0);
     ++servo_calls;
     if (ret != 0) ++servo_errors;
@@ -1146,19 +1163,27 @@ void hold_stream_callback()
     poll_servo_feedback();
 }
 
-// Re-arm the robot if protection dropped it out of servo. Called on every grip
-// press so a re-grip recovers from a protective/collision stop. Checks the
-// Restore the controller when Grip is pressed, using the existing recovery sequence.
+// Prepare servo mode on a fresh Grip press. EDG never automatically clears
+// collision protection or powers on an arm after a controller stop.
 bool ensure_arm_ready(JAKAZuRobot &robot)
 {
-    if (!arm_ok)
+    if (!arm_ok || fault_latched)
         return false;
 
-    // Fast path: still in servo, nothing to recover.
+#ifdef XRT_EDG_BACKEND
+    // Recovery must never automatically clear a protective stop or re-enable
+    // an arm that the operator/controller disabled.
+    BOOL collision = FALSE;
+    RobotStatus_simple status{};
+    if (robot.is_in_collision(&collision) != 0 || collision ||
+        robot.get_robot_status_simple(&status) != 0 ||
+        !status.powered_on || !status.enabled || status.errcode != 0) return false;
+#endif
     BOOL in_servo = FALSE;
     if (robot.is_in_servomove(&in_servo) == 0 && in_servo)
         return true;
 
+#ifndef XRT_EDG_BACKEND
     // Clear a protective stop / collision / motion-abnormal error first, so the
     // controller will accept power_on/enable/servo again.
     BOOL in_collision = FALSE;
@@ -1218,6 +1243,7 @@ bool ensure_arm_ready(JAKAZuRobot &robot)
         std::this_thread::sleep_for(std::chrono::seconds(4));
     }
 
+#endif
 #ifdef XRT_EDG_BACKEND
     // A controller stop may have torn down the EDG session. Re-create the
     // session before re-enabling servo, as required by the vendor API.
@@ -1245,6 +1271,11 @@ bool ensure_arm_ready(JAKAZuRobot &robot)
 void rearm_worker(unsigned long epoch)
 {
     bool ok = ensure_arm_ready(robot);
+    if (!ok) {
+        latch_driver_fault("arm re-arm failed");
+        rearming = false;
+        return;
+    }
     if (ok && grip_now && !input_latched)
     {
         CtrlPose origin;
@@ -1271,6 +1302,15 @@ void rearm_worker(unsigned long epoch)
 #else
         arm_tcp_valid = (robot.get_tcp_position(&tcp_at_grip) == 0);
 #endif
+        arm_tcp_valid = arm_tcp_valid && std::isfinite(tcp_at_grip.tran.x) &&
+            std::isfinite(tcp_at_grip.tran.y) && std::isfinite(tcp_at_grip.tran.z) &&
+            std::isfinite(tcp_at_grip.rpy.rx) && std::isfinite(tcp_at_grip.rpy.ry) &&
+            std::isfinite(tcp_at_grip.rpy.rz);
+        if (!arm_tcp_valid) {
+            latch_driver_fault("actual TCP unavailable");
+            rearming = false;
+            return;
+        }
         if (arm_tcp_valid)
         {
             arm_tcp_y_at_grip = tcp_at_grip.tran.y;
@@ -1313,6 +1353,7 @@ void rearm_worker(unsigned long epoch)
 // engaging and releasing the arm.
 void handle_grip(float value)
 {
+    if (fault_latched) return;
     if (!check_input_watchdog()) return;
     if (input_latched) {
         if (std::isfinite(value) && value < grip_release_threshold) {
@@ -1437,6 +1478,8 @@ void button_callback(const sensor_msgs::msg::Joy::SharedPtr msg)
                     RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"),
                                 "[%s] PGI gripper command failed: %s",
                                 arm_name.c_str(), error.c_str());
+                    latch_driver_fault("gripper command failed");
+                    return;
                 }
                 else
                 {
@@ -1467,6 +1510,8 @@ void button_callback(const sensor_msgs::msg::Joy::SharedPtr msg)
                     RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"),
                                 "[%s] PGI gripper Grip(%.3f) failed: %s",
                                 arm_name.c_str(), trigger, error.c_str());
+                    latch_driver_fault("gripper command failed");
+                    return;
                 }
                 else
                 {
@@ -1554,8 +1599,10 @@ bool bring_up_arm(JAKAZuRobot &robot, const std::string &ip, const char *arm)
         if (!gripper->initialize(&error))
         {
             RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"),
-                        "[%s] PGI gripper disabled: %s", arm_name.c_str(), error.c_str());
+                        "[%s] PGI gripper initialization failed: %s", arm_name.c_str(), error.c_str());
             gripper.reset();
+            robot.login_out();
+            return false;
         }
         else
         {
@@ -1993,18 +2040,18 @@ int main(int argc, char *argv[])
     (void)hold_timer;
 
 #ifdef XRT_EDG_BACKEND
-    auto state_pub = node->create_publisher<std_msgs::msg::Float64MultiArray>(
+    auto state_pub = node->create_publisher<jaka_msgs::msg::TeleopState>(
         "/rc_ctrl/" + arm_name + "_state", rclcpp::QoS(1));
     auto state_timer = node->create_wall_timer(std::chrono::milliseconds(50), [state_pub]() {
-        std_msgs::msg::Float64MultiArray msg;
+        jaka_msgs::msg::TeleopState msg;
         const bool fresh = actual_tcp_valid && actual_joints_valid &&
             steady_seconds() - actual_tcp_time < 0.2 && steady_seconds() - actual_joints_time < 0.2;
-        msg.data = {arm_ok ? 1.0 : 0.0, edg_active ? 1.0 : 0.0, fresh ? 1.0 : 0.0,
-                    gripped ? 1.0 : 0.0, input_latched ? 1.0 : 0.0,
-                    actual_tcp.tran.x, actual_tcp.tran.y, actual_tcp.tran.z,
-                    actual_tcp.rpy.rx, actual_tcp.rpy.ry, actual_tcp.rpy.rz};
-        for (double joint : actual_joints.jVal) msg.data.push_back(joint);
-        msg.data.push_back(gripper != nullptr ? 1.0 : 0.0);
+        msg.connected=arm_ok; msg.edg_active=edg_active; msg.feedback_fresh=fresh;
+        msg.gripped=gripped; msg.latched=input_latched;
+        msg.gripper_configured=(gripper != nullptr); msg.fault=fault_latched;
+        msg.tcp = {actual_tcp.tran.x, actual_tcp.tran.y, actual_tcp.tran.z,
+                   actual_tcp.rpy.rx, actual_tcp.rpy.ry, actual_tcp.rpy.rz};
+        for (size_t i=0; i<6; ++i) msg.joints[i]=actual_joints.jVal[i];
         state_pub->publish(msg);
     });
     (void)state_timer;

@@ -11,7 +11,7 @@
 ```bash
 source /opt/ros/humble/setup.bash
 cd quest_s5/robot_ws
-colcon build --packages-select jaka_driver --cmake-args -DPYTHON_EXECUTABLE=/usr/bin/python3
+colcon build --packages-up-to jaka_driver --cmake-args -DPYTHON_EXECUTABLE=/usr/bin/python3
 source install/setup.bash
 ros2 launch jaka_driver quest_s5_edg.launch.py \
   robot_left_ip:=192.168.71.37 robot_right_ip:=192.168.71.36 \
@@ -21,9 +21,11 @@ ros2 launch jaka_driver quest_s5_edg.launch.py \
 
 夹爪默认关闭，只有在确认 PGI、RS485、供电及配置正确后才设置 `edg_enable_gripper:=true`。`gripper_initialize` 默认关闭；如设备需要归零，先核对厂商说明和现场状态，再显式启用。初始化指令可能使夹爪动作。本工程不主动在启动或退出时命令夹爪张开，但断电等情况下能否保持负载取决于实际夹爪。六维姿态控制在此启动文件中启用。`demo` 的独立摇杆底盘功能未接入本项目。驱动保留 EDG 限步、反馈和输入超时逻辑，实机位置限制、方向与工作空间仍需逐项核对。
 
-4. 在已 source 相同 ROS 2 环境的新终端，从 `quest_s5` 目录启动 Quest USB 服务。把以下路径替换成明确核对过的三个不同彩色视频设备；建议使用稳定的 `/dev/v4l/by-id/` 路径。
+4. 在新终端先 source ROS 2 和本工程编译后的消息，再从 `quest_s5` 目录启动 Quest USB 服务。把以下路径替换成明确核对过的三个不同彩色视频设备；建议使用稳定的 `/dev/v4l/by-id/` 路径。
 
 ```bash
+source /opt/ros/humble/setup.bash
+source robot_ws/install/setup.bash
 python -B -m quest_s5_lab.connect_usb --real \
   --camera-head /dev/v4l/by-id/HEAD_VIDEO \
   --camera-left /dev/v4l/by-id/LEFT_VIDEO \
@@ -36,3 +38,5 @@ python -B -m quest_s5_lab.connect_usb --real \
 6. 在主机浏览器打开 `http://127.0.0.1:8717/monitor` 查看左右手柄、驱动反馈、相机状态及 Quest 虚拟左眼画面。镜像只在监控页打开时按约 2 帧/秒尽力发送，不包括 Quest 系统界面和透视背景，不应作为低延迟操作依据。
 
 左右控制器 Grip、姿态与夹爪属于一条 ROS 消息，驱动在同一回调内处理，以避免分话题乱序。真实反馈与相机都正常并不代表现场安全。UI 撤权、ROS 停发和驱动超时都不是硬件急停；首次现场验收应在硬急停可用、空载、低速、有人监护的条件下逐臂检查方向、行程、夹爪和物理停机时间。不要同时运行其他可向机械臂发令的控制进程。
+
+EDG 指令、夹爪指令或重新接管时读取 TCP 失败会锁存驱动故障并撤权；重新握 Grip 不能清除该故障。确认并排除故障后需要重启相应驱动，再按双侧松开 Grip 的流程重新接管。驱动不会自动解除碰撞保护。

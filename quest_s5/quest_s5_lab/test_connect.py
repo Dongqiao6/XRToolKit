@@ -18,6 +18,13 @@ VALID = {"version": "pilot-5", "opened": 0, "fresh": False}
 
 
 class Select(unittest.TestCase):
+    @patch.object(c, 'status', return_value=dict(VALID,real_available=True,camera_paths={'head':'/dev/a'}))
+    @patch.object(c, 'ready', return_value=True)
+    def test_reusing_real_service_rejects_different_camera_mapping(self, ready, status):
+        with self.assertRaises(RuntimeError):
+            c.ensure_service(180, ['--real', '--camera-head', '/dev/b'])
+        self.assertIsNone(c.ensure_service(180, ['--real', '--camera-head', '/dev/a']))
+
     def test_usb_and_explicit_network(self):
         self.assertEqual(c.headsets(DEVICES), ["kit-1"])
         for key in ("192.0.2.9:4567", "adb-wireless-abcdef._adb-tls-connect._tcp"):

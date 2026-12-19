@@ -21,6 +21,7 @@ find_package(std_srvs REQUIRED)
 # Generate messages in the 'msg' folder
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/RobotMsg.msg"
+  "msg/TeleopState.msg"
 
   "srv/Move.srv"
   "srv/ServoMoveEnable.srv"
@@ -57,4 +58,3 @@ ament_package()
   # set(ament_cmake_cpplint_FOUND TRUE)
   # ament_lint_auto_find_test_dependencies()
 # endif()
-

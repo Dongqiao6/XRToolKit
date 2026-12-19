@@ -44,6 +44,7 @@ class Monitor:
         self.real_sensors=None
         self.real=False
         self.real_available=False
+        self.camera_paths={}
         self.view="model"
         self.tilt=53
         self.feed=None
@@ -183,6 +184,7 @@ class Handler(BaseHTTPRequestHandler):
                 film=m.video.summary(m.client),view=m.view,tilt=m.tilt,feed_age_ms=m.feed,
                 camera_wait=m.camera_wait,camera_error=bool(m.sensors and m.sensors.error),
                 real_available=m.real_available,
+                camera_paths=m.camera_paths,
                 cameras=m.real_sensors.frames.status(time.monotonic()) if m.real_sensors else None,
                 roundtrip_ms=m.delay)).encode(), "application/json")
         else:
@@ -506,6 +508,8 @@ def main():
         from .real_cameras import RealCameraStream, VideoDevice
         session.robot=RosRobotPublisher()
         m.real_sensors=RealCameraStream()
+        m.camera_paths={side:os.path.realpath(path) for side,path in
+                        zip(("head","left","right"),(args.camera_head,args.camera_left,args.camera_right)) if path}
         for side,path in zip(("head","left","right"),
                              (args.camera_head,args.camera_left,args.camera_right)):
             if path:

@@ -1,0 +1,9 @@
+bool connected
+bool edg_active
+bool feedback_fresh
+bool gripped
+bool latched
+bool gripper_configured
+bool fault
+float64[6] tcp
+float64[6] joints

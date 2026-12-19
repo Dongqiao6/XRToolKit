@@ -109,8 +109,16 @@ def wait_device(adb, serial):
 def ensure_service(minutes, extra=None):
     """Return only the child we started. Never signal a service owned by someone else."""
     if ready():
-        if extra and not status().get("real_available"):
-            raise RuntimeError("已有服务未启用实机模式；请先关闭原服务再重启。")
+        if extra:
+            current=status()
+            if not current or not current.get("real_available"):
+                raise RuntimeError("已有服务未启用实机模式；请先关闭原服务再重启。")
+            for name in ("head","left","right"):
+                option="--camera-"+name
+                if option in extra:
+                    requested=os.path.realpath(extra[extra.index(option)+1])
+                    if requested != current.get("camera_paths",{}).get(name):
+                        raise RuntimeError("已有服务的相机映射不同；请关闭原服务后重启。")
         return None
     command=[sys.executable, "-B", "-u", "-m", "quest_s5_lab.usb_xr",
              "--port", str(PORT), "--minutes", str(minutes)]

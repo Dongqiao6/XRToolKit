@@ -1,4 +1,5 @@
 import unittest
+from types import SimpleNamespace
 from .robot_gate import RobotGate
 from .robot_bridge import RobotCommands, DriverFeedback, combined_axes
 
@@ -17,14 +18,23 @@ class RobotGateTest(unittest.TestCase):
 
     def test_requires_recent_feedback_from_both_arms(self):
         feedback = DriverFeedback()
-        state = [1., 1., 1., 0., 0.] + [0.] * 12 + [1.]
+        state = SimpleNamespace(connected=True, edg_active=True, feedback_fresh=True,
+                                gripped=False, latched=False, gripper_configured=True,
+                                fault=False, tcp=[0.] * 6, joints=[0.] * 6)
         feedback.update('left', state, 1.0)
         self.assertFalse(feedback.status(1.1)['ready'])
         feedback.update('right', state, 1.1)
         self.assertTrue(feedback.status(1.15)['ready'])
-        feedback.update('right', [1., 1., 0., 0., 0.] + [0.] * 12 + [1.], 1.16)
+        state.feedback_fresh=False
+        feedback.update('right', state, 1.16)
         self.assertFalse(feedback.status(1.17)['ready'])
+        state.feedback_fresh=True
         feedback.update('right', state, 1.18)
+        state.fault=True
+        feedback.update('right', state, 1.19)
+        self.assertFalse(feedback.status(1.20)['ready'])
+        state.fault=False
+        feedback.update('right', state, 1.21)
         self.assertFalse(feedback.status(1.4)['ready'])
 
     def test_webxr_forward_maps_to_robot_forward(self):

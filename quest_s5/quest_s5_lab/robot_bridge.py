@@ -12,26 +12,28 @@ class DriverFeedback:
         self.timeout = timeout
         self.arms = {}
 
-    def update(self, side, values, now):
+    def update(self, side, message, now):
         if side not in ('left', 'right'):
             raise ValueError('invalid arm')
-        if len(values) != 18 or not all(math.isfinite(v) for v in values):
+        try:
+            tcp, joints = tuple(message.tcp), tuple(message.joints)
+            if len(tcp)!=6 or len(joints)!=6 or not all(math.isfinite(v) for v in tcp+joints):
+                raise ValueError('invalid state')
+            data=dict(ready=message.connected and message.edg_active and message.feedback_fresh and not message.fault,
+                      tcp=tcp, joints=joints, gripped=message.gripped, latched=message.latched,
+                      gripper_configured=message.gripper_configured, fault=message.fault)
+        except (AttributeError, TypeError, ValueError):
             self.arms.pop(side, None)
             return
-        self.arms[side] = (now, tuple(values))
+        self.arms[side] = (now, data)
 
     def status(self, now):
         arms = {}
         for side in ('left', 'right'):
             entry = self.arms.get(side)
             fresh = bool(entry and 0 <= now-entry[0] < self.timeout)
-            values = entry[1] if fresh else None
-            arms[side] = dict(ready=bool(values and all(v == 1.0 for v in values[:3])),
-                              tcp=values[5:11] if values else None,
-                              joints=values[11:17] if values else None,
-                              gripper_configured=bool(values and values[17]),
-                              gripped=bool(values and values[3]),
-                              latched=bool(values and values[4]))
+            arms[side] = entry[1].copy() if fresh else dict(ready=False, tcp=None, joints=None,
+                gripped=False, latched=True, gripper_configured=False, fault=False)
         return dict(ready=all(arm['ready'] for arm in arms.values()), arms=arms)
 
 
@@ -70,7 +72,7 @@ class RosRobotPublisher:
     def __init__(self):
         import rclpy
         from sensor_msgs.msg import Joy
-        from std_msgs.msg import Float64MultiArray
+        from jaka_msgs.msg import TeleopState
         self.rclpy, self.Joy = rclpy, Joy
         if not rclpy.ok():
             rclpy.init()
@@ -79,8 +81,8 @@ class RosRobotPublisher:
         self.commands = RobotCommands()
         self.feedback = DriverFeedback()
         self.subscriptions = [self.node.create_subscription(
-            Float64MultiArray, '/rc_ctrl/' + side + '_state',
-            lambda msg, s=side: self.feedback.update(s, msg.data, time.monotonic()), 1)
+            TeleopState, '/rc_ctrl/' + side + '_state',
+            lambda msg, s=side: self.feedback.update(s, msg, time.monotonic()), 1)
             for side in ('left', 'right')]
 
     def status(self, now):
