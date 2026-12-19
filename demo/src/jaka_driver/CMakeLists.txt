@@ -91,9 +91,9 @@ set_target_properties(jaka_driver rc_ctrl_node PROPERTIES
 
 # Experimental EDG node is built only when explicitly requested. Give it the
 # matching V2.3 headers and a private runtime library; legacy nodes stay intact.
-option(XRT_BUILD_EDG_TELEOP "Build experimental EDG Cartesian teleop node" OFF)
+option(XRT_BUILD_EDG_TELEOP "Build experimental EDG Cartesian teleop node" ON)
 if(XRT_BUILD_EDG_TELEOP)
-  set(EDG_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../others/jaka_edg_aarch64_min/linux-aarch64")
+  set(EDG_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../external_inputs/jaka_edg_sdk/linux-aarch64")
   foreach(header JAKAZuRobot.h jktypes.h jkerr.h)
     configure_file("${EDG_ROOT}/include/cpp/${header}"
                    "${CMAKE_CURRENT_BINARY_DIR}/edg_include/jaka_driver/${header}" COPYONLY)

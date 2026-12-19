@@ -1,7 +1,7 @@
 import launch
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, LogInfo
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import AndSubstitution, LaunchConfiguration, NotSubstitution
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
@@ -21,6 +21,28 @@ def generate_launch_description():
         'rc_ctrl',
         default_value='true',
         description='Enable or disable RC control'
+    )
+    use_edg_arg = DeclareLaunchArgument(
+        'use_edg',
+        default_value='true',
+        description='true = EDG Cartesian node (default), false = legacy servo_p node'
+    )
+    edg_client_ip_arg = DeclareLaunchArgument(
+        'edg_client_ip',
+        default_value='192.168.71.51',
+        description='Client NIC IP for EDG feedback'
+    )
+    edg_left_port_arg = DeclareLaunchArgument(
+        'edg_left_port', default_value='10010',
+        description='EDG feedback UDP port for the left arm'
+    )
+    edg_right_port_arg = DeclareLaunchArgument(
+        'edg_right_port', default_value='10011',
+        description='EDG feedback UDP port for the right arm'
+    )
+    edg_enable_gripper_arg = DeclareLaunchArgument(
+        'edg_enable_gripper', default_value='false',
+        description='true = enable PGI gripper with the EDG node'
     )
     left_target_topic_arg = DeclareLaunchArgument(
         'left_target_topic',
@@ -89,7 +111,7 @@ def generate_launch_description():
         'gripper_button_index', default_value='-1',
         description='Joy.buttons index; -1 selects left LTr=10 or right RTr=11')
     use_rpy_ctrl_arg = DeclareLaunchArgument(
-        'use_rpy_ctrl', default_value='true',
+        'use_rpy_ctrl', default_value='false',
         description='true = 6D teleop including orientation; false = position only')
     rotation_scale_arg = DeclareLaunchArgument(
         'rotation_scale', default_value='0.5',
@@ -144,7 +166,7 @@ def generate_launch_description():
         executable='rc_ctrl_node',
         name='rc_ctrl_left',
         output='screen',
-        condition=launch.conditions.IfCondition(LaunchConfiguration('rc_ctrl')),
+        condition=launch.conditions.IfCondition(AndSubstitution(LaunchConfiguration('rc_ctrl'), NotSubstitution(LaunchConfiguration('use_edg')))),
         parameters=[{
             'arm_name': 'left',
             'robot_ip': LaunchConfiguration('robot_left_ip'),
@@ -191,7 +213,7 @@ def generate_launch_description():
         executable='rc_ctrl_node',
         name='rc_ctrl_right',
         output='screen',
-        condition=launch.conditions.IfCondition(LaunchConfiguration('rc_ctrl')),
+        condition=launch.conditions.IfCondition(AndSubstitution(LaunchConfiguration('rc_ctrl'), NotSubstitution(LaunchConfiguration('use_edg')))),
         parameters=[{
             'arm_name': 'right',
             'robot_ip': LaunchConfiguration('robot_right_ip'),
@@ -234,10 +256,116 @@ def generate_launch_description():
         }]
     )
 
+    rc_ctrl_left_edg_node = Node(
+        package='jaka_driver',
+        executable='rc_ctrl_edg_node',
+        name='rc_ctrl_left_edg',
+        output='screen',
+        condition=launch.conditions.IfCondition(AndSubstitution(LaunchConfiguration('rc_ctrl'), LaunchConfiguration('use_edg'))),
+        parameters=[{
+            'arm_name': 'left',
+            'robot_ip': LaunchConfiguration('robot_left_ip'),
+            'target_topic': LaunchConfiguration('left_target_topic'),
+            'button_topic': LaunchConfiguration('button_topic'),
+            'grip_axis': 0,
+            'gripper_axis': 2,
+            'gripper_force': ParameterValue(LaunchConfiguration('gripper_force'), value_type=int),
+            'gripper_speed': ParameterValue(LaunchConfiguration('gripper_speed'), value_type=int),
+            'gripper_baudrate': ParameterValue(LaunchConfiguration('gripper_baudrate'), value_type=int),
+            'gripper_rs485_channel': ParameterValue(LaunchConfiguration('gripper_rs485_channel'), value_type=int),
+            'gripper_slave_id': ParameterValue(LaunchConfiguration('gripper_slave_id'), value_type=int),
+            'gripper_open_position': ParameterValue(LaunchConfiguration('gripper_open_position'), value_type=int),
+            'gripper_closed_position': ParameterValue(LaunchConfiguration('gripper_closed_position'), value_type=int),
+            'gripper_linear': ParameterValue(LaunchConfiguration('gripper_linear'), value_type=bool),
+            'gripper_trigger_deadband': ParameterValue(LaunchConfiguration('gripper_trigger_deadband'), value_type=float),
+            'gripper_initialize': ParameterValue(LaunchConfiguration('gripper_initialize'), value_type=bool),
+            'gripper_initialize_command': ParameterValue(LaunchConfiguration('gripper_initialize_command'), value_type=int),
+            'gripper_initialize_delay_ms': ParameterValue(LaunchConfiguration('gripper_initialize_delay_ms'), value_type=int),
+            'gripper_configure_tio': ParameterValue(LaunchConfiguration('gripper_configure_tio'), value_type=bool),
+            'gripper_enable_tio_power': ParameterValue(LaunchConfiguration('gripper_enable_tio_power'), value_type=bool),
+            'gripper_tio_voltage': ParameterValue(LaunchConfiguration('gripper_tio_voltage'), value_type=int),
+            'gripper_use_button': ParameterValue(LaunchConfiguration('gripper_use_button'), value_type=bool),
+            'gripper_button_index': ParameterValue(LaunchConfiguration('gripper_button_index'), value_type=int),
+            'use_rpy_ctrl': ParameterValue(LaunchConfiguration('use_rpy_ctrl'), value_type=bool),
+            'rotation_scale': ParameterValue(LaunchConfiguration('rotation_scale'), value_type=float),
+            'rotation_gain': ParameterValue(LaunchConfiguration('rotation_gain'), value_type=float),
+            'rotation_deadband_rad': ParameterValue(LaunchConfiguration('rotation_deadband_rad'), value_type=float),
+            'rotation_max_step_rad': ParameterValue(LaunchConfiguration('rotation_max_step_rad'), value_type=float),
+            'rotation_sign': ParameterValue(LaunchConfiguration('rotation_sign'), value_type=int),
+            'grip_press_threshold': ParameterValue(LaunchConfiguration('grip_press_threshold'), value_type=float),
+            'grip_release_threshold': ParameterValue(LaunchConfiguration('grip_release_threshold'), value_type=float),
+            'enable_y_limit': ParameterValue(LaunchConfiguration('enable_y_limit'), value_type=bool),
+            'servo_max_tran_step_mm': ParameterValue(LaunchConfiguration('servo_max_tran_step_mm'), value_type=float),
+            'servo_trans_accel_mm_s2': ParameterValue(LaunchConfiguration('servo_trans_accel_mm_s2'), value_type=float),
+            'servo_singularity_slowdown': ParameterValue(LaunchConfiguration('servo_singularity_slowdown'), value_type=bool),
+            'servo_timer_driven': ParameterValue(LaunchConfiguration('servo_timer_driven'), value_type=bool),
+            'servo_min_period_ms': ParameterValue(LaunchConfiguration('servo_min_period_ms'), value_type=float),
+            'servo_feedback_budget_us': ParameterValue(LaunchConfiguration('servo_feedback_budget_us'), value_type=float),
+            'edg_client_ip': LaunchConfiguration('edg_client_ip'),
+            'edg_port': ParameterValue(LaunchConfiguration('edg_left_port'), value_type=int),
+            'edg_enable_gripper': ParameterValue(LaunchConfiguration('edg_enable_gripper'), value_type=bool),
+        }]
+    )
+    rc_ctrl_right_edg_node = Node(
+        package='jaka_driver',
+        executable='rc_ctrl_edg_node',
+        name='rc_ctrl_right_edg',
+        output='screen',
+        condition=launch.conditions.IfCondition(AndSubstitution(LaunchConfiguration('rc_ctrl'), LaunchConfiguration('use_edg'))),
+        parameters=[{
+            'arm_name': 'right',
+            'robot_ip': LaunchConfiguration('robot_right_ip'),
+            'target_topic': LaunchConfiguration('right_target_topic'),
+            'button_topic': LaunchConfiguration('button_topic'),
+            'grip_axis': 1,
+            'gripper_axis': 3,
+            'gripper_force': ParameterValue(LaunchConfiguration('gripper_force'), value_type=int),
+            'gripper_speed': ParameterValue(LaunchConfiguration('gripper_speed'), value_type=int),
+            'gripper_baudrate': ParameterValue(LaunchConfiguration('gripper_baudrate'), value_type=int),
+            'gripper_rs485_channel': ParameterValue(LaunchConfiguration('gripper_rs485_channel'), value_type=int),
+            'gripper_slave_id': ParameterValue(LaunchConfiguration('gripper_slave_id'), value_type=int),
+            'gripper_open_position': ParameterValue(LaunchConfiguration('gripper_open_position'), value_type=int),
+            'gripper_closed_position': ParameterValue(LaunchConfiguration('gripper_closed_position'), value_type=int),
+            'gripper_linear': ParameterValue(LaunchConfiguration('gripper_linear'), value_type=bool),
+            'gripper_trigger_deadband': ParameterValue(LaunchConfiguration('gripper_trigger_deadband'), value_type=float),
+            'gripper_initialize': ParameterValue(LaunchConfiguration('gripper_initialize'), value_type=bool),
+            'gripper_initialize_command': ParameterValue(LaunchConfiguration('gripper_initialize_command'), value_type=int),
+            'gripper_initialize_delay_ms': ParameterValue(LaunchConfiguration('gripper_initialize_delay_ms'), value_type=int),
+            'gripper_configure_tio': ParameterValue(LaunchConfiguration('gripper_configure_tio'), value_type=bool),
+            'gripper_enable_tio_power': ParameterValue(LaunchConfiguration('gripper_enable_tio_power'), value_type=bool),
+            'gripper_tio_voltage': ParameterValue(LaunchConfiguration('gripper_tio_voltage'), value_type=int),
+            'gripper_use_button': ParameterValue(LaunchConfiguration('gripper_use_button'), value_type=bool),
+            'gripper_button_index': ParameterValue(LaunchConfiguration('gripper_button_index'), value_type=int),
+            'use_rpy_ctrl': ParameterValue(LaunchConfiguration('use_rpy_ctrl'), value_type=bool),
+            'rotation_scale': ParameterValue(LaunchConfiguration('rotation_scale'), value_type=float),
+            'rotation_gain': ParameterValue(LaunchConfiguration('rotation_gain'), value_type=float),
+            'rotation_deadband_rad': ParameterValue(LaunchConfiguration('rotation_deadband_rad'), value_type=float),
+            'rotation_max_step_rad': ParameterValue(LaunchConfiguration('rotation_max_step_rad'), value_type=float),
+            'rotation_sign': ParameterValue(LaunchConfiguration('rotation_sign'), value_type=int),
+            'grip_press_threshold': ParameterValue(LaunchConfiguration('grip_press_threshold'), value_type=float),
+            'grip_release_threshold': ParameterValue(LaunchConfiguration('grip_release_threshold'), value_type=float),
+            'enable_y_limit': ParameterValue(LaunchConfiguration('enable_y_limit'), value_type=bool),
+            'servo_max_tran_step_mm': ParameterValue(LaunchConfiguration('servo_max_tran_step_mm'), value_type=float),
+            'servo_trans_accel_mm_s2': ParameterValue(LaunchConfiguration('servo_trans_accel_mm_s2'), value_type=float),
+            'servo_singularity_slowdown': ParameterValue(LaunchConfiguration('servo_singularity_slowdown'), value_type=bool),
+            'servo_timer_driven': ParameterValue(LaunchConfiguration('servo_timer_driven'), value_type=bool),
+            'servo_min_period_ms': ParameterValue(LaunchConfiguration('servo_min_period_ms'), value_type=float),
+            'servo_feedback_budget_us': ParameterValue(LaunchConfiguration('servo_feedback_budget_us'), value_type=float),
+            'edg_client_ip': LaunchConfiguration('edg_client_ip'),
+            'edg_port': ParameterValue(LaunchConfiguration('edg_right_port'), value_type=int),
+            'edg_enable_gripper': ParameterValue(LaunchConfiguration('edg_enable_gripper'), value_type=bool),
+        }]
+    )
+
     return LaunchDescription([
         robot_left_ip_arg,
         robot_right_ip_arg,
         rc_ctrl_arg,
+        use_edg_arg,
+        edg_client_ip_arg,
+        edg_left_port_arg,
+        edg_right_port_arg,
+        edg_enable_gripper_arg,
         left_target_topic_arg,
         right_target_topic_arg,
         button_topic_arg,
@@ -275,5 +403,7 @@ def generate_launch_description():
         servo_feedback_budget_us_arg,
         rc_ctrl_left_node,
         rc_ctrl_right_node,
+        rc_ctrl_left_edg_node,
+        rc_ctrl_right_edg_node,
         LogInfo(msg="RC control nodes launched.")
     ])

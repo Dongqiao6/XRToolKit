@@ -175,6 +175,12 @@ constexpr double PI_D = 3.14159265358979323846;
 // 2.0 mm/cycle = 250 mm/s: half of the old cap, twice the fix branch's 125 mm/s.
 // Live-tunable with servo_max_tran_step_mm.
 double servo_max_tran_step = 2.0;
+// Translation deadband (mm): ignore smaller per-cycle translation deltas.
+// EDG runs a timer-driven 125 Hz loop; a large fixed deadband gates most ticks
+// at teleop hand speeds and turns the command stream into a stop-start
+// staircase (audible servo noise). Defaults are per backend (see main) and the
+// value is live-tunable via the servo_tran_deadband_mm parameter.
+double servo_tran_deadband = 0.5;
 jaka_guard::AccelState guard_accel;
 
 constexpr double SERVO_CYCLE_S = 0.008;
@@ -540,11 +546,10 @@ void refresh_governor_params()
     double value = 0.0;
     if (g_node->get_parameter("servo_max_tran_step_mm", value) &&
         std::isfinite(value) && value > 0.0 && value <= 5.0)
-#ifdef XRT_EDG_BACKEND
-        servo_max_tran_step = std::min(value, 0.1);
-#else
         servo_max_tran_step = value;
-#endif
+    if (g_node->get_parameter("servo_tran_deadband_mm", value) &&
+        std::isfinite(value) && value >= 0.0 && value <= 5.0)
+        servo_tran_deadband = value;
     if (g_node->get_parameter("servo_leash_radius_mm", value) &&
         std::isfinite(value) && value >= 0.0)
         servo_leash_radius_mm = value;
@@ -662,7 +667,6 @@ bool pose_to_ctrl(const geometry_msgs::msg::PoseStamped &msg,
 
 // Per-cycle Cartesian servo limits. servo_p is fed one increment per 8 ms
 // interpolation cycle.
-constexpr double SERVO_TRAN_DEADBAND = 0.5;   // mm: ignore smaller translation deltas
 constexpr double Y_LIMIT_MM = 110.0;         // workspace y boundary: left > -110, right < +110
 
 // Drive one arm to track the controller's displacement since grip press, in
@@ -862,7 +866,7 @@ void servo_cartesian(JAKAZuRobot &robot,
     // Deadband: hold in place instead of chasing sub-mm / sub-degree handle noise.
     double max_tran = std::max(std::fabs(incr.tran.x),
                       std::max(std::fabs(incr.tran.y), std::fabs(incr.tran.z)));
-    if (max_tran < SERVO_TRAN_DEADBAND && !has_rotation_step)
+    if (max_tran < servo_tran_deadband && !has_rotation_step)
     {
         ++deadband_skip_count;
         deadband_incr.tran.x = incr.tran.x;
@@ -1051,7 +1055,9 @@ bool servo_hold(JAKAZuRobot &robot)
     // The hold owns this interpolation window: the next guided send must wait
     // for the minimum spacing instead of landing inside it.
     last_servo_send = steady_seconds();
-    guard_accel.reset();
+    // Keep guard_accel across holds: a hold during motion (deadband / target
+    // phase miss) must not restart the translation accel ramp. A new Grip press
+    // starts a fresh governor epoch in rearm_worker().
     // Only log the hold point when a command point is known: a zero cmd column
     // would make the report's lag analysis see a false 300 mm lag while holding.
     if (last_cmd_valid)
@@ -1212,8 +1218,8 @@ bool ensure_arm_ready(JAKAZuRobot &robot)
     }
 
 #ifdef XRT_EDG_BACKEND
-    // A controller stop may have torn down the EDG session. Re-create it before
-    // re-enabling servo, as required by the vendor API.
+    // A controller stop may have torn down the EDG session. Re-create the
+    // session before re-enabling servo, as required by the vendor API.
     if (edg_active) { robot.edg_init(false, edg_client_ip.c_str(), edg_port, 0); edg_active = false; }
     int edg_ret = robot.edg_init(true, edg_client_ip.c_str(), edg_port, 0);
     if (edg_ret != 0) return false;
@@ -1256,7 +1262,14 @@ void rearm_worker(unsigned long epoch)
         // y-limit is enforced against the actual position (grip TCP + handle
         // offset) without a stale per-cycle read-back.
         CartesianPose tcp_at_grip;
+#ifdef XRT_EDG_BACKEND
+        // EDG is an external guider: the controller's internal commanded TCP
+        // (get_tcp_position) is not updated by edg_servo_p, so anchor to the
+        // measured TCP from the actual joints instead.
+        arm_tcp_valid = (robot.get_actual_tcp_position(&tcp_at_grip) == 0);
+#else
         arm_tcp_valid = (robot.get_tcp_position(&tcp_at_grip) == 0);
+#endif
         if (arm_tcp_valid)
         {
             arm_tcp_y_at_grip = tcp_at_grip.tran.y;
@@ -1514,17 +1527,68 @@ bool bring_up_arm(JAKAZuRobot &robot, const std::string &ip, const char *arm)
     }
 
 #ifdef XRT_EDG_BACKEND
-    // Experimental mode never powers/enables a robot or changes its collision
-    // and filter settings; these must already be established by the operator.
+    // Bring the arm up like the default path: power on, then enable. The
+    // controller's servo filter is left at its existing setting.
     RobotStatus_simple status{};
-    BOOL was_servo = FALSE;
-    if (robot.get_robot_status_simple(&status) != 0 || !status.powered_on ||
-        !status.enabled || status.errcode != 0 ||
-        robot.is_in_servomove(&was_servo) != 0 || was_servo) {
-        RCLCPP_ERROR(rclcpp::get_logger("rc_ctrl"), "[%s] EDG needs an enabled, alarm-free arm outside servo mode", arm);
+    if (robot.get_robot_status_simple(&status) != 0)
+    {
+        RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"), "[%s] get_robot_status_simple FAILED", arm);
         robot.login_out();
         return false;
     }
+    if (status.powered_on == 0)
+    {
+        ret = robot.power_on();
+        if (ret != 0)
+        {
+            RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"), "%s power_on FAILED (ret=%d: %s)",
+                        arm, ret, mapErr.count(ret) ? mapErr[ret].c_str() : "unknown");
+            robot.login_out();
+            return false;
+        }
+        RCLCPP_INFO(rclcpp::get_logger("rc_ctrl"), "%s power_on OK", arm);
+        std::this_thread::sleep_for(std::chrono::seconds(8));
+        if (robot.get_robot_status_simple(&status) != 0)
+        {
+            RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"), "[%s] get_robot_status_simple FAILED after power_on", arm);
+            robot.login_out();
+            return false;
+        }
+    }
+    if (status.enabled == 0)
+    {
+        ret = robot.enable_robot();
+        if (ret != 0)
+        {
+            RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"), "%s enable_robot FAILED (ret=%d: %s)",
+                        arm, ret, mapErr.count(ret) ? mapErr[ret].c_str() : "unknown");
+            robot.login_out();
+            return false;
+        }
+        RCLCPP_INFO(rclcpp::get_logger("rc_ctrl"), "%s enable_robot OK", arm);
+        std::this_thread::sleep_for(std::chrono::seconds(4));
+        if (robot.get_robot_status_simple(&status) != 0)
+        {
+            RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"), "[%s] get_robot_status_simple FAILED after enable", arm);
+            robot.login_out();
+            return false;
+        }
+    }
+    // A crashed previous session may have left the arm in servo mode. Leave
+    // servo before (re)creating the EDG session.
+    BOOL was_servo = FALSE;
+    if (robot.is_in_servomove(&was_servo) == 0 && was_servo)
+    {
+        robot.servo_move_enable(false);
+    }
+    if (!status.powered_on || !status.enabled || status.errcode != 0)
+    {
+        RCLCPP_ERROR(rclcpp::get_logger("rc_ctrl"), "[%s] EDG needs an enabled, alarm-free arm", arm);
+        robot.login_out();
+        return false;
+    }
+    // Keep collision detection ON at the same level as the default path.
+    robot.set_collision_level(3);
 #else
     ret = robot.power_on();
     if (ret != 0)
@@ -1570,6 +1634,14 @@ bool bring_up_arm(JAKAZuRobot &robot, const std::string &ip, const char *arm)
 #endif
 
 #ifdef XRT_EDG_BACKEND
+    // Capture joints before edg_init: the normal read path is the only reliable
+    // source until EDG feedback frames start arriving once the arm is driven.
+    JointValue edg_joints{};
+    if (robot.get_actual_joint_position(&edg_joints) == 0) {
+        actual_joints = edg_joints;
+        actual_joints_valid = true;
+        actual_joints_time = steady_seconds();
+    }
     ret = robot.edg_init(true, edg_client_ip.c_str(), edg_port, 0);
     if (ret != 0) {
         RCLCPP_ERROR(rclcpp::get_logger("rc_ctrl"), "[%s] edg_init failed: %d", arm, ret);
@@ -1675,11 +1747,7 @@ int main(int argc, char *argv[])
 
     
    debug = node->declare_parameter<bool>("debug", false);
-   use_rpy_ctrl = node->declare_parameter<bool>("use_rpy_ctrl", true);
-#ifdef XRT_EDG_BACKEND
-   // Initial EDG trials are deliberately restricted to slow XYZ motion.
-   use_rpy_ctrl = false;
-#endif
+   use_rpy_ctrl = node->declare_parameter<bool>("use_rpy_ctrl", false);
    rotation_scale = node->declare_parameter<double>("rotation_scale", 0.5);
    rotation_gain = node->declare_parameter<double>("rotation_gain", 0.5);
    rotation_deadband = node->declare_parameter<double>(
@@ -1702,10 +1770,27 @@ int main(int argc, char *argv[])
                    arm_name.c_str());
        servo_max_tran_step = 2.0;
    }
-
 #ifdef XRT_EDG_BACKEND
-   servo_max_tran_step = std::min(servo_max_tran_step, 0.1);
+   // The EDG loop is timer-driven at 125 Hz. The legacy 0.5 mm deadband would
+   // gate most ticks at teleop hand speeds and produce a stop-start stream.
+   servo_tran_deadband = node->declare_parameter<double>(
+       "servo_tran_deadband_mm", 0.02);
+#else
+   servo_tran_deadband = node->declare_parameter<double>(
+       "servo_tran_deadband_mm", 0.5);
 #endif
+   if (!std::isfinite(servo_tran_deadband) || servo_tran_deadband < 0.0 ||
+       servo_tran_deadband > 5.0)
+   {
+       RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"),
+                   "[%s] servo_tran_deadband_mm must be in [0, 5]; using default",
+                   arm_name.c_str());
+#ifdef XRT_EDG_BACKEND
+       servo_tran_deadband = 0.02;
+#else
+       servo_tran_deadband = 0.5;
+#endif
+   }
 
    // Conservative governor limits. All are live-tunable with `ros2 param set`.
    servo_leash_radius_mm = node->declare_parameter<double>(

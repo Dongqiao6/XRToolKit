@@ -42,7 +42,7 @@ ros2 pkg prefix jaka_driver
 ```
 
 最后一条命令必须输出当前工作区中 `jaka_driver` 的安装路径。没有输出时不要启动
-机械臂。
+机械臂。`./build.zsh` 会编译 demo 内全部节点（含 EDG 节点 `rc_ctrl_edg_node`）。
 
 ### 3. 启动 PC-service
 
@@ -55,11 +55,9 @@ cd /opt/apps/roboticsservice
 
 保持该终端运行。
 
-### 4. 启动 Quest、双臂和可选 AMR
+### 4. 启动 Quest、双臂和 AMR
 
-终端 2：
-
-不启动 AMR：
+终端 2（EDG 默认启动，AMR 默认开启）：
 
 ```zsh
 cd /path/to/XRToolKit/demo
@@ -69,25 +67,7 @@ cd /path/to/XRToolKit/demo
   gripper_rs485_channel:=1 \
   gripper_force:=20 \
   gripper_speed:=40 \
-  gripper_configure_tio:=false \
-  use_rpy_ctrl:=false \
-  start_amr:=false
-```
-
-同时启动 AMR：
-
-```zsh
-cd /path/to/XRToolKit/demo
-./run_teleop.zsh \
-  robot_left_ip:=192.168.71.37 \
-  robot_right_ip:=192.168.71.36 \
-  connect_ip:=192.168.71.50 \
-  gripper_rs485_channel:=1 \
-  gripper_force:=20 \
-  gripper_speed:=40 \
-  gripper_configure_tio:=false \
-  use_rpy_ctrl:=false \
-  start_amr:=true
+  gripper_configure_tio:=false
 ```
 
 脚本会启动 Quest 中的 XRoboToolkit，并确认 APK 进程和无线 adb 均正常。
@@ -95,8 +75,9 @@ cd /path/to/XRToolKit/demo
 复检无线连接后才启动遥操作；拔线后按 Enter 继续。无线或 APK 状态异常时，
 机械臂不会启动。
 
-`start_amr` 默认为 `false`，只启动双臂；设为 `true` 时同时启动 AMR。
-README 的启动命令默认设置 `use_rpy_ctrl:=false`，只控制位置；需要六维姿态时改为 `true`。
+`start_amr` 默认为 `true`，同时启动 AMR；设为 `false` 时只启动双臂。
+默认用 EDG 接口（`use_edg:=true`），默认只控位置（`use_rpy_ctrl:=false`）；
+改回旧接口用 `use_edg:=false`，开启六维位姿用 `use_rpy_ctrl:=true`。
 启动 AMR 后，先按一次**左手柄 Y** 开启底盘遥控，再推**左手柄摇杆**：
 上下控制前进/后退，左右控制转向。**左手柄 X** 是软件急停。
 
@@ -106,8 +87,11 @@ README 的启动命令默认设置 `use_rpy_ctrl:=false`，只控制位置；需
 QUEST_IP=192.168.1.100 ./run_teleop.zsh
 ```
 
-启动前必须给左右 JAKA 控制器上电。出现
-`ERR_INVALID_HANDLER` 时，先检查控制器电源和网络，再重新启动。
+启动前必须给左右 JAKA 控制器上电。两种模式都会自动上电并使能控制器；默认 EDG
+模式保持控制器原有滤波设置。
+出现 `ERR_INVALID_HANDLER` 时，先检查控制器电源和网络，再重新启动。
+EDG 反馈默认左端口 10010、右端口 10011、客户端 IP 192.168.71.51；
+夹爪默认关闭（`edg_enable_gripper:=true` 开启）。
 
 ## 操作方式
 
@@ -127,7 +111,7 @@ QUEST_IP=192.168.1.100 ./run_teleop.zsh
 一起保持最后目标。此模式下左手柄 Trigger 仍单独控制左夹爪。再按一次
 **右手柄 B** 退出协同，恢复左右手柄各自控制对应手臂。
 
-启用六维姿态控制：
+默认只控制位置（`use_rpy_ctrl:=false`）；开启六维姿态控制：
 
 ```zsh
 ./run_teleop.zsh use_rpy_ctrl:=true
@@ -146,7 +130,9 @@ QUEST_IP=192.168.1.100 ./run_teleop.zsh
 
 | 参数 | 默认值 | 说明 |
 | --- | --- | --- |
-| `use_rpy_ctrl` | `false` | README 示例默认只控制 XYZ；设为 `true` 启用 RPY |
+| `use_rpy_ctrl` | `false` | 默认只控制 XYZ；设为 `true` 启用六维（RPY） |
+| `use_edg` | `true` | 默认 EDG 接口；`false` 用旧 `rc_ctrl_node` |
+| `edg_enable_gripper` | `false` | EDG 模式下是否启用 PGI 夹爪 |
 | `rotation_scale` | `0.5` | 手柄旋转到机械臂旋转的比例 |
 | `rotation_gain` | `0.5` | 每个周期执行剩余旋转的比例 |
 | `rotation_max_step_rad` | `0.0015` | 每周期最大旋转量 |
@@ -154,12 +140,13 @@ QUEST_IP=192.168.1.100 ./run_teleop.zsh
 | `grip_release_threshold` | `0.4` | Grip 释放阈值 |
 | `enable_y_limit` | `true` | 限制双臂越过中线的 Y 方向运动 |
 | `servo_max_tran_step_mm` | `2.0` | 每周期平移上限（250 mm/s）；快甩时手柄超出部分不再下发 |
+| `servo_tran_deadband_mm` | `0.5`（EDG `0.02`） | 平移死区（mm）；用 `ros2 param set` 调整，未作为 launch 参数 |
 | `servo_trans_accel_mm_s2` | `1500.0` | 相邻两次发送的增量变化上限；`0` 关闭 |
 | `servo_singularity_slowdown` | `true` | 腕部奇异附近自动缩小平移/姿态步长 |
 | `servo_timer_driven` | `false` | `true` 时由 8 ms 定时器驱动 `servo_p`，消息只更新最新目标 |
 | `servo_min_period_ms` | `8.5` | 消息驱动下两次 `servo_p` 的最小间隔 |
 | `headset_yaw_offset_deg` | `0.0` | 手柄跟踪坐标系相对机器人 z 轴的额外偏航角；方向反了时用 `180` |
-| `start_amr` | `false` | `true` 时同时启动移动底盘 |
+| `start_amr` | `true` | `false` 时只启动双臂，不启动移动底盘 |
 | `connect_ip` | `192.168.71.50` | AMR 控制器地址 |
 
 ## 伺服守卫
@@ -182,7 +169,7 @@ QUEST_IP=192.168.1.100 ./run_teleop.zsh
 `servo_max_tran_step_mm`、`servo_trans_accel_mm_s2`、`servo_singularity_slowdown`、
 `servo_timer_driven`、`servo_min_period_ms` 也已暴露为 launch 参数。
 `servo_track_deadman_s`、`servo_feedback_enabled`、`servo_feedback_budget_us`
-只在启动时读取，不能在线改。需要临时退回接近 master 的手感时（不重新编译）：
+只在启动时读取，不能在线改。`servo_tran_deadband_mm` 未暴露为 launch 参数：EDG 默认 `0.02`，旧接口默认 `0.5`，可用 `ros2 param set` 在线调整。需要临时退回接近 master 的手感时（不重新编译）：
 
 ```zsh
 ./run_teleop.zsh \
@@ -375,7 +362,7 @@ JAKA 主机网络互通。
 
 **底盘不动**
 
-先确认 `start_amr:=true`，再按一次**左手柄 Y** 开启底盘遥控，然后推左手柄摇杆。
+确认已启动 AMR（`start_amr` 默认 `true`），再按一次**左手柄 Y** 开启底盘遥控，然后推左手柄摇杆。
 正常日志应出现：
 
 ```text
@@ -454,45 +441,3 @@ Remote control state transitioned to True successfully.
 
 第一次真机测试应从 hold 和极低速小位移开始；未完成现场验证前，不应将本次
 改动视为经过验证的安全控制功能。
-
-## EDG 笛卡尔接口实验（不替换默认遥操作）
-
-仅供现场有人监护、硬急停可用时的空载测试。`rc_ctrl_edg_node` 是独立实验节点，
-采用 `V2.3.2dev_linux` 的 `edg_servo_p(INCR)`；原 `rc_ctrl_node` 和默认启动脚本
-仍使用原来的 SDK。两套 SDK 的结构体布局不同，不能混用头文件和库。
-
-2026-12-19 在该主机的测试：左右臂分别执行 5 秒零增量保持，各 625 次发送、
-0 次返回错误；左臂另做 +X 方向 1 mm 增量测试，反馈变化约 +1.004 mm。
-左臂 EDG ROS 节点单独保持后 SIGINT 测试退出码为 0。以上不代表双臂并发、遥操作
-输入丢失、网络断开、夹爪或实际停机距离已经验证。
-
-```bash
-cd /home/admin/Documents/dj_main/XRToolKit/demo
-source /opt/ros/humble/setup.bash
-colcon build --packages-select jaka_driver --cmake-args -DXRT_BUILD_EDG_TELEOP=ON
-source install/setup.bash
-ldd install/jaka_driver/lib/jaka_driver/rc_ctrl_edg_node | grep libjakaAPI
-```
-
-运行前必须确认实际加载 `jaka_edg_aarch64_min` 的 V2.3.2dev 库或其相同哈希的
-`install/jaka_driver/lib/jaka_driver/edg/libjakaAPI.so`；不要让 `LD_LIBRARY_PATH`
-覆盖为旧版同名库。现场确认手柄/工作区/急停，必须关闭旧遥操作及其他 SDK 会话。
-节点要求控制器已上电、已使能、无报警且不在伺服模式，不主动上电或更改碰撞、
-滤波设置。实验节点默认禁用夹爪、禁用姿态控制，并将平移增量硬限制在每周期
-0.1 mm；输入与 EDG 反馈都有效后才允许松开再按 Grip 进入跟随。反馈时间戳的
-字段含义及断网行为还需要厂商确认和断网实测，不能当作经认证的安全功能。
-
-仅在已完成现场风险确认且上游 Quest bridge 已运行后，使用以下命令进行**左臂**
-低速测试；同一根臂不能同时启动其他 SDK 节点。停止时松开 Grip，再 Ctrl-C：
-
-```bash
-ros2 run jaka_driver rc_ctrl_edg_node --ros-args \
-  -p arm_name:=left -p edg_client_ip:=192.168.71.51 -p edg_port:=10010 \
-  -p edg_enable_gripper:=false -p use_rpy_ctrl:=false \
-  -p servo_max_tran_step_mm:=0.1
-```
-
-右臂单独测试时将 `arm_name` 改为 `right`、端口改为 `10011`。先逐臂验证，
-未经双臂并发与失联测试不要带载。实验节点目前仅依靠 EDG 反馈实现基本反馈
-有效性检查，控制器报警轮询、夹爪并发和异常停机仍需进一步验证；保留现场
-黑匣子与终端日志。异常时立即停止测试并由现场人员检查设备状态。
