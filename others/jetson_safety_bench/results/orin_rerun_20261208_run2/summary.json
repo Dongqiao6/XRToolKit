@@ -1,0 +1,664 @@
+{
+  "start": "2026-12-08T20:58:59.092286+08:00",
+  "end": "2026-12-08T21:02:12.707863+08:00",
+  "total_wall_seconds": 193.6163959559999,
+  "power_mode": "NV Power Mode: MAXN\n0\n",
+  "camera_env": {
+    "OPENBLAS_NUM_THREADS": null,
+    "OMP_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "PERF_EVERY": null,
+    "VIEWER_MEM": null,
+    "POSE_BACKEND": null,
+    "HAND_EVERY": null
+  },
+  "paths": [
+    {
+      "name": "legacy_gjk_osqp",
+      "suite": "upgrade",
+      "frames": 4096,
+      "ms": {
+        "p50": 28.707098499999997,
+        "p95": 34.25149675,
+        "p99": 36.807342150000004,
+        "max": 38.607375999999995
+      },
+      "over8": 4096,
+      "over16": 4096,
+      "escalations": 0,
+      "tiers": null,
+      "acceleration_exceedances": 21,
+      "status_counts": {
+        "hold_zero": 289,
+        "accepted": 3805,
+        "primal infeasible": 2
+      },
+      "accepted_hard_violation_frames": null,
+      "brake_max_predicted_hard_residual": null
+    },
+    {
+      "name": "fast_daqp_three_tier",
+      "suite": "upgrade",
+      "frames": 4096,
+      "ms": {
+        "p50": 0.4422295,
+        "p95": 0.958793,
+        "p99": 1.0178560000000012,
+        "max": 1.3889909999999999
+      },
+      "over8": 0,
+      "over16": 0,
+      "escalations": 175,
+      "tiers": {
+        "1": 3805,
+        "2": 1,
+        "3": 290
+      },
+      "acceleration_exceedances": 0,
+      "status_counts": {
+        "permit_hold": 289,
+        "1": 3806,
+        "qp_failed": 1
+      },
+      "accepted_hard_violation_frames": 0,
+      "brake_max_predicted_hard_residual": 0.5159574260059293
+    },
+    {
+      "name": "v2_cached_fk_python_rows",
+      "suite": "wholebody",
+      "frames": 4096,
+      "ms": {
+        "p50": 0.8854989999999999,
+        "p95": 1.36882375,
+        "p99": 1.5355656000000006,
+        "max": 1.8571719999999998
+      },
+      "over8": 0,
+      "over16": 0,
+      "escalations": 175,
+      "tiers": {
+        "3": 290,
+        "1": 3805,
+        "2": 1
+      },
+      "acceleration_exceedances": 0,
+      "status_counts": null,
+      "accepted_hard_violation_frames": null,
+      "brake_max_predicted_hard_residual": null
+    },
+    {
+      "name": "v3_native_fk_and_rows",
+      "suite": "wholebody",
+      "frames": 4096,
+      "ms": {
+        "p50": 0.564611,
+        "p95": 0.739343,
+        "p99": 0.81536885,
+        "max": 1.233346
+      },
+      "over8": 0,
+      "over16": 0,
+      "escalations": 175,
+      "tiers": {
+        "3": 290,
+        "1": 3805,
+        "2": 1
+      },
+      "acceleration_exceedances": 0,
+      "status_counts": null,
+      "accepted_hard_violation_frames": null,
+      "brake_max_predicted_hard_residual": null
+    }
+  ],
+  "stages": {
+    "baseline": {
+      "wall_seconds": 5.047970382998756,
+      "samples": 5,
+      "tegrastats_samples": 4,
+      "viewable_window_checks": 0,
+      "full_perf_windows": 0,
+      "fps": null,
+      "frame_age_window_p90_ms": null,
+      "system_cpu_pct": {
+        "n": 4,
+        "mean": 1.5526730907719215,
+        "min": 0.995850622406639,
+        "max": 1.991701244813278
+      },
+      "camera_cpu_pct": null,
+      "viewer_cpu_pct": null,
+      "bench_cpu_pct": null,
+      "camera_rss_mib": null,
+      "viewer_rss_mib": null,
+      "bench_rss_mib": null,
+      "ram_used_mib": {
+        "n": 5,
+        "mean": 10527.36640625,
+        "min": 10527.16796875,
+        "max": 10527.48828125
+      },
+      "gpu_pct": {
+        "n": 4,
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "vin_5v0_mw": {
+        "n": 4,
+        "mean": 4760.0,
+        "min": 4760.0,
+        "max": 4760.0
+      },
+      "sysfs_temps": {
+        "cpu-thermal": {
+          "n": 5,
+          "mean": 45.7122,
+          "min": 45.468,
+          "max": 46.0
+        },
+        "gpu-thermal": {
+          "n": 1,
+          "mean": 41.687,
+          "min": 41.687,
+          "max": 41.687
+        },
+        "soc0-thermal": {
+          "n": 5,
+          "mean": 43.787,
+          "min": 43.718,
+          "max": 43.843
+        },
+        "soc1-thermal": {
+          "n": 5,
+          "mean": 44.0246,
+          "min": 43.906,
+          "max": 44.187
+        },
+        "soc2-thermal": {
+          "n": 5,
+          "mean": 43.037,
+          "min": 42.968,
+          "max": 43.093
+        },
+        "tj-thermal": {
+          "n": 5,
+          "mean": 45.806,
+          "min": 45.468,
+          "max": 46.0
+        }
+      },
+      "tegrastats_temps": {
+        "cpu": {
+          "n": 4,
+          "mean": 45.70275,
+          "min": 45.468,
+          "max": 46.0
+        },
+        "soc0": {
+          "n": 4,
+          "mean": 43.82,
+          "min": 43.718,
+          "max": 44.0
+        },
+        "soc1": {
+          "n": 4,
+          "mean": 44.062,
+          "min": 43.906,
+          "max": 44.218
+        },
+        "soc2": {
+          "n": 4,
+          "mean": 43.02275,
+          "min": 42.937,
+          "max": 43.218
+        },
+        "tj": {
+          "n": 4,
+          "mean": 45.70275,
+          "min": 45.468,
+          "max": 46.0
+        }
+      }
+    },
+    "rerun_warmup": {
+      "wall_seconds": 30.016018123998947,
+      "samples": 29,
+      "tegrastats_samples": 29,
+      "viewable_window_checks": 6,
+      "full_perf_windows": 4,
+      "fps": {
+        "n": 4,
+        "mean": 9.625,
+        "min": 8.4,
+        "max": 10.7
+      },
+      "frame_age_window_p90_ms": {
+        "n": 4,
+        "mean": 155.5,
+        "min": 135.0,
+        "max": 174.0
+      },
+      "system_cpu_pct": {
+        "n": 28,
+        "mean": 33.167418145520784,
+        "min": 31.402183039462635,
+        "max": 35.21568627450981
+      },
+      "camera_cpu_pct": {
+        "n": 28,
+        "mean": 170.50936683299497,
+        "min": 161.40197949912357,
+        "max": 183.48075858604892
+      },
+      "viewer_cpu_pct": {
+        "n": 28,
+        "mean": 151.54278047632576,
+        "min": 138.67312162798825,
+        "max": 159.83313896827616
+      },
+      "bench_cpu_pct": null,
+      "camera_rss_mib": {
+        "n": 29,
+        "mean": 454.0767780172414,
+        "min": 431.12890625,
+        "max": 465.8203125
+      },
+      "viewer_rss_mib": {
+        "n": 29,
+        "mean": 482.32300646551727,
+        "min": 432.0625,
+        "max": 557.1796875
+      },
+      "bench_rss_mib": null,
+      "ram_used_mib": {
+        "n": 29,
+        "mean": 11236.33364762931,
+        "min": 11132.5234375,
+        "max": 11344.3359375
+      },
+      "gpu_pct": {
+        "n": 29,
+        "mean": 57.310344827586206,
+        "min": 42.0,
+        "max": 66.0
+      },
+      "vin_5v0_mw": {
+        "n": 29,
+        "mean": 6181.689655172414,
+        "min": 6076.0,
+        "max": 6279.0
+      },
+      "sysfs_temps": {
+        "cpu-thermal": {
+          "n": 29,
+          "mean": 47.51255172413793,
+          "min": 47.031,
+          "max": 48.375
+        },
+        "gpu-thermal": {
+          "n": 29,
+          "mean": 42.07406896551724,
+          "min": 41.75,
+          "max": 42.343
+        },
+        "soc0-thermal": {
+          "n": 29,
+          "mean": 44.47486206896552,
+          "min": 44.093,
+          "max": 44.875
+        },
+        "soc1-thermal": {
+          "n": 29,
+          "mean": 44.85951724137931,
+          "min": 44.468,
+          "max": 45.156
+        },
+        "soc2-thermal": {
+          "n": 29,
+          "mean": 43.993034482758624,
+          "min": 43.718,
+          "max": 44.312
+        },
+        "tj-thermal": {
+          "n": 29,
+          "mean": 47.516862068965516,
+          "min": 47.031,
+          "max": 48.375
+        }
+      },
+      "tegrastats_temps": {
+        "cpu": {
+          "n": 29,
+          "mean": 47.545931034482756,
+          "min": 47.031,
+          "max": 48.187
+        },
+        "soc0": {
+          "n": 29,
+          "mean": 44.43927586206897,
+          "min": 44.125,
+          "max": 44.718
+        },
+        "soc1": {
+          "n": 29,
+          "mean": 44.85086206896552,
+          "min": 44.468,
+          "max": 45.187
+        },
+        "soc2": {
+          "n": 29,
+          "mean": 43.96193103448276,
+          "min": 43.656,
+          "max": 44.25
+        },
+        "tj": {
+          "n": 29,
+          "mean": 47.53731034482759,
+          "min": 47.0,
+          "max": 48.187
+        }
+      }
+    },
+    "upgrade": {
+      "wall_seconds": 127.65090156400038,
+      "samples": 126,
+      "tegrastats_samples": 126,
+      "viewable_window_checks": 26,
+      "full_perf_windows": 25,
+      "fps": {
+        "n": 25,
+        "mean": 9.832,
+        "min": 7.4,
+        "max": 11.8
+      },
+      "frame_age_window_p90_ms": {
+        "n": 25,
+        "mean": 167.4,
+        "min": 132.0,
+        "max": 227.0
+      },
+      "system_cpu_pct": {
+        "n": 125,
+        "mean": 40.77668970953181,
+        "min": 37.98836242726517,
+        "max": 46.03836530442035
+      },
+      "camera_cpu_pct": {
+        "n": 125,
+        "mean": 163.68350774755766,
+        "min": 144.54224686554966,
+        "max": 181.02415501846826
+      },
+      "viewer_cpu_pct": {
+        "n": 125,
+        "mean": 148.8550251755744,
+        "min": 125.87444543584643,
+        "max": 163.4152112112546
+      },
+      "bench_cpu_pct": {
+        "n": 125,
+        "mean": 99.60503638264392,
+        "min": 86.45003169779392,
+        "max": 105.28742952267595
+      },
+      "camera_rss_mib": {
+        "n": 126,
+        "mean": 457.34185887896825,
+        "min": 451.28515625,
+        "max": 466.6796875
+      },
+      "viewer_rss_mib": {
+        "n": 126,
+        "mean": 935.0693824404761,
+        "min": 567.1796875,
+        "max": 1268.6640625
+      },
+      "bench_rss_mib": {
+        "n": 126,
+        "mean": 125.24993799603175,
+        "min": 13.2421875,
+        "max": 156.5
+      },
+      "ram_used_mib": {
+        "n": 126,
+        "mean": 11862.77306547619,
+        "min": 11354.8046875,
+        "max": 12305.48046875
+      },
+      "gpu_pct": {
+        "n": 126,
+        "mean": 58.642857142857146,
+        "min": 40.0,
+        "max": 69.0
+      },
+      "vin_5v0_mw": {
+        "n": 126,
+        "mean": 6455.587301587301,
+        "min": 6178.0,
+        "max": 6887.0
+      },
+      "sysfs_temps": {
+        "cpu-thermal": {
+          "n": 126,
+          "mean": 49.25187301587302,
+          "min": 47.75,
+          "max": 51.093
+        },
+        "gpu-thermal": {
+          "n": 126,
+          "mean": 43.45890476190476,
+          "min": 42.156,
+          "max": 44.718
+        },
+        "soc0-thermal": {
+          "n": 126,
+          "mean": 45.80642857142857,
+          "min": 44.718,
+          "max": 46.875
+        },
+        "soc1-thermal": {
+          "n": 126,
+          "mean": 46.275420634920636,
+          "min": 45.125,
+          "max": 47.406
+        },
+        "soc2-thermal": {
+          "n": 126,
+          "mean": 45.39394444444444,
+          "min": 44.343,
+          "max": 46.406
+        },
+        "tj-thermal": {
+          "n": 126,
+          "mean": 49.24742857142857,
+          "min": 47.75,
+          "max": 51.281
+        }
+      },
+      "tegrastats_temps": {
+        "cpu": {
+          "n": 126,
+          "mean": 49.249896825396824,
+          "min": 47.937,
+          "max": 51.0
+        },
+        "soc0": {
+          "n": 126,
+          "mean": 45.811373015873016,
+          "min": 44.656,
+          "max": 46.875
+        },
+        "soc1": {
+          "n": 126,
+          "mean": 46.280833333333334,
+          "min": 45.062,
+          "max": 47.375
+        },
+        "soc2": {
+          "n": 126,
+          "mean": 45.394238095238094,
+          "min": 44.437,
+          "max": 46.406
+        },
+        "tj": {
+          "n": 126,
+          "mean": 49.257087301587305,
+          "min": 47.937,
+          "max": 51.0
+        }
+      }
+    },
+    "wholebody": {
+      "wall_seconds": 14.946106859999418,
+      "samples": 15,
+      "tegrastats_samples": 14,
+      "viewable_window_checks": 3,
+      "full_perf_windows": 2,
+      "fps": {
+        "n": 2,
+        "mean": 11.85,
+        "min": 10.7,
+        "max": 13.0
+      },
+      "frame_age_window_p90_ms": {
+        "n": 2,
+        "mean": 140.5,
+        "min": 120.0,
+        "max": 161.0
+      },
+      "system_cpu_pct": {
+        "n": 14,
+        "mean": 39.19404179697156,
+        "min": 37.905236907730675,
+        "max": 41.63197335553705
+      },
+      "camera_cpu_pct": {
+        "n": 14,
+        "mean": 161.77580429757802,
+        "min": 152.73134563095388,
+        "max": 176.80810474031477
+      },
+      "viewer_cpu_pct": {
+        "n": 14,
+        "mean": 142.00964449302907,
+        "min": 125.12344035670448,
+        "max": 149.79172645918243
+      },
+      "bench_cpu_pct": {
+        "n": 14,
+        "mean": 99.36399463153182,
+        "min": 98.24526016398114,
+        "max": 100.32946792638066
+      },
+      "camera_rss_mib": {
+        "n": 15,
+        "mean": 457.5697916666667,
+        "min": 456.984375,
+        "max": 459.88671875
+      },
+      "viewer_rss_mib": {
+        "n": 15,
+        "mean": 1318.1466145833333,
+        "min": 1273.16796875,
+        "max": 1374.11328125
+      },
+      "bench_rss_mib": {
+        "n": 15,
+        "mean": 168.31380208333334,
+        "min": 75.8828125,
+        "max": 181.44140625
+      },
+      "ram_used_mib": {
+        "n": 15,
+        "mean": 12389.07578125,
+        "min": 12282.6015625,
+        "max": 12465.4375
+      },
+      "gpu_pct": {
+        "n": 14,
+        "mean": 59.07142857142857,
+        "min": 52.0,
+        "max": 63.0
+      },
+      "vin_5v0_mw": {
+        "n": 14,
+        "mean": 6923.071428571428,
+        "min": 6887.0,
+        "max": 6988.0
+      },
+      "sysfs_temps": {
+        "cpu-thermal": {
+          "n": 15,
+          "mean": 50.7246,
+          "min": 50.156,
+          "max": 51.093
+        },
+        "gpu-thermal": {
+          "n": 15,
+          "mean": 44.56426666666667,
+          "min": 44.281,
+          "max": 44.937
+        },
+        "soc0-thermal": {
+          "n": 15,
+          "mean": 46.924733333333336,
+          "min": 46.75,
+          "max": 47.125
+        },
+        "soc1-thermal": {
+          "n": 15,
+          "mean": 47.44133333333333,
+          "min": 47.218,
+          "max": 47.625
+        },
+        "soc2-thermal": {
+          "n": 15,
+          "mean": 46.53086666666667,
+          "min": 46.375,
+          "max": 46.75
+        },
+        "tj-thermal": {
+          "n": 15,
+          "mean": 50.6892,
+          "min": 50.156,
+          "max": 51.093
+        }
+      },
+      "tegrastats_temps": {
+        "cpu": {
+          "n": 14,
+          "mean": 50.60228571428571,
+          "min": 50.187,
+          "max": 51.281
+        },
+        "soc0": {
+          "n": 14,
+          "mean": 46.90821428571429,
+          "min": 46.687,
+          "max": 47.125
+        },
+        "soc1": {
+          "n": 14,
+          "mean": 47.4685,
+          "min": 47.281,
+          "max": 47.75
+        },
+        "soc2": {
+          "n": 14,
+          "mean": 46.508428571428574,
+          "min": 46.343,
+          "max": 46.718
+        },
+        "tj": {
+          "n": 14,
+          "mean": 50.646928571428575,
+          "min": 50.187,
+          "max": 51.281
+        }
+      }
+    }
+  },
+  "samples": 191,
+  "tegrastats_samples": 192,
+  "viewer_checks": 37
+}

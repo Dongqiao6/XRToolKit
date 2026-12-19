@@ -1,0 +1,116 @@
+/home/admin/Documents/dj_main/XRToolKit/camera_zone/zone_rerun.py:34: DeprecationWarning: Python 3.10 reaches end-of-life in October 2026 (https://devguide.python.org/versions/). Rerun version 0.39 will drop support/testing of Python 3.10.
+  import rerun as rr
+判定用的身体部位：BODY_PARTS=upper（upper=只用髋及以上，full=含腿脚）
+[2m2026-12-08T12:59:05.355922Z[0m [33m WARN[0m [2mre_log_types::app_id[0m[2m:[0m Application ID requires migration to an entry name; using the migrated ID: "工位占用判定" -> "------d8f1"
+[2m2026-12-08T12:59:05.397853Z[0m [32m INFO[0m [2mre_perf_telemetry::telemetry[0m[2m:[0m Telemetry initialized [3menabled[0m[2m=[0mfalse [3mservice[0m[2m=[0mrerun [3mtrace_mode[0m[2m=[0m"off" [3mtraces[0m[2m=[0moff [3mlogs[0m[2m=[0moff [3mmetrics[0m[2m=[0moff [3mtracy[0m[2m=[0mfalse
+[2m2026-12-08T12:59:05.398970Z[0m [32m INFO[0m [2mre_grpc_server[0m[2m:[0m Listening for gRPC connections on 0.0.0.0:9876. Connect by running `rerun --connect rerun+http://127.0.0.1:9876/proxy`
+[2m2026-12-08T12:59:05.433236Z[0m [32m INFO[0m [2mwinit::platform_impl::linux::x11::window[0m[2m:[0m Guessed window scale factor: 1
+load extensions from /home/admin/Documents/dj_main/XRToolKit/camera_zone/.venv/lib/python3.10/site-packages/extensions
+[2m2026-12-08T12:59:05.806083Z[0m [33m WARN[0m [2megui_wgpu::winit[0m[2m:[0m Transparent window was requested, but the active wgpu surface does not support a `CompositeAlphaMode` with transparency.
+[2m2026-12-08T12:59:07.123557Z[0m [32m INFO[0m [2mre_viewer::version_check[0m[2m:[0m A newer version of Rerun is available: 0.45.0 (you are running 0.39.0). Download it at https://rerun.io/docs/getting-started/install-rerun
+相机 [orbbec] Orbbec Gemini 335L CP2C8630013N   848x480  视场 92.4°x61.1°
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0xfffe6c003450, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+INFO: [compiled_model.cc:1022] Flatbuffer model initialized directly from incoming litert model.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0xfffe6cc34460, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1022] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0xfffe4c003450, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1022] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0xfffe4c071820, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1022] Flatbuffer model initialized directly from incoming litert model.
+按实测地面摆正机器人：落了 -0.13 m、转了 13.5°
+外参：标定值 extrinsic_calib.json（2026-11-16 19:10:11，在初值上转 +0.10°、平移 (+42.1, -10.2) cm）
+保护范围 = 机械臂可达空间（含 0.25 m 余量）  球心(-0.14,+0.40,+0.16) r=1.30m  球心(+0.30,+0.39,+0.16) r=1.30m
+机器人已接入：37 个网格，12 段包络。基座在相机系 (+0.10, +1.49, +0.87) m
+WARNING: Logging before InitGoogle() is written to STDERR
+W0000 00:00:1796734752.372308   63119 inference_runner_litert.cc:1433] Input tensor memory is not aligned according to LiteRt's memory alignment requirements. Reallocating memory and copying data.
+W0000 00:00:1796734752.444902   63122 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+[   0.0s] None → 空闲   risk=0   画面里没人
+[perf] 9.8 FPS | 中位/p90 ms：等帧 2/2  推理 65/132  判定 9/14  显示 14/22 | 帧龄(相机给出→判定出结果) 101/164 | 本进程 CPU 162%（100%=1 核）
+[perf] 10.5 FPS | 中位/p90 ms：等帧 1/2  推理 64/132  判定 8/13  显示 13/19 | 帧龄(相机给出→判定出结果) 94/154 | 本进程 CPU 168%（100%=1 核）
+[perf] 8.4 FPS | 中位/p90 ms：等帧 2/2  推理 105/136  判定 11/16  显示 17/22 | 帧龄(相机给出→判定出结果) 124/174 | 本进程 CPU 167%（100%=1 核）
+[perf] 9.4 FPS | 中位/p90 ms：等帧 1/2  推理 70/124  判定 11/15  显示 14/22 | 帧龄(相机给出→判定出结果) 103/156 | 本进程 CPU 168%（100%=1 核）
+[perf] 10.0 FPS | 中位/p90 ms：等帧 1/2  推理 71/124  判定 11/15  显示 15/20 | 帧龄(相机给出→判定出结果) 97/157 | 本进程 CPU 171%（100%=1 核）
+[perf] 10.7 FPS | 中位/p90 ms：等帧 1/2  推理 64/106  判定 10/15  显示 16/22 | 帧龄(相机给出→判定出结果) 93/135 | 本进程 CPU 174%（100%=1 核）
+[perf] 10.0 FPS | 中位/p90 ms：等帧 2/2  推理 64/114  判定 12/16  显示 19/22 | 帧龄(相机给出→判定出结果) 93/145 | 本进程 CPU 173%（100%=1 核）
+[perf] 11.1 FPS | 中位/p90 ms：等帧 1/1  推理 61/126  判定 7/11  显示 10/17 | 帧龄(相机给出→判定出结果) 87/150 | 本进程 CPU 163%（100%=1 核）
+[perf] 10.8 FPS | 中位/p90 ms：等帧 1/2  推理 59/123  判定 7/14  显示 10/22 | 帧龄(相机给出→判定出结果) 93/145 | 本进程 CPU 165%（100%=1 核）
+[perf] 11.1 FPS | 中位/p90 ms：等帧 1/2  推理 58/113  判定 9/15  显示 15/22 | 帧龄(相机给出→判定出结果) 89/146 | 本进程 CPU 170%（100%=1 核）
+[perf] 9.9 FPS | 中位/p90 ms：等帧 1/2  推理 63/119  判定 11/15  显示 16/22 | 帧龄(相机给出→判定出结果) 94/149 | 本进程 CPU 166%（100%=1 核）
+[perf] 10.4 FPS | 中位/p90 ms：等帧 1/2  推理 62/131  判定 12/15  显示 18/22 | 帧龄(相机给出→判定出结果) 88/158 | 本进程 CPU 163%（100%=1 核）
+[perf] 9.8 FPS | 中位/p90 ms：等帧 1/2  推理 64/136  判定 9/15  显示 14/22 | 帧龄(相机给出→判定出结果) 98/169 | 本进程 CPU 161%（100%=1 核）
+[perf] 9.0 FPS | 中位/p90 ms：等帧 1/2  推理 64/139  判定 12/15  显示 18/22 | 帧龄(相机给出→判定出结果) 103/172 | 本进程 CPU 164%（100%=1 核）
+[perf] 9.7 FPS | 中位/p90 ms：等帧 1/1  推理 64/155  判定 7/9  显示 10/13 | 帧龄(相机给出→判定出结果) 98/179 | 本进程 CPU 165%（100%=1 核）
+[perf] 9.2 FPS | 中位/p90 ms：等帧 1/2  推理 83/170  判定 7/12  显示 10/19 | 帧龄(相机给出→判定出结果) 109/194 | 本进程 CPU 162%（100%=1 核）
+[perf] 10.1 FPS | 中位/p90 ms：等帧 1/1  推理 64/133  判定 7/10  显示 10/16 | 帧龄(相机给出→判定出结果) 99/156 | 本进程 CPU 167%（100%=1 核）
+[perf] 8.4 FPS | 中位/p90 ms：等帧 2/2  推理 64/149  判定 12/15  显示 19/22 | 帧龄(相机给出→判定出结果) 107/176 | 本进程 CPU 164%（100%=1 核）
+[perf] 11.0 FPS | 中位/p90 ms：等帧 1/2  推理 61/120  判定 9/15  显示 17/22 | 帧龄(相机给出→判定出结果) 96/145 | 本进程 CPU 160%（100%=1 核）
+[perf] 10.3 FPS | 中位/p90 ms：等帧 1/2  推理 65/112  判定 11/15  显示 17/22 | 帧龄(相机给出→判定出结果) 103/141 | 本进程 CPU 164%（100%=1 核）
+[perf] 10.3 FPS | 中位/p90 ms：等帧 1/2  推理 64/120  判定 10/14  显示 13/22 | 帧龄(相机给出→判定出结果) 95/161 | 本进程 CPU 164%（100%=1 核）
+[perf] 9.8 FPS | 中位/p90 ms：等帧 1/2  推理 84/130  判定 7/14  显示 10/20 | 帧龄(相机给出→判定出结果) 105/151 | 本进程 CPU 167%（100%=1 核）
+[perf] 11.7 FPS | 中位/p90 ms：等帧 1/2  推理 61/106  判定 7/12  显示 10/20 | 帧龄(相机给出→判定出结果) 88/132 | 本进程 CPU 167%（100%=1 核）
+[perf] 10.1 FPS | 中位/p90 ms：等帧 1/2  推理 66/118  判定 10/15  显示 15/22 | 帧龄(相机给出→判定出结果) 100/150 | 本进程 CPU 163%（100%=1 核）
+[perf] 11.8 FPS | 中位/p90 ms：等帧 1/1  推理 60/118  判定 7/8  显示 10/12 | 帧龄(相机给出→判定出结果) 86/148 | 本进程 CPU 168%（100%=1 核）
+[perf] 9.8 FPS | 中位/p90 ms：等帧 1/2  推理 62/142  判定 8/14  显示 11/22 | 帧龄(相机给出→判定出结果) 94/172 | 本进程 CPU 165%（100%=1 核）
+[perf] 8.7 FPS | 中位/p90 ms：等帧 1/2  推理 77/160  判定 10/14  显示 15/22 | 帧龄(相机给出→判定出结果) 111/192 | 本进程 CPU 158%（100%=1 核）
+[perf] 8.2 FPS | 中位/p90 ms：等帧 1/2  推理 64/181  判定 7/15  显示 12/22 | 帧龄(相机给出→判定出结果) 97/208 | 本进程 CPU 161%（100%=1 核）
+[perf] 7.4 FPS | 中位/p90 ms：等帧 1/2  推理 83/198  判定 11/15  显示 17/22 | 帧龄(相机给出→判定出结果) 112/227 | 本进程 CPU 164%（100%=1 核）
+[perf] 8.1 FPS | 中位/p90 ms：等帧 1/2  推理 66/180  判定 12/15  显示 18/22 | 帧龄(相机给出→判定出结果) 104/218 | 本进程 CPU 159%（100%=1 核）
+[perf] 9.1 FPS | 中位/p90 ms：等帧 1/2  推理 63/160  判定 9/14  显示 13/22 | 帧龄(相机给出→判定出结果) 101/181 | 本进程 CPU 162%（100%=1 核）
+[perf] 10.0 FPS | 中位/p90 ms：等帧 1/2  推理 61/139  判定 8/14  显示 13/21 | 帧龄(相机给出→判定出结果) 97/165 | 本进程 CPU 161%（100%=1 核）
+[perf] 11.0 FPS | 中位/p90 ms：等帧 1/2  推理 60/117  判定 9/14  显示 14/22 | 帧龄(相机给出→判定出结果) 93/146 | 本进程 CPU 166%（100%=1 核）
+[perf] 10.7 FPS | 中位/p90 ms：等帧 1/2  推理 61/128  判定 9/15  显示 15/22 | 帧龄(相机给出→判定出结果) 98/161 | 本进程 CPU 160%（100%=1 核）
+[perf] 13.0 FPS | 中位/p90 ms：等帧 1/1  推理 58/97  判定 7/12  显示 10/16 | 帧龄(相机给出→判定出结果) 78/120 | 本进程 CPU 162%（100%=1 核）
+
+1796 帧，180.2 秒
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0xfffe6c003450, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0xfffe6cc34460, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0xfffe4c003450, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0xfffe4c071820, name=CpuAccelerator
+[2m2026-12-08T13:02:12.659747Z[0m [31mERROR[0m [2mre_grpc_server[0m[2m:[0m Error while receiving messages: h2 protocol error: error reading a body from connection

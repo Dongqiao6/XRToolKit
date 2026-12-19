@@ -1,0 +1,4 @@
+{"event": "baseline_start", "phase": "baseline", "elapsed_s": 0.0012237159971846268, "time": "2026-12-08T20:54:45.796021+08:00"}
+{"event": "camera_started", "phase": "rerun_start", "elapsed_s": 5.0434982889964886, "time": "2026-12-08T20:54:50.838296+08:00", "pid": 61474, "argv": ["./.venv/bin/python", "-u", "zone_rerun.py", "--backend", "orbbec", "--robot", "--zone-mode", "reach"], "display": ":1"}
+{"event": "failure", "phase": "rerun_start", "elapsed_s": 50.087185179996595, "time": "2026-12-08T20:55:35.881981+08:00", "error": "TimeoutError('Did not observe live Rerun frames and a connected viewable window within 45 s')"}
+{"event": "finished", "phase": "shutdown", "elapsed_s": 60.417619208998076, "time": "2026-12-08T20:55:46.212416+08:00", "success": false, "camera_exit": 0}

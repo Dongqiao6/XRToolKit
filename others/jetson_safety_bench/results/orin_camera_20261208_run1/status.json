@@ -1,0 +1,29 @@
+{
+  "success": false,
+  "output_dir": "/home/admin/Documents/dj_main/XRToolKit/others/jetson_safety_bench/results/orin_camera_20261208_run1",
+  "suites": {},
+  "camera": {
+    "argv": [
+      "/home/admin/Documents/dj_main/XRToolKit/camera_zone/.venv/bin/python",
+      "-u",
+      "/home/admin/Documents/dj_main/XRToolKit/camera_zone/camera_zone.py",
+      "--backend",
+      "orbbec",
+      "--rate",
+      "10"
+    ],
+    "messages": 133,
+    "frame": 133,
+    "frame_t": 29.99,
+    "last_msg": 22492.209769058,
+    "errors": 0,
+    "states": {
+      "0": 133
+    },
+    "first_frame_elapsed_s": 9.86985125299907,
+    "returncode": 0
+  },
+  "warmup_seconds": 30.0,
+  "error": "TypeError(\"main.<locals>.event() got multiple values for argument 'name'\")",
+  "total_wall_seconds": 50.54611020200173
+}

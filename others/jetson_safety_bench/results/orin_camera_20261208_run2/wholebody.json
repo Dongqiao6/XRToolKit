@@ -1,0 +1,140 @@
+{
+  "frames": 4096,
+  "platform": "Linux-5.15.148-tegra-aarch64-with-glibc2.35",
+  "architecture": "aarch64",
+  "python": "3.10.12",
+  "daqp": "0.11.2",
+  "osqp": "1.0.5",
+  "gc": "off",
+  "tape_sha256": "c4e88d76338b0c6c317caf95633a4e6b066ee1e3450f144af376903417a8d086",
+  "library_sha256": "b2d6c0ee5761cb84368c29da6ba0b48e45b1816d5ef070509569da7390c2de20",
+  "wholebody_source_sha256": "3605d1a241637458dfcd9a1dae718c7ac398e4beda403d5880f36d4031dd9445",
+  "source_frozen_v2_tape_sha256": "32118502b1a017a1e8732eb29277c7c0e9fb60767c8a7076ad844e720eaf0a52",
+  "same_pose_same_witness_equivalence": {
+    "fk_max": 9.992007221626409e-16,
+    "mujoco_fk_max": 5.10702591327572e-15,
+    "point_jacobian_max": 3.3306690738754696e-16,
+    "anchor_motion_and_chain_row_max": 1.199040866595169e-14
+  },
+  "fresh_fk_then_gjk_row_max_delta": 6.414313524771842e-14,
+  "fresh_fk_chain_row_max_delta": 1.0658141036401503e-14,
+  "description": "Same v2 captured state, checked FK calibration, candidate pairs and strict QP. v2 reuses cached robot FK and computes NumPy rows. v3 remeasures native FK and fused rows. Time omits live perception, physics, communication, geometric candidate selection and pure output assertions.",
+  "paths": {
+    "v2_cached_fk_python_rows": {
+      "fk_ms": {
+        "p50": 0.000288,
+        "p95": 0.000352,
+        "p99": 0.000384,
+        "max": 0.014367
+      },
+      "geometry_ms": {
+        "p50": 0.183546,
+        "p95": 0.227041,
+        "p99": 0.25735835000000007,
+        "max": 0.6482669999999999
+      },
+      "jacobian_assembly_rows_ms": {
+        "p50": 0.36246849999999997,
+        "p95": 0.773095,
+        "p99": 0.81867635,
+        "max": 0.9101779999999999
+      },
+      "copy_and_merge_ms": {
+        "p50": 0.011838999999999999,
+        "p95": 0.029727,
+        "p99": 0.030591,
+        "max": 0.050525999999999995
+      },
+      "qp_and_validation_ms": {
+        "p50": 0.23515999999999998,
+        "p95": 0.257151,
+        "p99": 0.27699420000000013,
+        "max": 0.876868
+      },
+      "cycle_ms": {
+        "p50": 0.807766,
+        "p95": 1.25644775,
+        "p99": 1.3103356000000004,
+        "max": 1.6382189999999999
+      },
+      "validation_ms": {
+        "p50": 0.080126,
+        "p95": 0.08861324999999999,
+        "p99": 0.10313935000000002,
+        "max": 0.23579999999999998
+      },
+      "tiers": {
+        "3": 290,
+        "1": 3805,
+        "2": 1
+      },
+      "escalation_frames": 175,
+      "maximum_hard_residual": 4.78089789979208e-15,
+      "accelerated_rows": [
+        7161,
+        38047
+      ],
+      "acceleration_exceedances": 0,
+      "above_8ms": 0,
+      "above_16ms": 0
+    },
+    "v3_native_fk_and_rows": {
+      "fk_ms": {
+        "p50": 0.034078,
+        "p95": 0.04047825,
+        "p99": 0.06363000000000006,
+        "max": 0.345364
+      },
+      "geometry_ms": {
+        "p50": 0.16663499999999998,
+        "p95": 0.21656099999999998,
+        "p99": 0.2413616000000001,
+        "max": 0.654443
+      },
+      "jacobian_assembly_rows_ms": {
+        "p50": 0.08943799999999999,
+        "p95": 0.202818,
+        "p99": 0.2245418,
+        "max": 0.766791
+      },
+      "copy_and_merge_ms": {
+        "p50": 0.010848,
+        "p95": 0.030015,
+        "p99": 0.044323800000000135,
+        "max": 0.133916
+      },
+      "qp_and_validation_ms": {
+        "p50": 0.228153,
+        "p95": 0.264351,
+        "p99": 0.3092828,
+        "max": 1.433457
+      },
+      "cycle_ms": {
+        "p50": 0.5450865,
+        "p95": 0.723721,
+        "p99": 0.8027036000000001,
+        "max": 1.825189
+      },
+      "validation_ms": {
+        "p50": 0.07817299999999999,
+        "p95": 0.08981299999999999,
+        "p99": 0.1198712,
+        "max": 0.23810399999999998
+      },
+      "tiers": {
+        "3": 290,
+        "1": 3805,
+        "2": 1
+      },
+      "escalation_frames": 175,
+      "maximum_hard_residual": 3.3306690738754696e-16,
+      "accelerated_rows": [
+        7161,
+        38047
+      ],
+      "acceleration_exceedances": 0,
+      "above_8ms": 0,
+      "above_16ms": 0
+    }
+  }
+}

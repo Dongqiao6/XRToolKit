@@ -1,0 +1,5 @@
+{"time": "2026-12-08T20:21:25.711295+08:00", "elapsed_s": 0.15039902799981064, "phase": "baseline", "event": "baseline_start"}
+{"time": "2026-12-08T20:21:30.732046+08:00", "elapsed_s": 5.171182835998479, "phase": "camera_start", "event": "camera_started", "pid": 57948, "argv": ["/home/admin/Documents/dj_main/XRToolKit/camera_zone/.venv/bin/python", "-u", "/home/admin/Documents/dj_main/XRToolKit/camera_zone/camera_zone.py", "--backend", "orbbec", "--rate", "10"]}
+{"time": "2026-12-08T20:21:35.430950+08:00", "elapsed_s": 9.870090315998823, "phase": "camera_warmup", "event": "camera_ready", "frame": 1}
+{"time": "2026-12-08T20:22:05.472907+08:00", "elapsed_s": 39.91202647500177, "phase": "upgrade", "event": "failure", "error": "TypeError(\"main.<locals>.event() got multiple values for argument 'name'\")"}
+{"time": "2026-12-08T20:22:16.107836+08:00", "elapsed_s": 50.54697100300109, "phase": "shutdown", "event": "finished", "success": false, "camera_exit": 0}

@@ -1,0 +1,4 @@
+legacy_gjk_osqp: 4096 frames, p99 36.807 ms, >8 ms 100.00%, acceleration exceedances 21
+本次回放不支持 62.5 Hz 滤波预算
+fast_daqp_three_tier: 4096 frames, p99 1.018 ms, >8 ms 0.00%, acceleration exceedances 0
+支持 125 Hz 单速率回放预算
