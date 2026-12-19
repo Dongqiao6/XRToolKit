@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>jaka_driver</name>
+  <version>0.0.0</version>
+  <description>Standalone JAKA EDG driver for Quest S5.</description>
+  <maintainer email="meddy@todo.todo">meddy</maintainer>
+  <license>TODO</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <exec_depend>launch_ros</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
