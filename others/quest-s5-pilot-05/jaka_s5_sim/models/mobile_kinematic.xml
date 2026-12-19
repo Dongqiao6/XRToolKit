@@ -1,0 +1,725 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="JAKA S5 dual | PGI-140-80-W-S | lab walkaround">
+  <compiler angle="radian" autolimits="true" fusestatic="false" balanceinertia="true" />
+  <option gravity="0 0 -9.81" timestep=".002" integrator="implicitfast" cone="elliptic" iterations="60">
+    </option>
+  <statistic center="0 0 .9" extent="2.3" />
+  <visual>
+    <global offwidth="1800" offheight="1400" azimuth="146" elevation="-16" fovy="37" />
+    <quality offsamples="4" shadowsize="4096" />
+    <headlight ambient=".38 .38 .4" diffuse=".32 .32 .32" specular=".18 .18 .18" />
+    <map znear=".002" zfar="12" shadowscale="1.1" fogstart="1.6" fogend="3" />
+    <rgba fog=".72 .77 .82 1" haze=".72 .77 .82 1" />
+  </visual>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1=".58 .65 .73" rgb2=".72 .77 .82" width="512" height="1024" />
+    <material name="inspection_surface" specular=".28" shininess=".36" />
+    <mesh name="mesh_0" file="../meshes/body/amr_lower_bumper.obj" scale="1 1 1" smoothnormal="true" />
+    <mesh name="mesh_1" file="../meshes/body/amr_shell.obj" scale="1 1 1" smoothnormal="true" />
+    <mesh name="mesh_2" file="../meshes/body/amr_top_cover.obj" scale="1 1 1" smoothnormal="true" />
+    <mesh name="mesh_3" file="../meshes/body/load_deck.obj" scale="1 1 1" smoothnormal="true" />
+    <mesh name="mesh_4" file="../meshes/body/control_cabinet.obj" scale="1 1 1" smoothnormal="true" />
+    <mesh name="mesh_5" file="../meshes/body/main_tower.obj" scale="1 1 1" smoothnormal="true" />
+    <mesh name="mesh_6" file="../meshes/jaka_s5/Link_00.STL" scale="1 1 1" smoothnormal="true" />
+    <mesh name="mesh_7" file="../meshes/jaka_s5/Link_01.STL" scale="1 1 1" smoothnormal="true" />
+    <mesh name="mesh_8" file="../meshes/jaka_s5/Link_02.STL" scale="1 1 1" smoothnormal="true" />
+    <mesh name="mesh_9" file="../meshes/jaka_s5/Link_03.STL" scale="1 1 1" smoothnormal="true" />
+    <mesh name="mesh_10" file="../meshes/jaka_s5/Link_04.STL" scale="1 1 1" smoothnormal="true" />
+    <mesh name="mesh_11" file="../meshes/jaka_s5/Link_05.STL" scale="1 1 1" smoothnormal="true" />
+    <mesh name="mesh_12" file="../meshes/jaka_s5/Link_06.STL" scale="1 1 1" smoothnormal="true" />
+    <mesh name="guard_upper" file="../meshes/body/front_fan_1_285_guard.obj" />
+    <mesh name="guard_lower" file="../meshes/body/front_fan_0_594_guard.obj" />
+    <mesh name="pgi_body" file="../meshes/pgi/pgi_body.stl" inertia="shell" smoothnormal="false" />
+    <mesh name="pgi_rail" file="../meshes/pgi/pgi_rail.stl" inertia="shell" smoothnormal="false" />
+    <mesh name="pgi_pos" file="../meshes/pgi/pgi_pos.stl" inertia="shell" smoothnormal="false" />
+    <mesh name="pgi_neg" file="../meshes/pgi/pgi_neg.stl" inertia="shell" smoothnormal="false" />
+    <mesh name="wrist_glass" file="../meshes/body/wrist_camera_face.obj" />
+    <mesh name="custom_jaw" vertex="0 -0.01 0 0.016 -0.01 0 0.016 -0.01 0.0297 0.011 -0.01 0.052 0.009 -0.01 0.054 0.001 -0.01 0.054 0 -0.01 0.053 0 0.01 0 0.016 0.01 0 0.016 0.01 0.0297 0.011 0.01 0.052 0.009 0.01 0.054 0.001 0.01 0.054 0 0.01 0.053" />
+    <mesh name="Link_01_visual_housing" file="../meshes/jaka_s5/Link_01_visual_housing.STL" inertia="shell" smoothnormal="true" />
+    <mesh name="Link_01_visual_silver" file="../meshes/jaka_s5/Link_01_visual_silver.STL" inertia="shell" smoothnormal="true" />
+    <mesh name="Link_02_visual_housing" file="../meshes/jaka_s5/Link_02_visual_housing.STL" inertia="shell" smoothnormal="true" />
+    <mesh name="Link_02_visual_silver" file="../meshes/jaka_s5/Link_02_visual_silver.STL" inertia="shell" smoothnormal="true" />
+    <mesh name="Link_03_visual_housing" file="../meshes/jaka_s5/Link_03_visual_housing.STL" inertia="shell" smoothnormal="true" />
+    <mesh name="Link_03_visual_silver" file="../meshes/jaka_s5/Link_03_visual_silver.STL" inertia="shell" smoothnormal="true" />
+    <mesh name="Link_04_visual_housing" file="../meshes/jaka_s5/Link_04_visual_housing.STL" inertia="shell" smoothnormal="true" />
+    <mesh name="Link_04_visual_silver" file="../meshes/jaka_s5/Link_04_visual_silver.STL" inertia="shell" smoothnormal="true" />
+    <mesh name="Link_05_visual_housing" file="../meshes/jaka_s5/Link_05_visual_housing.STL" inertia="shell" smoothnormal="true" />
+    <mesh name="Link_05_visual_silver" file="../meshes/jaka_s5/Link_05_visual_silver.STL" inertia="shell" smoothnormal="true" />
+  </asset>
+  <worldbody>
+    <light name="key" pos="3 -3 4" dir="-.4 .4 -1" diffuse=".34 .33 .32" directional="true" castshadow="false" specular=".32 .32 .32" />
+    <light name="fill" pos="-3 2 3" dir=".4 -.3 -1" diffuse=".29 .30 .32" directional="true" castshadow="false" specular=".18 .18 .18" />
+    <geom name="inspection_floor" type="plane" size="0 0 .05" rgba=".54 .60 .65 1" contype="1" conaffinity="1" group="0" />
+    <camera name="front" pos="4 0 0.9" xyaxes="0 1 0 0 0 1" fovy="2.10" orthographic="true" />
+    <camera name="side" pos="0 -4 0.9" xyaxes="1 0 -0 0 0 1" fovy="2.10" orthographic="true" />
+    <camera name="rear" pos="-4 0 0.9" xyaxes="0 -1 0 0 0 1" fovy="2.10" orthographic="true" />
+    <camera name="perspective" pos="3 -3 2.35" xyaxes="0.707106781187 0.707106781187 -0 -0.228679887036 0.228679887036 0.94626160153" fovy="38" />
+    <body name="base_link" mocap="true">
+      <body name="amr_lower_bumper" pos="0 0 0.052" quat="1 0 0 0">
+        <geom name="amr_lower_bumper_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".32 .34 .35 1" material="inspection_surface" type="mesh" mesh="mesh_0" />
+        <geom name="amr_lower_bumper_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="box" size="0.475 0.31 0.027" />
+      </body>
+      <body name="amr_shell" pos="0 0 0.1535" quat="1 0 0 0">
+        <geom name="amr_shell_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.88 0.89 0.88 1" material="inspection_surface" type="mesh" mesh="mesh_1" />
+        <geom name="amr_shell_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="box" size="0.472 0.307 0.0805" />
+      </body>
+      <body name="amr_top_cover" pos="0 0 0.23" quat="1 0 0 0">
+        <geom name="amr_top_cover_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.88 0.89 0.88 1" material="inspection_surface" type="mesh" mesh="mesh_2" />
+      </body>
+      <body name="load_deck" pos="0 0 0.297" quat="1 0 0 0">
+        <geom name="load_deck_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".135 .15 .165 1" material="inspection_surface" type="mesh" mesh="mesh_3" />
+        <geom name="load_deck_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="box" size="0.46 0.3 0.005" />
+      </body>
+      <body name="deck_standoff_-0.32375_-0.221" pos="-0.32375 -0.221 0.263" quat="1 0 0 0">
+        <geom name="deck_standoff_-0.32375_-0.221_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.54 0.56 0.58 1" material="inspection_surface" type="box" size="0.0175 0.0175 0.029" />
+      </body>
+      <body name="deck_standoff_-0.32375_0.221" pos="-0.32375 0.221 0.263" quat="1 0 0 0">
+        <geom name="deck_standoff_-0.32375_0.221_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.54 0.56 0.58 1" material="inspection_surface" type="box" size="0.0175 0.0175 0.029" />
+      </body>
+      <body name="deck_standoff_0.32375_-0.221" pos="0.32375 -0.221 0.263" quat="1 0 0 0">
+        <geom name="deck_standoff_0.32375_-0.221_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.54 0.56 0.58 1" material="inspection_surface" type="box" size="0.0175 0.0175 0.029" />
+      </body>
+      <body name="deck_standoff_0.32375_0.221" pos="0.32375 0.221 0.263" quat="1 0 0 0">
+        <geom name="deck_standoff_0.32375_0.221_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.54 0.56 0.58 1" material="inspection_surface" type="box" size="0.0175 0.0175 0.029" />
+      </body>
+      <body name="control_cabinet" pos="-0.03 0 0.419" quat="1 0 0 0">
+        <geom name="control_cabinet_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.88 0.89 0.88 1" material="inspection_surface" type="mesh" mesh="mesh_4" />
+        <geom name="control_cabinet_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="box" size="0.387 0.254 0.117" />
+      </body>
+      <body name="main_tower" pos="-0.132 0 0.9765" quat="1 0 0 0">
+        <geom name="main_tower_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.88 0.89 0.88 1" material="inspection_surface" type="mesh" mesh="mesh_5" />
+        <geom name="main_tower_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="box" size="0.28475 0.095 0.4405" />
+      </body>
+      <body name="left_base_plate" pos="-0.0302 0.095 1.304" quat="1 0 0 0">
+        <geom name="left_base_plate_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="0.707106781188 0.707106781185 0 0" rgba="0.54 0.56 0.58 1" material="inspection_surface" type="cylinder" size="0.077 0.003" />
+      </body>
+      <body name="right_base_plate" pos="-0.0302 -0.095 1.304" quat="1 0 0 0">
+        <geom name="right_base_plate_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="0.707106781188 0.707106781185 0 0" rgba="0.54 0.56 0.58 1" material="inspection_surface" type="cylinder" size="0.077 0.003" />
+      </body>
+      <body name="tower_door_-1" pos="-0.133 -0.0955 0.871" quat="1 0 0 0">
+        <geom name="tower_door_-1_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".36 .40 .42 1" material="inspection_surface" type="box" size=".222 .00075 .308" />
+        <geom name="tower_door_-1_cover" type="box" pos="0 -0.001 0" rgba=".82 .84 .84 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.22 0.00075 0.306" />
+        <geom name="tower_door_-1_bolt_0_0" type="cylinder" pos="-0.212 -0.002 -0.295" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.003 0.0008" euler="1.57079633 0 0" />
+        <geom name="tower_door_-1_bolt_0_1" type="cylinder" pos="-0.212 -0.002 0" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.003 0.0008" euler="1.57079633 0 0" />
+        <geom name="tower_door_-1_bolt_0_2" type="cylinder" pos="-0.212 -0.002 0.295" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.003 0.0008" euler="1.57079633 0 0" />
+        <geom name="tower_door_-1_bolt_1_0" type="cylinder" pos="0.212 -0.002 -0.295" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.003 0.0008" euler="1.57079633 0 0" />
+        <geom name="tower_door_-1_bolt_1_1" type="cylinder" pos="0.212 -0.002 0" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.003 0.0008" euler="1.57079633 0 0" />
+        <geom name="tower_door_-1_bolt_1_2" type="cylinder" pos="0.212 -0.002 0.295" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.003 0.0008" euler="1.57079633 0 0" />
+      </body>
+      <body name="tower_rail_-1_-0.398" pos="-0.398 -0.097 0.9765" quat="1 0 0 0">
+        <geom name="tower_rail_-1_-0.398_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".62 .65 .67 1" material="inspection_surface" type="box" size=".001 .0023 .42" />
+      </body>
+      <body name="tower_rail_-1_0.133" pos="0.133 -0.097 0.9765" quat="1 0 0 0">
+        <geom name="tower_rail_-1_0.133_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".62 .65 .67 1" material="inspection_surface" type="box" size=".001 .0023 .42" />
+      </body>
+      <body name="tower_hinge_-1_0.64" pos="-0.354 -0.101 0.64" quat="1 0 0 0">
+        <geom name="tower_hinge_-1_0.64_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".82 .84 .84 1" material="inspection_surface" type="box" size=".011 .006 .019" />
+      </body>
+      <body name="tower_hinge_-1_1.12" pos="-0.354 -0.101 1.12" quat="1 0 0 0">
+        <geom name="tower_hinge_-1_1.12_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".82 .84 .84 1" material="inspection_surface" type="box" size=".011 .006 .019" />
+      </body>
+      <body name="tower_door_1" pos="-0.133 0.0955 0.871" quat="1 0 0 0">
+        <geom name="tower_door_1_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".36 .40 .42 1" material="inspection_surface" type="box" size=".222 .00075 .308" />
+        <geom name="tower_door_1_cover" type="box" pos="0 0.001 0" rgba=".82 .84 .84 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.22 0.00075 0.306" />
+        <geom name="tower_door_1_bolt_0_0" type="cylinder" pos="-0.212 0.002 -0.295" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.003 0.0008" euler="1.57079633 0 0" />
+        <geom name="tower_door_1_bolt_0_1" type="cylinder" pos="-0.212 0.002 0" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.003 0.0008" euler="1.57079633 0 0" />
+        <geom name="tower_door_1_bolt_0_2" type="cylinder" pos="-0.212 0.002 0.295" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.003 0.0008" euler="1.57079633 0 0" />
+        <geom name="tower_door_1_bolt_1_0" type="cylinder" pos="0.212 0.002 -0.295" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.003 0.0008" euler="1.57079633 0 0" />
+        <geom name="tower_door_1_bolt_1_1" type="cylinder" pos="0.212 0.002 0" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.003 0.0008" euler="1.57079633 0 0" />
+        <geom name="tower_door_1_bolt_1_2" type="cylinder" pos="0.212 0.002 0.295" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.003 0.0008" euler="1.57079633 0 0" />
+      </body>
+      <body name="tower_rail_1_-0.398" pos="-0.398 0.097 0.9765" quat="1 0 0 0">
+        <geom name="tower_rail_1_-0.398_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".62 .65 .67 1" material="inspection_surface" type="box" size=".001 .0023 .42" />
+      </body>
+      <body name="tower_rail_1_0.133" pos="0.133 0.097 0.9765" quat="1 0 0 0">
+        <geom name="tower_rail_1_0.133_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".62 .65 .67 1" material="inspection_surface" type="box" size=".001 .0023 .42" />
+      </body>
+      <body name="tower_hinge_1_0.64" pos="-0.354 0.101 0.64" quat="1 0 0 0">
+        <geom name="tower_hinge_1_0.64_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".82 .84 .84 1" material="inspection_surface" type="box" size=".011 .006 .019" />
+      </body>
+      <body name="tower_hinge_1_1.12" pos="-0.354 0.101 1.12" quat="1 0 0 0">
+        <geom name="tower_hinge_1_1.12_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".82 .84 .84 1" material="inspection_surface" type="box" size=".011 .006 .019" />
+      </body>
+      <body name="front_fan_1.285" pos="0.1535 0 1.285" quat="1 0 0 0">
+        <geom name="front_fan_1.285_vent" type="cylinder" pos="0 0 0" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.039 0.0015" euler="0 1.57079633 0" />
+        <geom name="front_fan_1.285_guard" type="mesh" pos="0.002 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="guard_upper" />
+        <geom name="front_fan_1.285_rib_-1" type="box" pos="0.0023 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.0013 0.039" euler="-0.785398163 0 0" />
+        <geom name="front_fan_1.285_screw_-1_-1" type="cylinder" pos="0.0006 -0.03159 -0.03159" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="front_fan_1.285_screw_-1_1" type="cylinder" pos="0.0006 -0.03159 0.03159" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="front_fan_1.285_rib_1" type="box" pos="0.0023 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.0013 0.039" euler="0.785398163 0 0" />
+        <geom name="front_fan_1.285_screw_1_-1" type="cylinder" pos="0.0006 0.03159 -0.03159" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="front_fan_1.285_screw_1_1" type="cylinder" pos="0.0006 0.03159 0.03159" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+      </body>
+      <body name="front_fan_0.594" pos="0.1535 0 0.594" quat="1 0 0 0">
+        <geom name="front_fan_0.594_vent" type="cylinder" pos="0 0 0" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.031 0.0015" euler="0 1.57079633 0" />
+        <geom name="front_fan_0.594_guard" type="mesh" pos="0.002 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="guard_lower" />
+        <geom name="front_fan_0.594_rib_-1" type="box" pos="0.0023 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.0013 0.031" euler="-0.785398163 0 0" />
+        <geom name="front_fan_0.594_screw_-1_-1" type="cylinder" pos="0.0006 -0.02511 -0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="front_fan_0.594_screw_-1_1" type="cylinder" pos="0.0006 -0.02511 0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="front_fan_0.594_rib_1" type="box" pos="0.0023 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.0013 0.031" euler="0.785398163 0 0" />
+        <geom name="front_fan_0.594_screw_1_-1" type="cylinder" pos="0.0006 0.02511 -0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="front_fan_0.594_screw_1_1" type="cylinder" pos="0.0006 0.02511 0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+      </body>
+      <body name="front_io_panel" pos=".15275 0 1.044" quat="1 0 0 0">
+        <geom name="front_io_panel_rim_-1_0" type="box" pos="0.0008 -0.029 0.045" rgba=".62 .65 .67 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0008 0.009 0.0075" />
+        <geom name="front_io_panel_socket_-1_0" type="box" pos="0.0017 -0.029 0.045" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.007 0.006" />
+        <geom name="front_io_panel_rim_-1_1" type="box" pos="0.0008 -0.029 0.01" rgba=".62 .65 .67 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0008 0.009 0.0045" />
+        <geom name="front_io_panel_socket_-1_1" type="box" pos="0.0017 -0.029 0.01" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.007 0.003" />
+        <geom name="front_io_panel_rim_-1_2" type="box" pos="0.0008 -0.029 -0.012" rgba=".62 .65 .67 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0008 0.009 0.0045" />
+        <geom name="front_io_panel_socket_-1_2" type="box" pos="0.0017 -0.029 -0.012" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.007 0.003" />
+        <geom name="front_io_panel_rim_-1_3" type="box" pos="0.0008 -0.029 -0.036" rgba=".62 .65 .67 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0008 0.009 0.009" />
+        <geom name="front_io_panel_socket_-1_3" type="box" pos="0.0017 -0.029 -0.036" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.007 0.0075" />
+        <geom name="front_io_panel_rim_1_0" type="box" pos="0.0008 0.029 0.045" rgba=".62 .65 .67 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0008 0.009 0.0075" />
+        <geom name="front_io_panel_socket_1_0" type="box" pos="0.0017 0.029 0.045" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.007 0.006" />
+        <geom name="front_io_panel_rim_1_1" type="box" pos="0.0008 0.029 0.01" rgba=".62 .65 .67 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0008 0.009 0.0045" />
+        <geom name="front_io_panel_socket_1_1" type="box" pos="0.0017 0.029 0.01" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.007 0.003" />
+        <geom name="front_io_panel_rim_1_2" type="box" pos="0.0008 0.029 -0.012" rgba=".62 .65 .67 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0008 0.009 0.0045" />
+        <geom name="front_io_panel_socket_1_2" type="box" pos="0.0017 0.029 -0.012" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.007 0.003" />
+        <geom name="front_io_panel_rim_1_3" type="box" pos="0.0008 0.029 -0.036" rgba=".62 .65 .67 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0008 0.009 0.009" />
+        <geom name="front_io_panel_socket_1_3" type="box" pos="0.0017 0.029 -0.036" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.007 0.0075" />
+      </body>
+      <body name="cabinet_vent_-0.28_-0.255" pos="-0.28 -0.255 0.416" euler="0 0 -1.57079633">
+        <geom name="cabinet_vent_-0.28_-0.255_vent" type="cylinder" pos="0 0 0" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.031 0.0015" euler="0 1.57079633 0" />
+        <geom name="cabinet_vent_-0.28_-0.255_guard" type="mesh" pos="0.002 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="guard_lower" />
+        <geom name="cabinet_vent_-0.28_-0.255_rib_-1" type="box" pos="0.0023 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.0013 0.031" euler="-0.785398163 0 0" />
+        <geom name="cabinet_vent_-0.28_-0.255_screw_-1_-1" type="cylinder" pos="0.0006 -0.02511 -0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="cabinet_vent_-0.28_-0.255_screw_-1_1" type="cylinder" pos="0.0006 -0.02511 0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="cabinet_vent_-0.28_-0.255_rib_1" type="box" pos="0.0023 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.0013 0.031" euler="0.785398163 0 0" />
+        <geom name="cabinet_vent_-0.28_-0.255_screw_1_-1" type="cylinder" pos="0.0006 0.02511 -0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="cabinet_vent_-0.28_-0.255_screw_1_1" type="cylinder" pos="0.0006 0.02511 0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+      </body>
+      <body name="cabinet_vent_0.28_-0.255" pos="0.28 -0.255 0.416" euler="0 0 -1.57079633">
+        <geom name="cabinet_vent_0.28_-0.255_vent" type="cylinder" pos="0 0 0" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.031 0.0015" euler="0 1.57079633 0" />
+        <geom name="cabinet_vent_0.28_-0.255_guard" type="mesh" pos="0.002 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="guard_lower" />
+        <geom name="cabinet_vent_0.28_-0.255_rib_-1" type="box" pos="0.0023 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.0013 0.031" euler="-0.785398163 0 0" />
+        <geom name="cabinet_vent_0.28_-0.255_screw_-1_-1" type="cylinder" pos="0.0006 -0.02511 -0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="cabinet_vent_0.28_-0.255_screw_-1_1" type="cylinder" pos="0.0006 -0.02511 0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="cabinet_vent_0.28_-0.255_rib_1" type="box" pos="0.0023 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.0013 0.031" euler="0.785398163 0 0" />
+        <geom name="cabinet_vent_0.28_-0.255_screw_1_-1" type="cylinder" pos="0.0006 0.02511 -0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="cabinet_vent_0.28_-0.255_screw_1_1" type="cylinder" pos="0.0006 0.02511 0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+      </body>
+      <body name="cabinet_vent_-0.28_0.255" pos="-0.28 0.255 0.416" euler="0 0 1.57079633">
+        <geom name="cabinet_vent_-0.28_0.255_vent" type="cylinder" pos="0 0 0" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.031 0.0015" euler="0 1.57079633 0" />
+        <geom name="cabinet_vent_-0.28_0.255_guard" type="mesh" pos="0.002 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="guard_lower" />
+        <geom name="cabinet_vent_-0.28_0.255_rib_-1" type="box" pos="0.0023 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.0013 0.031" euler="-0.785398163 0 0" />
+        <geom name="cabinet_vent_-0.28_0.255_screw_-1_-1" type="cylinder" pos="0.0006 -0.02511 -0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="cabinet_vent_-0.28_0.255_screw_-1_1" type="cylinder" pos="0.0006 -0.02511 0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="cabinet_vent_-0.28_0.255_rib_1" type="box" pos="0.0023 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.0013 0.031" euler="0.785398163 0 0" />
+        <geom name="cabinet_vent_-0.28_0.255_screw_1_-1" type="cylinder" pos="0.0006 0.02511 -0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="cabinet_vent_-0.28_0.255_screw_1_1" type="cylinder" pos="0.0006 0.02511 0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+      </body>
+      <body name="cabinet_vent_0.28_0.255" pos="0.28 0.255 0.416" euler="0 0 1.57079633">
+        <geom name="cabinet_vent_0.28_0.255_vent" type="cylinder" pos="0 0 0" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.031 0.0015" euler="0 1.57079633 0" />
+        <geom name="cabinet_vent_0.28_0.255_guard" type="mesh" pos="0.002 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="guard_lower" />
+        <geom name="cabinet_vent_0.28_0.255_rib_-1" type="box" pos="0.0023 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.0013 0.031" euler="-0.785398163 0 0" />
+        <geom name="cabinet_vent_0.28_0.255_screw_-1_-1" type="cylinder" pos="0.0006 -0.02511 -0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="cabinet_vent_0.28_0.255_screw_-1_1" type="cylinder" pos="0.0006 -0.02511 0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="cabinet_vent_0.28_0.255_rib_1" type="box" pos="0.0023 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.0013 0.031" euler="0.785398163 0 0" />
+        <geom name="cabinet_vent_0.28_0.255_screw_1_-1" type="cylinder" pos="0.0006 0.02511 -0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="cabinet_vent_0.28_0.255_screw_1_1" type="cylinder" pos="0.0006 0.02511 0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+      </body>
+      <body name="sensor_stem" pos="-0.01 0 1.542" quat="1 0 0 0">
+        <geom name="sensor_stem_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.88 0.89 0.88 1" material="inspection_surface" type="box" size="0.02 0.02 0.125" />
+        <geom name="sensor_stem_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="box" size="0.02 0.02 0.125" />
+        <geom name="sensor_stem_foot" type="box" pos="0 0 -0.121" rgba=".82 .84 .84 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.034 0.034 0.004" />
+        <geom name="sensor_stem_pivot" type="cylinder" pos="0 0 0.112" rgba=".62 .65 .67 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.011 0.023" euler="1.57079633 0 0" />
+        <geom name="sensor_stem_arm" type="box" pos="0.033 0 0.119" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.034 0.01 0.005" euler="0 -0.19 0" />
+      </body>
+      <body name="sensor_pivot" pos="-0.01 0 1.673" quat="1 0 0 0">
+        </body>
+      <body name="sensor_head" pos="-0.01 0 1.70055" quat="0.987688340595 0 -0.15643446504 0">
+        </body>
+      <body name="amr_handle_-1_-0.345" pos="-0.345 -0.308 0.181" quat="1 0 0 0">
+        <geom name="amr_handle_-1_-0.345_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.08 0.09 0.1 1" material="inspection_surface" type="box" size="0.045 0.0015 0.0115" />
+      </body>
+      <body name="amr_handle_-1_0.345" pos="0.345 -0.308 0.181" quat="1 0 0 0">
+        <geom name="amr_handle_-1_0.345_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.08 0.09 0.1 1" material="inspection_surface" type="box" size="0.045 0.0015 0.0115" />
+      </body>
+      <body name="amr_handle_1_-0.345" pos="-0.345 0.308 0.181" quat="1 0 0 0">
+        <geom name="amr_handle_1_-0.345_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.08 0.09 0.1 1" material="inspection_surface" type="box" size="0.045 0.0015 0.0115" />
+      </body>
+      <body name="amr_handle_1_0.345" pos="0.345 0.308 0.181" quat="1 0 0 0">
+        <geom name="amr_handle_1_0.345_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.08 0.09 0.1 1" material="inspection_surface" type="box" size="0.045 0.0015 0.0115" />
+      </body>
+      <body name="amr_front_window" pos="0.472 0 0.13" quat="1 0 0 0">
+        <geom name="amr_front_window_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.08 0.09 0.1 1" material="inspection_surface" type="box" size="0.002 0.085 0.029" />
+      </body>
+      <body name="top_camera_link" pos="0.065 0 1.666" quat="0.987688340595 0 0.15643446504 0">
+        <geom name="top_camera_link_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="-.0005 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="box" size=".014 .056 .015" />
+        <body name="top_camera_optical_frame" pos="0.0135 0 0" quat="0.500000000002 -0.5 0.499999999998 -0.5">
+          <camera name="top_camera" pos="0 0 0" quat="0 1 0 0" fovy="60.0" />
+        </body>
+        <geom name="top_camera_link_back" type="box" pos="-0.01175 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00275 0.041 0.015" />
+        <geom name="top_camera_link_case" type="box" pos="0.001 0 0" rgba=".135 .15 .165 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.01 0.041 0.015" />
+        <geom name="top_camera_link_glass" type="box" pos="0.0115 0 0" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0007 0.041 0.012" />
+        <geom name="top_camera_link_back_end_-1" type="cylinder" pos="-0.01175 -0.041 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.015 0.00275" euler="0 1.57079633 0" />
+        <geom name="top_camera_link_end_-1" type="cylinder" pos="0.001 -0.041 0" rgba=".135 .15 .165 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.015 0.01" euler="0 1.57079633 0" />
+        <geom name="top_camera_link_bezel_-1" type="cylinder" pos="0.0115 -0.041 0" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.012 0.0007" euler="0 1.57079633 0" />
+        <geom name="top_camera_link_back_end_1" type="cylinder" pos="-0.01175 0.041 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.015 0.00275" euler="0 1.57079633 0" />
+        <geom name="top_camera_link_end_1" type="cylinder" pos="0.001 0.041 0" rgba=".135 .15 .165 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.015 0.01" euler="0 1.57079633 0" />
+        <geom name="top_camera_link_bezel_1" type="cylinder" pos="0.0115 0.041 0" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.012 0.0007" euler="0 1.57079633 0" />
+        <geom name="top_camera_link_trim_0" type="cylinder" pos="0.0126 -0.038 0" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0057 0.0004" euler="0 1.57079633 0" />
+        <geom name="top_camera_link_lens_0" type="cylinder" pos="0.013 -0.038 0" rgba=".047 .097 .14 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0048 0.00025" euler="0 1.57079633 0" />
+        <geom name="top_camera_link_trim_1" type="cylinder" pos="0.0126 0 0" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0057 0.0004" euler="0 1.57079633 0" />
+        <geom name="top_camera_link_lens_1" type="cylinder" pos="0.013 0 0" rgba=".047 .097 .14 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0048 0.00025" euler="0 1.57079633 0" />
+        <geom name="top_camera_link_trim_2" type="cylinder" pos="0.0126 0.038 0" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0057 0.0004" euler="0 1.57079633 0" />
+        <geom name="top_camera_link_lens_2" type="cylinder" pos="0.013 0.038 0" rgba=".047 .097 .14 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0048 0.00025" euler="0 1.57079633 0" />
+      </body>
+      <body name="base_drive_axle" pos="0 0 0.1" quat="1 0 0 0">
+        <body name="base_left_drive_wheel" pos="0 0.25 0" quat="1 0 0 0" gravcomp="1">
+          <joint name="base_left_wheel_joint" type="hinge" axis="0 1 0" damping="0" armature=".05" />
+          <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+          <geom name="base_left_drive_wheel_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="0.707106781188 -0.707106781185 0 0" rgba="0.08 0.09 0.1 1" material="inspection_surface" type="cylinder" size="0.1 0.0275" />
+          <geom name="base_left_drive_wheel_visual_1" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="0.707106781188 -0.707106781185 0 0" rgba="0.54 0.56 0.58 1" material="inspection_surface" type="cylinder" size="0.06 0.028" />
+          <geom name="base_left_drive_wheel_visual_2" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="0.707106781188 -0.707106781185 0 0" rgba="0.08 0.09 0.1 1" material="inspection_surface" type="cylinder" size="0.022 0.029" />
+          <geom name="base_left_drive_wheel_visual_3" contype="0" conaffinity="0" group="2" mass="0" pos="0.047 0.0285 0" quat="1 0 0 0" rgba="0.88 0.89 0.88 1" material="inspection_surface" type="box" size="0.036 0.00075 0.00325" />
+          <geom name="base_left_drive_wheel_visual_4" contype="0" conaffinity="0" group="2" mass="0" pos="0.043 0.0295 0" quat="0.707106781188 -0.707106781185 0 0" rgba="0.08 0.09 0.1 1" material="inspection_surface" type="cylinder" size="0.003 0.001" />
+          <geom name="base_left_drive_wheel_visual_5" contype="0" conaffinity="0" group="2" mass="0" pos="2.63299061817e-18 0.0295 0.043" quat="0.707106781188 -0.707106781185 0 0" rgba="0.08 0.09 0.1 1" material="inspection_surface" type="cylinder" size="0.003 0.001" />
+          <geom name="base_left_drive_wheel_visual_6" contype="0" conaffinity="0" group="2" mass="0" pos="-0.043 0.0295 5.26598123633e-18" quat="0.707106781188 -0.707106781185 0 0" rgba="0.08 0.09 0.1 1" material="inspection_surface" type="cylinder" size="0.003 0.001" />
+          <geom name="base_left_drive_wheel_visual_7" contype="0" conaffinity="0" group="2" mass="0" pos="-7.8989718545e-18 0.0295 -0.043" quat="0.707106781188 -0.707106781185 0 0" rgba="0.08 0.09 0.1 1" material="inspection_surface" type="cylinder" size="0.003 0.001" />
+          <geom name="base_left_drive_wheel_collision_0" contype="0" conaffinity="0" group="3" mass="0" pos="0 0 0" quat="0.707106781188 -0.707106781185 0 0" rgba=".95 .48 .10 .18" type="cylinder" size="0.1 0.0275" />
+        </body>
+        <body name="base_right_drive_wheel" pos="0 -0.25 0" quat="1 0 0 0" gravcomp="1">
+          <joint name="base_right_wheel_joint" type="hinge" axis="0 1 0" damping="0" armature=".05" />
+          <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+          <geom name="base_right_drive_wheel_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="0.707106781188 -0.707106781185 0 0" rgba="0.08 0.09 0.1 1" material="inspection_surface" type="cylinder" size="0.1 0.0275" />
+          <geom name="base_right_drive_wheel_visual_1" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="0.707106781188 -0.707106781185 0 0" rgba="0.54 0.56 0.58 1" material="inspection_surface" type="cylinder" size="0.06 0.028" />
+          <geom name="base_right_drive_wheel_visual_2" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="0.707106781188 -0.707106781185 0 0" rgba="0.08 0.09 0.1 1" material="inspection_surface" type="cylinder" size="0.022 0.029" />
+          <geom name="base_right_drive_wheel_visual_3" contype="0" conaffinity="0" group="2" mass="0" pos="0.047 -0.0285 0" quat="1 0 0 0" rgba="0.88 0.89 0.88 1" material="inspection_surface" type="box" size="0.036 0.00075 0.00325" />
+          <geom name="base_right_drive_wheel_visual_4" contype="0" conaffinity="0" group="2" mass="0" pos="0.043 -0.0295 0" quat="0.707106781188 -0.707106781185 0 0" rgba="0.08 0.09 0.1 1" material="inspection_surface" type="cylinder" size="0.003 0.001" />
+          <geom name="base_right_drive_wheel_visual_5" contype="0" conaffinity="0" group="2" mass="0" pos="2.63299061817e-18 -0.0295 0.043" quat="0.707106781188 -0.707106781185 0 0" rgba="0.08 0.09 0.1 1" material="inspection_surface" type="cylinder" size="0.003 0.001" />
+          <geom name="base_right_drive_wheel_visual_6" contype="0" conaffinity="0" group="2" mass="0" pos="-0.043 -0.0295 5.26598123633e-18" quat="0.707106781188 -0.707106781185 0 0" rgba="0.08 0.09 0.1 1" material="inspection_surface" type="cylinder" size="0.003 0.001" />
+          <geom name="base_right_drive_wheel_visual_7" contype="0" conaffinity="0" group="2" mass="0" pos="-7.8989718545e-18 -0.0295 -0.043" quat="0.707106781188 -0.707106781185 0 0" rgba="0.08 0.09 0.1 1" material="inspection_surface" type="cylinder" size="0.003 0.001" />
+          <geom name="base_right_drive_wheel_collision_0" contype="0" conaffinity="0" group="3" mass="0" pos="0 0 0" quat="0.707106781188 -0.707106781185 0 0" rgba=".95 .48 .10 .18" type="cylinder" size="0.1 0.0275" />
+        </body>
+      </body>
+      <body name="left_Link_00" pos="-0.0302 0.095 1.304" quat="0.500000000002 -0.5 -0.5 -0.499999999998">
+        <geom name="left_Link_00_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.54 0.56 0.58 1" material="inspection_surface" type="mesh" mesh="mesh_6" />
+        <geom name="left_Link_00_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="mesh" mesh="mesh_6" />
+        <body name="left_Link_01" pos="0 -0.00022535 0.12015" quat="1 0 0 0" gravcomp="1">
+          <joint name="left_joint_1" type="hinge" axis="0 0 1" damping="0" armature=".05" range="-6.28 6.28" />
+          <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+          <geom name="left_Link_01_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="mesh" mesh="mesh_7" />
+          <body name="left_Link_02" pos="0 0 0" quat="0.707105482511 0.707108079859 0 0" gravcomp="1">
+            <joint name="left_joint_2" type="hinge" axis="0 0 1" damping="0" armature=".05" range="-1.48 4.62" />
+            <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+            <geom name="left_Link_02_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="mesh" mesh="mesh_8" />
+            <body name="left_Link_03" pos="0.43 0 0" quat="1 0 0 0" gravcomp="1">
+              <joint name="left_joint_3" type="hinge" axis="0 0 1" damping="0" armature=".05" range="-3.05 3.05" />
+              <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+              <geom name="left_Link_03_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="mesh" mesh="mesh_9" />
+              <body name="left_Link_04" pos="0.3685 0 -0.114" quat="1 0 0 0" gravcomp="1">
+                <joint name="left_joint_4" type="hinge" axis="0 0 1" damping="0" armature=".05" range="-1.48 4.62" />
+                <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+                <geom name="left_Link_04_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="mesh" mesh="mesh_10" />
+                <body name="left_Link_05" pos="0 -0.1135 0" quat="0.707105482511 0.707108079859 0 0" gravcomp="1">
+                  <joint name="left_joint_5" type="hinge" axis="0 0 1" damping="0" armature=".05" range="-6.28 6.28" />
+                  <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+                  <geom name="left_Link_05_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="mesh" mesh="mesh_11" />
+                  <body name="left_Link_06" pos="0.00026137 0.1175 0.00025782" quat="0.707105482511 -0.707108079859 0 0" gravcomp="1">
+                    <joint name="left_joint_6" type="hinge" axis="0 0 1" damping="0" armature=".05" range="-6.28 6.28" />
+                    <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+                    <geom name="left_Link_06_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.54 0.56 0.58 1" material="inspection_surface" type="mesh" mesh="mesh_12" />
+                    <geom name="left_Link_06_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="mesh" mesh="mesh_12" />
+                    <body name="left_wrist_camera_bracket" pos="0 0 0" quat="1 0 0 0">
+                      <geom name="left_wrist_camera_bracket_base" type="box" pos="0 -0.044 0.009" rgba=".855 .86 .845 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.038 0.01 0.002" />
+                      <geom name="left_wrist_camera_bracket_rib_-1" type="box" pos="-0.031 -0.051 0.026" rgba=".855 .86 .845 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler=".24 0 0" size="0.002 0.007 0.019" />
+                      <geom name="left_wrist_camera_bracket_bolt_-1_13" type="cylinder" pos="-0.034 -0.048 0.013" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.003 0.001" />
+                      <geom name="left_wrist_camera_bracket_bolt_-1_34" type="cylinder" pos="-0.034 -0.05325 0.034" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.003 0.001" />
+                      <geom name="left_wrist_camera_bracket_rib_1" type="box" pos="0.031 -0.051 0.026" rgba=".855 .86 .845 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler=".24 0 0" size="0.002 0.007 0.019" />
+                      <geom name="left_wrist_camera_bracket_bolt_1_13" type="cylinder" pos="0.034 -0.048 0.013" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.003 0.001" />
+                      <geom name="left_wrist_camera_bracket_bolt_1_34" type="cylinder" pos="0.034 -0.05325 0.034" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.003 0.001" />
+                      <geom name="left_wrist_camera_bracket_seat" type="box" pos="0 -0.056 0.042" rgba=".855 .86 .845 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="-0.314159265359 0 0" size="0.034 0.0115 0.002" />
+                      <geom name="left_wrist_camera_bracket_collision_0" type="box" size="0.034 0.007 0.019" pos="0 -0.051 0.026" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                    </body>
+                    <body name="left_wrist_camera_link" pos="0 -0.062 0.059" quat="0.572061402818 0.415626937777 -0.415626937777 0.572061402818">
+                      <body name="left_wrist_camera_optical_frame" pos="0.018 0 0" quat="0.500000000002 -0.5 0.499999999998 -0.5">
+                        <camera name="left_wrist_camera" pos="0 0 0" quat="0 1 0 0" fovy="60.0" />
+                      </body>
+                      <geom name="left_wrist_camera_link_case" type="box" pos="0 0 0" rgba=".855 .86 .845 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.015 0.032 0.013" />
+                      <geom name="left_wrist_camera_link_end_-1" type="cylinder" pos="0 -0.032 0" rgba=".855 .86 .845 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.013 0.015" />
+                      <geom name="left_wrist_camera_link_end_1" type="cylinder" pos="0 0.032 0" rgba=".855 .86 .845 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.013 0.015" />
+                      <geom name="left_wrist_camera_link_glass" type="mesh" pos="0.0155 0 0" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="wrist_glass" />
+                      <geom name="left_wrist_camera_link_ring_0" type="cylinder" pos="0.0166 -0.032 0" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.005 0.000225" />
+                      <geom name="left_wrist_camera_link_lens_0" type="cylinder" pos="0.017 -0.032 0" rgba=".025 .056 .08 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.0042 0.000225" />
+                      <geom name="left_wrist_camera_link_glint_0" type="cylinder" pos="0.0173 -0.032 0" rgba=".15 .255 .33 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.0018 0.000225" />
+                      <geom name="left_wrist_camera_link_ring_1" type="cylinder" pos="0.0166 -0.012 0" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.005 0.000225" />
+                      <geom name="left_wrist_camera_link_lens_1" type="cylinder" pos="0.017 -0.012 0" rgba=".025 .056 .08 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.0042 0.000225" />
+                      <geom name="left_wrist_camera_link_glint_1" type="cylinder" pos="0.0173 -0.012 0" rgba=".15 .255 .33 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.0018 0.000225" />
+                      <geom name="left_wrist_camera_link_ring_2" type="cylinder" pos="0.0166 0 0" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.005 0.000225" />
+                      <geom name="left_wrist_camera_link_lens_2" type="cylinder" pos="0.017 0 0" rgba=".025 .056 .08 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.0042 0.000225" />
+                      <geom name="left_wrist_camera_link_glint_2" type="cylinder" pos="0.0173 0 0" rgba=".15 .255 .33 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.0018 0.000225" />
+                      <geom name="left_wrist_camera_link_ring_3" type="cylinder" pos="0.0166 0.032 0" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.005 0.000225" />
+                      <geom name="left_wrist_camera_link_lens_3" type="cylinder" pos="0.017 0.032 0" rgba=".025 .056 .08 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.0042 0.000225" />
+                      <geom name="left_wrist_camera_link_glint_3" type="cylinder" pos="0.0173 0.032 0" rgba=".15 .255 .33 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.0018 0.000225" />
+                      <geom name="left_wrist_camera_link_slot_-8" type="box" pos="-0.002 -0.028 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="left_wrist_camera_link_slot_-7" type="box" pos="-0.002 -0.0245 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="left_wrist_camera_link_slot_-6" type="box" pos="-0.002 -0.021 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="left_wrist_camera_link_slot_-5" type="box" pos="-0.002 -0.0175 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="left_wrist_camera_link_slot_-4" type="box" pos="-0.002 -0.014 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="left_wrist_camera_link_slot_-3" type="box" pos="-0.002 -0.0105 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="left_wrist_camera_link_slot_-2" type="box" pos="-0.002 -0.007 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="left_wrist_camera_link_slot_-1" type="box" pos="-0.002 -0.0035 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="left_wrist_camera_link_slot_0" type="box" pos="-0.002 0 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="left_wrist_camera_link_slot_1" type="box" pos="-0.002 0.0035 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="left_wrist_camera_link_slot_2" type="box" pos="-0.002 0.007 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="left_wrist_camera_link_slot_3" type="box" pos="-0.002 0.0105 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="left_wrist_camera_link_slot_4" type="box" pos="-0.002 0.014 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="left_wrist_camera_link_slot_5" type="box" pos="-0.002 0.0175 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="left_wrist_camera_link_slot_6" type="box" pos="-0.002 0.021 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="left_wrist_camera_link_slot_7" type="box" pos="-0.002 0.0245 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="left_wrist_camera_link_slot_8" type="box" pos="-0.002 0.028 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="left_wrist_camera_link_collision_0" type="box" size="0.0165 0.045 0.013" pos="0 0 0" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                    </body>
+                    <body name="left_tool_mount" pos="0 0 0" quat="1 0 0 0">
+                      <body name="left_gripper_adapter" pos="0 0 0" quat="1 0 0 0">
+                        <geom name="left_gripper_adapter_collar" type="cylinder" pos="0 0 0.0025" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.035 0.0025" />
+                        <geom name="left_gripper_adapter_plate" type="box" pos="0 0 0.0125" rgba=".855 .86 .845 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.048 0.035 0.0075" />
+                        <geom name="left_gripper_adapter_bolt_-43.75_-26.75" type="cylinder" pos="-0.04375 -0.02675 0.005" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0032 0.0006" />
+                        <geom name="left_gripper_adapter_bolt_-43.75_26.75" type="cylinder" pos="-0.04375 0.02675 0.005" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0032 0.0006" />
+                        <geom name="left_gripper_adapter_bolt_43.75_-26.75" type="cylinder" pos="0.04375 -0.02675 0.005" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0032 0.0006" />
+                        <geom name="left_gripper_adapter_bolt_43.75_26.75" type="cylinder" pos="0.04375 0.02675 0.005" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0032 0.0006" />
+                        <geom name="left_gripper_adapter_collision_0" type="box" size="0.048 0.035 0.01" pos="0 0 0.01" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                      </body>
+                      <body name="left_gripper_body" pos="0 0 0.02" quat="1 0 0 0">
+                        <geom name="left_gripper_body_pgi_body" type="mesh" pos="0 0 0" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="pgi_body" />
+                        <geom name="left_gripper_body_pgi_rail" type="mesh" pos="0 0 0" rgba=".162 .17 .18 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="pgi_rail" />
+                        <geom name="left_gripper_body_collision_0" type="box" size="0.0475 0.03085 0.03765" pos="0 0 0.03765" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                        <geom name="left_gripper_body_collision_1" type="box" size="0.047 0.006 0.0049" pos="0 0 0.0802" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                        <geom name="left_gripper_body_collision_2" type="box" size="0.007 0.0125 0.02" pos="0.054 0 0.03425" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                      </body>
+                      <body name="left_finger_left" pos="-0.04 0 0.02" quat="1 0 0 0" gravcomp="1">
+                        <joint name="left_finger_left_joint" type="slide" axis="1 0 0" damping="2" armature=".01" range="0 0.04" />
+                        <inertial pos="0.034 0.008 0.096" mass=".05" diaginertia=".0001 .0001 .0001" />
+                        <geom name="left_finger_left_slide" type="mesh" pos="0 0 0" rgba=".162 .17 .18 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="pgi_pos" />
+                        <geom name="left_finger_left_collision_0" type="box" size="0.026 0.011 0.0083" pos="0.02025 0.01735 0.0776" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                        <geom name="left_finger_left_foot" type="box" pos="0.036 0.01815 0.09" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0145 0.0075 0.004" />
+                        <geom name="left_finger_left_bridge" type="box" pos="0.04525 0.009 0.09" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00525 0.0025 0.004" />
+                        <geom name="left_finger_left_collision_1" type="box" size="0.0145 0.0075 0.004" pos="0.036 0.01815 0.09" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                        <geom name="left_finger_left_rim_0" type="cylinder" pos="0.02725 0.01815 0.094" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0034 0.00025" />
+                        <geom name="left_finger_left_head_0" type="cylinder" pos="0.02725 0.01815 0.09425" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0026 0.00025" />
+                        <geom name="left_finger_left_key_0" type="cylinder" pos="0.02725 0.01815 0.0945" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0014 0.00025" />
+                        <geom name="left_finger_left_rim_1" type="cylinder" pos="0.04125 0.01815 0.094" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0034 0.00025" />
+                        <geom name="left_finger_left_head_1" type="cylinder" pos="0.04125 0.01815 0.09425" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0026 0.00025" />
+                        <geom name="left_finger_left_key_1" type="cylinder" pos="0.04125 0.01815 0.0945" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0014 0.00025" />
+                        <geom name="left_finger_left_jaw" type="mesh" pos="0.04 0 0.086" rgba=".162 .17 .18 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="custom_jaw" quat="1 0 0 0" />
+                        <geom name="left_finger_left_collision_2" type="box" size="0.007 0.01 0.027" pos="0.047 0 0.113" mass="0" group="3" rgba=".99 .55 .08 .25" condim="4" priority="1" friction=".85 .003 .0001" solref=".005 1" solimp=".99 .995 .001" contype="1" conaffinity="1" />
+                        <site name="left_finger_left_inside" pos="0.04 0 0.12272" size=".0015" rgba="0 0 0 0" />
+                      </body>
+                      <body name="left_finger_right" pos="0.04 0 0.02" quat="1 0 0 0" gravcomp="1">
+                        <joint name="left_finger_right_joint" type="slide" axis="-1 0 0" damping="2" armature=".01" range="0 0.04" />
+                        <inertial pos="-0.034 -0.008 0.096" mass=".05" diaginertia=".0001 .0001 .0001" />
+                        <geom name="left_finger_right_slide" type="mesh" pos="0 0 0" rgba=".162 .17 .18 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="pgi_neg" />
+                        <geom name="left_finger_right_collision_0" type="box" size="0.026 0.011 0.0083" pos="-0.02025 -0.01735 0.0776" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                        <geom name="left_finger_right_foot" type="box" pos="-0.036 -0.01815 0.09" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0145 0.0075 0.004" />
+                        <geom name="left_finger_right_bridge" type="box" pos="-0.04525 -0.009 0.09" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00525 0.0025 0.004" />
+                        <geom name="left_finger_right_collision_1" type="box" size="0.0145 0.0075 0.004" pos="-0.036 -0.01815 0.09" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                        <geom name="left_finger_right_rim_0" type="cylinder" pos="-0.02725 -0.01815 0.094" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0034 0.00025" />
+                        <geom name="left_finger_right_head_0" type="cylinder" pos="-0.02725 -0.01815 0.09425" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0026 0.00025" />
+                        <geom name="left_finger_right_key_0" type="cylinder" pos="-0.02725 -0.01815 0.0945" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0014 0.00025" />
+                        <geom name="left_finger_right_rim_1" type="cylinder" pos="-0.04125 -0.01815 0.094" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0034 0.00025" />
+                        <geom name="left_finger_right_head_1" type="cylinder" pos="-0.04125 -0.01815 0.09425" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0026 0.00025" />
+                        <geom name="left_finger_right_key_1" type="cylinder" pos="-0.04125 -0.01815 0.0945" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0014 0.00025" />
+                        <geom name="left_finger_right_jaw" type="mesh" pos="-0.04 0 0.086" rgba=".162 .17 .18 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="custom_jaw" quat="0 0 0 1" />
+                        <geom name="left_finger_right_collision_2" type="box" size="0.007 0.01 0.027" pos="-0.047 0 0.113" mass="0" group="3" rgba=".99 .55 .08 .25" condim="4" priority="1" friction=".85 .003 .0001" solref=".005 1" solimp=".99 .995 .001" contype="1" conaffinity="1" />
+                        <site name="left_finger_right_inside" pos="-0.04 0 0.12272" size=".0015" rgba="0 0 0 0" />
+                      </body>
+                      <body name="left_tcp" pos="0 0 0.16" quat="1 0 0 0">
+                        <site name="left_tcp" type="sphere" size=".002" rgba="0 0 0 0" />
+                      </body>
+                      <camera name="left_detail" pos="0.192 -0.305 0.34" fovy="34" xyaxes="-0.586683824281 -0.714407778157 -0.381344485782 0.690584594001 -0.195413151452 -0.696352366815" />
+                    </body>
+                  </body>
+                  <geom name="left_Link_05_housing" type="mesh" pos="0 0 0" rgba=".55 .072 .116 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_05_visual_housing" />
+                  <geom name="left_Link_05_silver" type="mesh" pos="0 0 0" rgba=".72 .735 .74 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_05_visual_silver" />
+                  <geom name="left_Link_05_seat_0" type="cylinder" pos="0 0 -0.043" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.041 0.0045" />
+                  <geom name="left_Link_05_gasket_0" type="cylinder" pos="0 0 -0.043" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0414 0.00175" />
+                  <geom name="left_Link_05_ring_61" type="cylinder" pos="0 0.061 0" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="1.57079633 0 0" size="0.041 0.0045" />
+                  <geom name="left_Link_05_seam" type="cylinder" pos="0 0.061 0" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="1.57079633 0 0" size="0.04125 0.0015" />
+                  <geom name="left_Link_05_ring_-68" type="cylinder" pos="0 -0.068 0" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="1.57079633 0 0" size="0.041 0.0045" />
+                  <geom name="left_Link_05_button" type="cylinder" pos="0 -0.075 0" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="1.57079633 0 0" size="0.016 0.0015" />
+                  <geom name="left_Link_05_button_face" type="cylinder" pos="0 -0.076 0" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="1.57079633 0 0" size="0.012 0.001" />
+                </body>
+                <geom name="left_Link_04_housing" type="mesh" pos="0 0 0" rgba=".55 .072 .116 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_04_visual_housing" />
+                <geom name="left_Link_04_silver" type="mesh" pos="0 0 0" rgba=".72 .735 .74 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_04_visual_silver" />
+              </body>
+              <geom name="left_Link_03_housing" type="mesh" pos="0 0 0" rgba=".55 .072 .116 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_03_visual_housing" />
+              <geom name="left_Link_03_silver" type="mesh" pos="0 0 0" rgba=".72 .735 .74 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_03_visual_silver" />
+              <geom name="left_Link_03_seat_368.5" type="cylinder" pos="0.3685 0 -0.061" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.041 0.0045" />
+              <geom name="left_Link_03_gasket_368.5" type="cylinder" pos="0.3685 0 -0.061" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0414 0.00175" />
+              <geom name="left_Link_03_index_368.5" type="box" pos="0.3685 0.0422 -0.036" rgba=".94 .73 .13 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.007 0.0005 0.003" />
+            </body>
+            <geom name="left_Link_02_housing" type="mesh" pos="0 0 0" rgba=".55 .072 .116 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_02_visual_housing" />
+            <geom name="left_Link_02_silver" type="mesh" pos="0 0 0" rgba=".72 .735 .74 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_02_visual_silver" />
+            <geom name="left_Link_02_seat_0" type="cylinder" pos="0 0 -0.071" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.061 0.0045" />
+            <geom name="left_Link_02_gasket_0" type="cylinder" pos="0 0 -0.071" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0614 0.00175" />
+            <geom name="left_Link_02_seat_430" type="cylinder" pos="0.43 0 -0.071" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.061 0.0045" />
+            <geom name="left_Link_02_gasket_430" type="cylinder" pos="0.43 0 -0.071" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0614 0.00175" />
+            <geom name="left_Link_02_index_0" type="box" pos="0 0.0625 -0.094" rgba=".94 .73 .13 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.007 0.0005 0.003" />
+            <geom name="left_Link_02_index_430" type="box" pos="0.43 -0.0625 -0.094" rgba=".94 .73 .13 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.007 0.0005 0.003" />
+          </body>
+          <geom name="left_Link_01_housing" type="mesh" pos="0 0 0" rgba=".55 .072 .116 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_01_visual_housing" />
+          <geom name="left_Link_01_silver" type="mesh" pos="0 0 0" rgba=".72 .735 .74 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_01_visual_silver" />
+          <geom name="left_Link_01_seat_0" type="cylinder" pos="0 0 -0.071" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.061 0.0045" />
+          <geom name="left_Link_01_gasket_0" type="cylinder" pos="0 0 -0.071" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0614 0.00175" />
+          <geom name="left_Link_01_index_0" type="box" pos="0 0.0625 -0.046" rgba=".94 .73 .13 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.007 0.0005 0.003" />
+        </body>
+      </body>
+      <body name="right_Link_00" pos="-0.0302 -0.095 1.304" quat="0.500000000002 0.5 -0.5 0.499999999998">
+        <geom name="right_Link_00_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.54 0.56 0.58 1" material="inspection_surface" type="mesh" mesh="mesh_6" />
+        <geom name="right_Link_00_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="mesh" mesh="mesh_6" />
+        <body name="right_Link_01" pos="0 -0.00022535 0.12015" quat="1 0 0 0" gravcomp="1">
+          <joint name="right_joint_1" type="hinge" axis="0 0 1" damping="0" armature=".05" range="-6.28 6.28" />
+          <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+          <geom name="right_Link_01_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="mesh" mesh="mesh_7" />
+          <body name="right_Link_02" pos="0 0 0" quat="0.707105482511 0.707108079859 0 0" gravcomp="1">
+            <joint name="right_joint_2" type="hinge" axis="0 0 1" damping="0" armature=".05" range="-1.48 4.62" />
+            <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+            <geom name="right_Link_02_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="mesh" mesh="mesh_8" />
+            <body name="right_Link_03" pos="0.43 0 0" quat="1 0 0 0" gravcomp="1">
+              <joint name="right_joint_3" type="hinge" axis="0 0 1" damping="0" armature=".05" range="-3.05 3.05" />
+              <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+              <geom name="right_Link_03_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="mesh" mesh="mesh_9" />
+              <body name="right_Link_04" pos="0.3685 0 -0.114" quat="1 0 0 0" gravcomp="1">
+                <joint name="right_joint_4" type="hinge" axis="0 0 1" damping="0" armature=".05" range="-1.48 4.62" />
+                <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+                <geom name="right_Link_04_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="mesh" mesh="mesh_10" />
+                <body name="right_Link_05" pos="0 -0.1135 0" quat="0.707105482511 0.707108079859 0 0" gravcomp="1">
+                  <joint name="right_joint_5" type="hinge" axis="0 0 1" damping="0" armature=".05" range="-6.28 6.28" />
+                  <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+                  <geom name="right_Link_05_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="mesh" mesh="mesh_11" />
+                  <body name="right_Link_06" pos="0.00026137 0.1175 0.00025782" quat="0.707105482511 -0.707108079859 0 0" gravcomp="1">
+                    <joint name="right_joint_6" type="hinge" axis="0 0 1" damping="0" armature=".05" range="-6.28 6.28" />
+                    <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+                    <geom name="right_Link_06_visual_0" contype="0" conaffinity="0" group="2" mass="0" pos="0 0 0" quat="1 0 0 0" rgba="0.54 0.56 0.58 1" material="inspection_surface" type="mesh" mesh="mesh_12" />
+                    <geom name="right_Link_06_collision_0" contype="1" conaffinity="1" group="3" mass="0" pos="0 0 0" quat="1 0 0 0" rgba=".95 .48 .10 .18" type="mesh" mesh="mesh_12" />
+                    <body name="right_wrist_camera_bracket" pos="0 0 0" quat="1 0 0 0">
+                      <geom name="right_wrist_camera_bracket_base" type="box" pos="0 -0.044 0.009" rgba=".855 .86 .845 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.038 0.01 0.002" />
+                      <geom name="right_wrist_camera_bracket_rib_-1" type="box" pos="-0.031 -0.051 0.026" rgba=".855 .86 .845 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler=".24 0 0" size="0.002 0.007 0.019" />
+                      <geom name="right_wrist_camera_bracket_bolt_-1_13" type="cylinder" pos="-0.034 -0.048 0.013" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.003 0.001" />
+                      <geom name="right_wrist_camera_bracket_bolt_-1_34" type="cylinder" pos="-0.034 -0.05325 0.034" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.003 0.001" />
+                      <geom name="right_wrist_camera_bracket_rib_1" type="box" pos="0.031 -0.051 0.026" rgba=".855 .86 .845 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler=".24 0 0" size="0.002 0.007 0.019" />
+                      <geom name="right_wrist_camera_bracket_bolt_1_13" type="cylinder" pos="0.034 -0.048 0.013" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.003 0.001" />
+                      <geom name="right_wrist_camera_bracket_bolt_1_34" type="cylinder" pos="0.034 -0.05325 0.034" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.003 0.001" />
+                      <geom name="right_wrist_camera_bracket_seat" type="box" pos="0 -0.056 0.042" rgba=".855 .86 .845 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="-0.314159265359 0 0" size="0.034 0.0115 0.002" />
+                      <geom name="right_wrist_camera_bracket_collision_0" type="box" size="0.034 0.007 0.019" pos="0 -0.051 0.026" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                    </body>
+                    <body name="right_wrist_camera_link" pos="0 -0.062 0.059" quat="0.572061402818 0.415626937777 -0.415626937777 0.572061402818">
+                      <body name="right_wrist_camera_optical_frame" pos="0.018 0 0" quat="0.500000000002 -0.5 0.499999999998 -0.5">
+                        <camera name="right_wrist_camera" pos="0 0 0" quat="0 1 0 0" fovy="60.0" />
+                      </body>
+                      <geom name="right_wrist_camera_link_case" type="box" pos="0 0 0" rgba=".855 .86 .845 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.015 0.032 0.013" />
+                      <geom name="right_wrist_camera_link_end_-1" type="cylinder" pos="0 -0.032 0" rgba=".855 .86 .845 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.013 0.015" />
+                      <geom name="right_wrist_camera_link_end_1" type="cylinder" pos="0 0.032 0" rgba=".855 .86 .845 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.013 0.015" />
+                      <geom name="right_wrist_camera_link_glass" type="mesh" pos="0.0155 0 0" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="wrist_glass" />
+                      <geom name="right_wrist_camera_link_ring_0" type="cylinder" pos="0.0166 -0.032 0" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.005 0.000225" />
+                      <geom name="right_wrist_camera_link_lens_0" type="cylinder" pos="0.017 -0.032 0" rgba=".025 .056 .08 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.0042 0.000225" />
+                      <geom name="right_wrist_camera_link_glint_0" type="cylinder" pos="0.0173 -0.032 0" rgba=".15 .255 .33 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.0018 0.000225" />
+                      <geom name="right_wrist_camera_link_ring_1" type="cylinder" pos="0.0166 -0.012 0" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.005 0.000225" />
+                      <geom name="right_wrist_camera_link_lens_1" type="cylinder" pos="0.017 -0.012 0" rgba=".025 .056 .08 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.0042 0.000225" />
+                      <geom name="right_wrist_camera_link_glint_1" type="cylinder" pos="0.0173 -0.012 0" rgba=".15 .255 .33 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.0018 0.000225" />
+                      <geom name="right_wrist_camera_link_ring_2" type="cylinder" pos="0.0166 0 0" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.005 0.000225" />
+                      <geom name="right_wrist_camera_link_lens_2" type="cylinder" pos="0.017 0 0" rgba=".025 .056 .08 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.0042 0.000225" />
+                      <geom name="right_wrist_camera_link_glint_2" type="cylinder" pos="0.0173 0 0" rgba=".15 .255 .33 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.0018 0.000225" />
+                      <geom name="right_wrist_camera_link_ring_3" type="cylinder" pos="0.0166 0.032 0" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.005 0.000225" />
+                      <geom name="right_wrist_camera_link_lens_3" type="cylinder" pos="0.017 0.032 0" rgba=".025 .056 .08 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.0042 0.000225" />
+                      <geom name="right_wrist_camera_link_glint_3" type="cylinder" pos="0.0173 0.032 0" rgba=".15 .255 .33 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="0 1.57079633 0" size="0.0018 0.000225" />
+                      <geom name="right_wrist_camera_link_slot_-8" type="box" pos="-0.002 -0.028 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="right_wrist_camera_link_slot_-7" type="box" pos="-0.002 -0.0245 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="right_wrist_camera_link_slot_-6" type="box" pos="-0.002 -0.021 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="right_wrist_camera_link_slot_-5" type="box" pos="-0.002 -0.0175 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="right_wrist_camera_link_slot_-4" type="box" pos="-0.002 -0.014 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="right_wrist_camera_link_slot_-3" type="box" pos="-0.002 -0.0105 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="right_wrist_camera_link_slot_-2" type="box" pos="-0.002 -0.007 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="right_wrist_camera_link_slot_-1" type="box" pos="-0.002 -0.0035 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="right_wrist_camera_link_slot_0" type="box" pos="-0.002 0 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="right_wrist_camera_link_slot_1" type="box" pos="-0.002 0.0035 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="right_wrist_camera_link_slot_2" type="box" pos="-0.002 0.007 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="right_wrist_camera_link_slot_3" type="box" pos="-0.002 0.0105 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="right_wrist_camera_link_slot_4" type="box" pos="-0.002 0.014 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="right_wrist_camera_link_slot_5" type="box" pos="-0.002 0.0175 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="right_wrist_camera_link_slot_6" type="box" pos="-0.002 0.021 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="right_wrist_camera_link_slot_7" type="box" pos="-0.002 0.0245 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="right_wrist_camera_link_slot_8" type="box" pos="-0.002 0.028 0.013" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0065 0.00055 0.00014" />
+                      <geom name="right_wrist_camera_link_collision_0" type="box" size="0.0165 0.045 0.013" pos="0 0 0" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                    </body>
+                    <body name="right_tool_mount" pos="0 0 0" quat="1 0 0 0">
+                      <body name="right_gripper_adapter" pos="0 0 0" quat="1 0 0 0">
+                        <geom name="right_gripper_adapter_collar" type="cylinder" pos="0 0 0.0025" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.035 0.0025" />
+                        <geom name="right_gripper_adapter_plate" type="box" pos="0 0 0.0125" rgba=".855 .86 .845 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.048 0.035 0.0075" />
+                        <geom name="right_gripper_adapter_bolt_-43.75_-26.75" type="cylinder" pos="-0.04375 -0.02675 0.005" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0032 0.0006" />
+                        <geom name="right_gripper_adapter_bolt_-43.75_26.75" type="cylinder" pos="-0.04375 0.02675 0.005" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0032 0.0006" />
+                        <geom name="right_gripper_adapter_bolt_43.75_-26.75" type="cylinder" pos="0.04375 -0.02675 0.005" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0032 0.0006" />
+                        <geom name="right_gripper_adapter_bolt_43.75_26.75" type="cylinder" pos="0.04375 0.02675 0.005" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0032 0.0006" />
+                        <geom name="right_gripper_adapter_collision_0" type="box" size="0.048 0.035 0.01" pos="0 0 0.01" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                      </body>
+                      <body name="right_gripper_body" pos="0 0 0.02" quat="1 0 0 0">
+                        <geom name="right_gripper_body_pgi_body" type="mesh" pos="0 0 0" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="pgi_body" />
+                        <geom name="right_gripper_body_pgi_rail" type="mesh" pos="0 0 0" rgba=".162 .17 .18 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="pgi_rail" />
+                        <geom name="right_gripper_body_collision_0" type="box" size="0.0475 0.03085 0.03765" pos="0 0 0.03765" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                        <geom name="right_gripper_body_collision_1" type="box" size="0.047 0.006 0.0049" pos="0 0 0.0802" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                        <geom name="right_gripper_body_collision_2" type="box" size="0.007 0.0125 0.02" pos="0.054 0 0.03425" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                      </body>
+                      <body name="right_finger_left" pos="-0.04 0 0.02" quat="1 0 0 0" gravcomp="1">
+                        <joint name="right_finger_left_joint" type="slide" axis="1 0 0" damping="2" armature=".01" range="0 0.04" />
+                        <inertial pos="0.034 0.008 0.096" mass=".05" diaginertia=".0001 .0001 .0001" />
+                        <geom name="right_finger_left_slide" type="mesh" pos="0 0 0" rgba=".162 .17 .18 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="pgi_pos" />
+                        <geom name="right_finger_left_collision_0" type="box" size="0.026 0.011 0.0083" pos="0.02025 0.01735 0.0776" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                        <geom name="right_finger_left_foot" type="box" pos="0.036 0.01815 0.09" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0145 0.0075 0.004" />
+                        <geom name="right_finger_left_bridge" type="box" pos="0.04525 0.009 0.09" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00525 0.0025 0.004" />
+                        <geom name="right_finger_left_collision_1" type="box" size="0.0145 0.0075 0.004" pos="0.036 0.01815 0.09" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                        <geom name="right_finger_left_rim_0" type="cylinder" pos="0.02725 0.01815 0.094" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0034 0.00025" />
+                        <geom name="right_finger_left_head_0" type="cylinder" pos="0.02725 0.01815 0.09425" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0026 0.00025" />
+                        <geom name="right_finger_left_key_0" type="cylinder" pos="0.02725 0.01815 0.0945" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0014 0.00025" />
+                        <geom name="right_finger_left_rim_1" type="cylinder" pos="0.04125 0.01815 0.094" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0034 0.00025" />
+                        <geom name="right_finger_left_head_1" type="cylinder" pos="0.04125 0.01815 0.09425" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0026 0.00025" />
+                        <geom name="right_finger_left_key_1" type="cylinder" pos="0.04125 0.01815 0.0945" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0014 0.00025" />
+                        <geom name="right_finger_left_jaw" type="mesh" pos="0.04 0 0.086" rgba=".162 .17 .18 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="custom_jaw" quat="1 0 0 0" />
+                        <geom name="right_finger_left_collision_2" type="box" size="0.007 0.01 0.027" pos="0.047 0 0.113" mass="0" group="3" rgba=".99 .55 .08 .25" condim="4" priority="1" friction=".85 .003 .0001" solref=".005 1" solimp=".99 .995 .001" contype="1" conaffinity="1" />
+                        <site name="right_finger_left_inside" pos="0.04 0 0.12272" size=".0015" rgba="0 0 0 0" />
+                      </body>
+                      <body name="right_finger_right" pos="0.04 0 0.02" quat="1 0 0 0" gravcomp="1">
+                        <joint name="right_finger_right_joint" type="slide" axis="-1 0 0" damping="2" armature=".01" range="0 0.04" />
+                        <inertial pos="-0.034 -0.008 0.096" mass=".05" diaginertia=".0001 .0001 .0001" />
+                        <geom name="right_finger_right_slide" type="mesh" pos="0 0 0" rgba=".162 .17 .18 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="pgi_neg" />
+                        <geom name="right_finger_right_collision_0" type="box" size="0.026 0.011 0.0083" pos="-0.02025 -0.01735 0.0776" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                        <geom name="right_finger_right_foot" type="box" pos="-0.036 -0.01815 0.09" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0145 0.0075 0.004" />
+                        <geom name="right_finger_right_bridge" type="box" pos="-0.04525 -0.009 0.09" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00525 0.0025 0.004" />
+                        <geom name="right_finger_right_collision_1" type="box" size="0.0145 0.0075 0.004" pos="-0.036 -0.01815 0.09" mass="0" group="3" rgba=".99 .55 .08 .25" contype="1" conaffinity="1" />
+                        <geom name="right_finger_right_rim_0" type="cylinder" pos="-0.02725 -0.01815 0.094" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0034 0.00025" />
+                        <geom name="right_finger_right_head_0" type="cylinder" pos="-0.02725 -0.01815 0.09425" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0026 0.00025" />
+                        <geom name="right_finger_right_key_0" type="cylinder" pos="-0.02725 -0.01815 0.0945" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0014 0.00025" />
+                        <geom name="right_finger_right_rim_1" type="cylinder" pos="-0.04125 -0.01815 0.094" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0034 0.00025" />
+                        <geom name="right_finger_right_head_1" type="cylinder" pos="-0.04125 -0.01815 0.09425" rgba=".225 .24 .25 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0026 0.00025" />
+                        <geom name="right_finger_right_key_1" type="cylinder" pos="-0.04125 -0.01815 0.0945" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0014 0.00025" />
+                        <geom name="right_finger_right_jaw" type="mesh" pos="-0.04 0 0.086" rgba=".162 .17 .18 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="custom_jaw" quat="0 0 0 1" />
+                        <geom name="right_finger_right_collision_2" type="box" size="0.007 0.01 0.027" pos="-0.047 0 0.113" mass="0" group="3" rgba=".99 .55 .08 .25" condim="4" priority="1" friction=".85 .003 .0001" solref=".005 1" solimp=".99 .995 .001" contype="1" conaffinity="1" />
+                        <site name="right_finger_right_inside" pos="-0.04 0 0.12272" size=".0015" rgba="0 0 0 0" />
+                      </body>
+                      <body name="right_tcp" pos="0 0 0.16" quat="1 0 0 0">
+                        <site name="right_tcp" type="sphere" size=".002" rgba="0 0 0 0" />
+                      </body>
+                      <camera name="right_detail" pos="-0.192 -0.305 0.34" fovy="34" xyaxes="-0.586683824281 0.714407778157 0.381344485782 -0.690584594001 -0.195413151452 -0.696352366815" />
+                    </body>
+                  </body>
+                  <geom name="right_Link_05_housing" type="mesh" pos="0 0 0" rgba=".55 .072 .116 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_05_visual_housing" />
+                  <geom name="right_Link_05_silver" type="mesh" pos="0 0 0" rgba=".72 .735 .74 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_05_visual_silver" />
+                  <geom name="right_Link_05_seat_0" type="cylinder" pos="0 0 -0.043" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.041 0.0045" />
+                  <geom name="right_Link_05_gasket_0" type="cylinder" pos="0 0 -0.043" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0414 0.00175" />
+                  <geom name="right_Link_05_ring_61" type="cylinder" pos="0 0.061 0" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="1.57079633 0 0" size="0.041 0.0045" />
+                  <geom name="right_Link_05_seam" type="cylinder" pos="0 0.061 0" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="1.57079633 0 0" size="0.04125 0.0015" />
+                  <geom name="right_Link_05_ring_-68" type="cylinder" pos="0 -0.068 0" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="1.57079633 0 0" size="0.041 0.0045" />
+                  <geom name="right_Link_05_button" type="cylinder" pos="0 -0.075 0" rgba=".37 .405 .43 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="1.57079633 0 0" size="0.016 0.0015" />
+                  <geom name="right_Link_05_button_face" type="cylinder" pos="0 -0.076 0" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" euler="1.57079633 0 0" size="0.012 0.001" />
+                </body>
+                <geom name="right_Link_04_housing" type="mesh" pos="0 0 0" rgba=".55 .072 .116 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_04_visual_housing" />
+                <geom name="right_Link_04_silver" type="mesh" pos="0 0 0" rgba=".72 .735 .74 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_04_visual_silver" />
+              </body>
+              <geom name="right_Link_03_housing" type="mesh" pos="0 0 0" rgba=".55 .072 .116 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_03_visual_housing" />
+              <geom name="right_Link_03_silver" type="mesh" pos="0 0 0" rgba=".72 .735 .74 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_03_visual_silver" />
+              <geom name="right_Link_03_seat_368.5" type="cylinder" pos="0.3685 0 -0.061" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.041 0.0045" />
+              <geom name="right_Link_03_gasket_368.5" type="cylinder" pos="0.3685 0 -0.061" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0414 0.00175" />
+              <geom name="right_Link_03_index_368.5" type="box" pos="0.3685 0.0422 -0.036" rgba=".94 .73 .13 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.007 0.0005 0.003" />
+            </body>
+            <geom name="right_Link_02_housing" type="mesh" pos="0 0 0" rgba=".55 .072 .116 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_02_visual_housing" />
+            <geom name="right_Link_02_silver" type="mesh" pos="0 0 0" rgba=".72 .735 .74 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_02_visual_silver" />
+            <geom name="right_Link_02_seat_0" type="cylinder" pos="0 0 -0.071" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.061 0.0045" />
+            <geom name="right_Link_02_gasket_0" type="cylinder" pos="0 0 -0.071" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0614 0.00175" />
+            <geom name="right_Link_02_seat_430" type="cylinder" pos="0.43 0 -0.071" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.061 0.0045" />
+            <geom name="right_Link_02_gasket_430" type="cylinder" pos="0.43 0 -0.071" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0614 0.00175" />
+            <geom name="right_Link_02_index_0" type="box" pos="0 0.0625 -0.094" rgba=".94 .73 .13 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.007 0.0005 0.003" />
+            <geom name="right_Link_02_index_430" type="box" pos="0.43 -0.0625 -0.094" rgba=".94 .73 .13 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.007 0.0005 0.003" />
+          </body>
+          <geom name="right_Link_01_housing" type="mesh" pos="0 0 0" rgba=".55 .072 .116 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_01_visual_housing" />
+          <geom name="right_Link_01_silver" type="mesh" pos="0 0 0" rgba=".72 .735 .74 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="Link_01_visual_silver" />
+          <geom name="right_Link_01_seat_0" type="cylinder" pos="0 0 -0.071" rgba=".64 .67 .685 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.061 0.0045" />
+          <geom name="right_Link_01_gasket_0" type="cylinder" pos="0 0 -0.071" rgba=".10 .11 .12 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0614 0.00175" />
+          <geom name="right_Link_01_index_0" type="box" pos="0 0.0625 -0.046" rgba=".94 .73 .13 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.007 0.0005 0.003" />
+        </body>
+      </body>
+      <body name="rear_fan_1.285" pos="-0.4175 0 1.285" euler="0 0 3.14159265">
+        <geom name="rear_fan_1.285_vent" type="cylinder" pos="0 0 0" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.039 0.0015" euler="0 1.57079633 0" />
+        <geom name="rear_fan_1.285_guard" type="mesh" pos="0.002 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="guard_upper" />
+        <geom name="rear_fan_1.285_rib_-1" type="box" pos="0.0023 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.0013 0.039" euler="-0.785398163 0 0" />
+        <geom name="rear_fan_1.285_screw_-1_-1" type="cylinder" pos="0.0006 -0.03159 -0.03159" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="rear_fan_1.285_screw_-1_1" type="cylinder" pos="0.0006 -0.03159 0.03159" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="rear_fan_1.285_rib_1" type="box" pos="0.0023 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.0013 0.039" euler="0.785398163 0 0" />
+        <geom name="rear_fan_1.285_screw_1_-1" type="cylinder" pos="0.0006 0.03159 -0.03159" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="rear_fan_1.285_screw_1_1" type="cylinder" pos="0.0006 0.03159 0.03159" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+      </body>
+      <body name="rear_fan_0.594" pos="-0.4175 0 0.594" euler="0 0 3.14159265">
+        <geom name="rear_fan_0.594_vent" type="cylinder" pos="0 0 0" rgba=".047 .055 .063 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.031 0.0015" euler="0 1.57079633 0" />
+        <geom name="rear_fan_0.594_guard" type="mesh" pos="0.002 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" mesh="guard_lower" />
+        <geom name="rear_fan_0.594_rib_-1" type="box" pos="0.0023 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.0013 0.031" euler="-0.785398163 0 0" />
+        <geom name="rear_fan_0.594_screw_-1_-1" type="cylinder" pos="0.0006 -0.02511 -0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="rear_fan_0.594_screw_-1_1" type="cylinder" pos="0.0006 -0.02511 0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="rear_fan_0.594_rib_1" type="box" pos="0.0023 0 0" rgba=".87 .89 .89 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0006 0.0013 0.031" euler="0.785398163 0 0" />
+        <geom name="rear_fan_0.594_screw_1_-1" type="cylinder" pos="0.0006 0.02511 -0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+        <geom name="rear_fan_0.594_screw_1_1" type="cylinder" pos="0.0006 0.02511 0.02511" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.00225 0.001" euler="0 1.57079633 0" />
+      </body>
+      <geom name="base_link_hatch_seam_-1" type="box" pos="-0.249 -0.0955 1.297" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.105 0.0008 0.094" />
+      <geom name="base_link_hatch_-1" type="box" pos="-0.249 -0.0965 1.297" rgba=".82 .84 .84 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.103 0.0008 0.092" />
+      <geom name="base_link_cabinet_seam_-1_-0.37" type="box" pos="-0.37 -0.254 0.419" rgba=".62 .65 .67 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0008 0.0005 0.117" />
+      <geom name="base_link_cabinet_bolt_-1_-0.37" type="cylinder" pos="-0.37 -0.205 0.536" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.003 0.0005" />
+      <geom name="base_link_cabinet_seam_-1_0.31" type="box" pos="0.31 -0.254 0.419" rgba=".62 .65 .67 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0008 0.0005 0.117" />
+      <geom name="base_link_cabinet_bolt_-1_0.31" type="cylinder" pos="0.31 -0.205 0.536" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.003 0.0005" />
+      <geom name="base_link_hatch_seam_1" type="box" pos="-0.249 0.0955 1.297" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.105 0.0008 0.094" />
+      <geom name="base_link_hatch_1" type="box" pos="-0.249 0.0965 1.297" rgba=".82 .84 .84 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.103 0.0008 0.092" />
+      <geom name="base_link_cabinet_seam_1_-0.37" type="box" pos="-0.37 0.254 0.419" rgba=".62 .65 .67 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0008 0.0005 0.117" />
+      <geom name="base_link_cabinet_bolt_1_-0.37" type="cylinder" pos="-0.37 0.205 0.536" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.003 0.0005" />
+      <geom name="base_link_cabinet_seam_1_0.31" type="box" pos="0.31 0.254 0.419" rgba=".62 .65 .67 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.0008 0.0005 0.117" />
+      <geom name="base_link_cabinet_bolt_1_0.31" type="cylinder" pos="0.31 0.205 0.536" rgba=".36 .40 .42 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.003 0.0005" />
+      <geom name="base_link_estop_label" type="cylinder" pos="-0.296 0.039 1.4175" rgba=".94 .74 .14 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.026 0.0006" />
+      <geom name="base_link_estop_collar" type="cylinder" pos="-0.296 0.039 1.423" rgba=".135 .15 .165 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.016 0.005" />
+      <geom name="base_link_estop_neck" type="cylinder" pos="-0.296 0.039 1.434" rgba=".81 .075 .045 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.012 0.006" />
+      <geom name="base_link_estop_cap" type="cylinder" pos="-0.296 0.039 1.445" rgba=".81 .075 .045 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.02 0.006" />
+      <geom name="base_link_amr_button_rim" type="cylinder" pos="0.475 -0.166 0.167" rgba=".94 .74 .14 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.018 0.003" euler="0 1.57079633 0" />
+      <geom name="base_link_amr_button" type="cylinder" pos="0.481 -0.166 0.167" rgba=".81 .075 .045 1" group="2" mass="0" contype="0" conaffinity="0" material="inspection_surface" size="0.012 0.005" euler="0 1.57079633 0" />
+    </body>
+    <light pos="1 -1 4" dir="-.32 .32 -1" cutoff="36" diffuse=".20 .20 .20" specular=".02 .02 .02" castshadow="true" />
+    <camera name="overview" pos="2.38 1.62 1.66" fovy="39" xyaxes="-0.56920997883 0.822192191644 0 -0.227629207952 -0.157589451659 0.960911290605" />
+    <camera name="video_front" pos="1.156 0 1.483" fovy="70" xyaxes="0 1 -0 -0.395644514967 0 0.918403733538" />
+    <camera name="shoulders" pos="2.02 0 1.53" fovy="35" xyaxes="0 1 -0 -0.149347695396 0 0.988784741933" />
+  </worldbody>
+  <equality>
+    <joint name="left_finger_right_joint_mimic" joint1="left_finger_right_joint" joint2="left_finger_left_joint" polycoef="0 1 0 0 0" solref=".004 1" solimp=".999 .999 .001" />
+    <joint name="right_finger_right_joint_mimic" joint1="right_finger_right_joint" joint2="right_finger_left_joint" polycoef="0 1 0 0 0" solref=".004 1" solimp=".999 .999 .001" />
+  </equality>
+  <keyframe>
+    <key name="walkaround" qpos="0 0 -1.34390352404 2.07694180987 2.07694180987 0.436332312999 -0.907571211037 0.663225115758 0.04 0.04 -1.65806278939 1.09955742876 -1.78023583703 2.28638132011 0.925024503557 3.05432619099 0.04 0.04" ctrl="-1.34390352404 2.07694180987 2.07694180987 0.436332312999 -0.907571211037 0.663225115758 -1.65806278939 1.09955742876 -1.78023583703 2.28638132011 0.925024503557 3.05432619099 0.08 0.08" />
+    <key name="installation_screenshots" qpos="0 0 -0.0538608607165 1.82173976665 0.928061376455 3.11981094452 -2.99133725829 4.87316871108 0 0 -2.87199164403 1.41081944756 -1.64949322277 3.29032961244 -3.4880579634 3.58960121928 0 0" ctrl="-0.0538608607165 1.82173976665 0.928061376455 3.11981094452 -2.99133725829 4.87316871108 -2.87199164403 1.41081944756 -1.64949322277 3.29032961244 -3.4880579634 3.58960121928 0 0" />
+    <key name="zero" qpos="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" ctrl="0 0 0 0 0 0 0 0 0 0 0 0 0 0" />
+  </keyframe>
+  <contact>
+    <exclude body1="left_gripper_body" body2="left_finger_left" />
+    <exclude body1="left_gripper_body" body2="left_finger_right" />
+    <exclude body1="right_gripper_body" body2="right_finger_left" />
+    <exclude body1="right_gripper_body" body2="right_finger_right" />
+  </contact>
+  <tendon>
+    <fixed name="left_gap">
+      <joint joint="left_finger_left_joint" coef="1" />
+      <joint joint="left_finger_right_joint" coef="1" />
+    </fixed>
+    <fixed name="right_gap">
+      <joint joint="right_finger_left_joint" coef="1" />
+      <joint joint="right_finger_right_joint" coef="1" />
+    </fixed>
+  </tendon>
+  <actuator>
+    <position name="sim_left_joint_1" joint="left_joint_1" kp="1100" kv="65" ctrlrange="-6.28 6.28" forcerange="-120 120" />
+    <position name="sim_left_joint_2" joint="left_joint_2" kp="1100" kv="65" ctrlrange="-1.48 4.62" forcerange="-120 120" />
+    <position name="sim_left_joint_3" joint="left_joint_3" kp="1100" kv="65" ctrlrange="-3.05 3.05" forcerange="-120 120" />
+    <position name="sim_left_joint_4" joint="left_joint_4" kp="1100" kv="65" ctrlrange="-1.48 4.62" forcerange="-120 120" />
+    <position name="sim_left_joint_5" joint="left_joint_5" kp="1100" kv="65" ctrlrange="-6.28 6.28" forcerange="-120 120" />
+    <position name="sim_left_joint_6" joint="left_joint_6" kp="1100" kv="65" ctrlrange="-6.28 6.28" forcerange="-120 120" />
+    <position name="sim_right_joint_1" joint="right_joint_1" kp="1100" kv="65" ctrlrange="-6.28 6.28" forcerange="-120 120" />
+    <position name="sim_right_joint_2" joint="right_joint_2" kp="1100" kv="65" ctrlrange="-1.48 4.62" forcerange="-120 120" />
+    <position name="sim_right_joint_3" joint="right_joint_3" kp="1100" kv="65" ctrlrange="-3.05 3.05" forcerange="-120 120" />
+    <position name="sim_right_joint_4" joint="right_joint_4" kp="1100" kv="65" ctrlrange="-1.48 4.62" forcerange="-120 120" />
+    <position name="sim_right_joint_5" joint="right_joint_5" kp="1100" kv="65" ctrlrange="-6.28 6.28" forcerange="-120 120" />
+    <position name="sim_right_joint_6" joint="right_joint_6" kp="1100" kv="65" ctrlrange="-6.28 6.28" forcerange="-120 120" />
+    <position name="left_opening" tendon="left_gap" kp="4000" kv="22" ctrlrange="0 .08" forcerange="-40 40" />
+    <position name="right_opening" tendon="right_gap" kp="4000" kv="22" ctrlrange="0 .08" forcerange="-40 40" />
+  </actuator>
+</mujoco>
