@@ -400,3 +400,99 @@ Remote control state transitioned to True successfully.
 - 首次测试 6D 姿态时保持空载，并降低旋转比例和最大步长。
 - `gripper_initialize:=true` 会使夹爪执行初始化动作，接线或维修后先确认安全。
 - AMR 急停逻辑上线前必须按现场安全流程单独验证。
+
+## 遥操作输入保护与第一阶段验收
+
+`rc_ctrl_node` 分别用本机单调时钟记录有效手柄位姿和按键消息的接收时间。
+`input_timeout_s` 默认为 0.25 秒（节点启动参数，必须为正数）。任一路超时、
+位姿无效或 Grip 轴无效时，节点撤销运动许可；若 SDK 仍可用，会沿用现有的
+连续零增量 hold。输入恢复后必须先收到 Grip 松开，再重新按下以采集新参考位姿。
+驱动无法在执行器或 SDK 阻塞期间保证超时立即执行，hold 也不是独立安全功能。
+桥接节点按 `publish_rate` 周期发送 Joy，即使按键保持不变也作为输入心跳；
+节点停止发布时仍由驱动超时保护处理。
+
+按 Grip 时，如果控制器已退出伺服模式，节点会沿用原来的恢复流程：检测碰撞、
+尝试 `collision_recover` 和 `clear_error`，然后按需上电、使能并重新进入伺服。
+若控制器仍报告处于伺服模式，原有逻辑直接返回，不会主动清错。恢复是否成功
+取决于控制器状态及厂商接口返回值；硬急停和其他不可自动恢复状态仍需按设备
+规程处理。连续五次 hold 失败后停止 hold 流，伺服错误和报警仍会记录日志。
+输入超时后仍需先松开 Grip，重新按下才会触发恢复和重新锚定。
+
+每约 5 秒日志输出 `servo 5s`：调用次数、错误次数、超过 12 ms 的调用间隔
+数、最大调用间隔和最大 SDK 调用耗时。统计覆盖运动和 hold；调用暂停后重新
+开始的间隔也会计入，不能直接当作纯调度抖动或机器人停机时间。原黑匣子 CSV
+格式保持不变。
+
+### 测试流程
+
+1. **不接机械臂的编译和单元测试**（在已配置 ROS 2 Humble 的 ARM64 主机）：
+   ```bash
+   cd /home/admin/Documents/dj_main/XRToolKit/demo
+   source /opt/ros/humble/setup.bash
+   colcon build --packages-select jaka_msgs jaka_driver --cmake-args -DBUILD_TESTING=ON
+   colcon test --packages-select jaka_driver --event-handlers console_direct+
+   colcon test-result --verbose
+   PYTHONPATH="src/xrt_teleop:$PYTHONPATH" python3 -m pytest -q src/xrt_teleop/test
+   ```
+   `servo_guard_test` 检查位姿和按键分别过期、时间倒退和无效时间；这不覆盖
+   ROS 回调、SDK 阻塞或机械臂实际停机。
+2. **现场准备**：仅由现场人员在硬急停可用、工作区清空、空载低速条件下执行。
+   首先记录两臂、固件、SDK、负载和测试日期；确认日志目录可写，启动后确认
+   两路输入正常，先松 Grip，再按下并小幅移动，观察日志和实际运动。
+3. **分别中断输入**：在现场人员监护下，分别停止位姿、按键输入或停止上游
+   节点，确认约一个超时窗口后出现 `input stale`，运动许可被撤销，且机器人
+   实际停稳；记录中断到停稳的时间和距离。恢复数据但保持 Grip 按下，确认
+   不会自动恢复；松开再按下，确认重新锚定且没有跳动。左右臂各测一次。
+4. **故障及恢复**：由现场人员在安全条件下按厂商流程触发可恢复的碰撞或报警，
+   确认控制器退出伺服后，按 Grip 会尝试清除并恢复；检查 `collision_recover`、
+   `clear_error` 和重新使能的日志及设备实际状态。恢复期间若松开 Grip 或输入
+   超时，不应进入跟随；恢复输入后须重新松开再按下。急停、掉电、网络断开和
+   SDK 阻塞需单独验证；不得用软件 hold 或日志替代硬件急停及实际停稳测量。
+5. **节拍基线**：分别记录空闲、双臂遥操作、夹爪操作和相机负载下的 `servo 5s`
+   统计及黑匣子，检查错误、最大间隔和最大调用耗时。比较两臂数据，保留原始
+   日志；如出现长阻塞或失联后未能及时停稳，应停止后续运动并排查。
+
+第一次真机测试应从 hold 和极低速小位移开始；未完成现场验证前，不应将本次
+改动视为经过验证的安全控制功能。
+
+## EDG 笛卡尔接口实验（不替换默认遥操作）
+
+仅供现场有人监护、硬急停可用时的空载测试。`rc_ctrl_edg_node` 是独立实验节点，
+采用 `V2.3.2dev_linux` 的 `edg_servo_p(INCR)`；原 `rc_ctrl_node` 和默认启动脚本
+仍使用原来的 SDK。两套 SDK 的结构体布局不同，不能混用头文件和库。
+
+2026-12-19 在该主机的测试：左右臂分别执行 5 秒零增量保持，各 625 次发送、
+0 次返回错误；左臂另做 +X 方向 1 mm 增量测试，反馈变化约 +1.004 mm。
+左臂 EDG ROS 节点单独保持后 SIGINT 测试退出码为 0。以上不代表双臂并发、遥操作
+输入丢失、网络断开、夹爪或实际停机距离已经验证。
+
+```bash
+cd /home/admin/Documents/dj_main/XRToolKit/demo
+source /opt/ros/humble/setup.bash
+colcon build --packages-select jaka_driver --cmake-args -DXRT_BUILD_EDG_TELEOP=ON
+source install/setup.bash
+ldd install/jaka_driver/lib/jaka_driver/rc_ctrl_edg_node | grep libjakaAPI
+```
+
+运行前必须确认实际加载 `jaka_edg_aarch64_min` 的 V2.3.2dev 库或其相同哈希的
+`install/jaka_driver/lib/jaka_driver/edg/libjakaAPI.so`；不要让 `LD_LIBRARY_PATH`
+覆盖为旧版同名库。现场确认手柄/工作区/急停，必须关闭旧遥操作及其他 SDK 会话。
+节点要求控制器已上电、已使能、无报警且不在伺服模式，不主动上电或更改碰撞、
+滤波设置。实验节点默认禁用夹爪、禁用姿态控制，并将平移增量硬限制在每周期
+0.1 mm；输入与 EDG 反馈都有效后才允许松开再按 Grip 进入跟随。反馈时间戳的
+字段含义及断网行为还需要厂商确认和断网实测，不能当作经认证的安全功能。
+
+仅在已完成现场风险确认且上游 Quest bridge 已运行后，使用以下命令进行**左臂**
+低速测试；同一根臂不能同时启动其他 SDK 节点。停止时松开 Grip，再 Ctrl-C：
+
+```bash
+ros2 run jaka_driver rc_ctrl_edg_node --ros-args \
+  -p arm_name:=left -p edg_client_ip:=192.168.71.51 -p edg_port:=10010 \
+  -p edg_enable_gripper:=false -p use_rpy_ctrl:=false \
+  -p servo_max_tran_step_mm:=0.1
+```
+
+右臂单独测试时将 `arm_name` 改为 `right`、端口改为 `10011`。先逐臂验证，
+未经双臂并发与失联测试不要带载。实验节点目前仅依靠 EDG 反馈实现基本反馈
+有效性检查，控制器报警轮询、夹爪并发和异常停机仍需进一步验证；保留现场
+黑匣子与终端日志。异常时立即停止测试并由现场人员检查设备状态。

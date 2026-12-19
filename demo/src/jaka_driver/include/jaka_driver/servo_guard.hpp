@@ -10,6 +10,14 @@
 namespace jaka_guard
 {
 
+// Freshness uses local monotonic reception times, never remote ROS timestamps.
+inline bool inputs_fresh(double now, double pose, double joy, double timeout)
+{
+  return std::isfinite(now) && std::isfinite(pose) && std::isfinite(joy) &&
+         std::isfinite(timeout) && timeout > 0.0 && pose > 0.0 && joy > 0.0 &&
+         now >= pose && now >= joy && now - pose <= timeout && now - joy <= timeout;
+}
+
 // Translation increment (mm per 8 ms cycle) that was actually submitted last
 // cycle. Only a successful servo_p call may advance it.
 struct AccelState
