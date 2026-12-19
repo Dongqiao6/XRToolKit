@@ -29,6 +29,9 @@ _DECISION = {
     "REVOKED": MotionPermit.REVOKED,
 }
 
+def _refresh_due(now, last_publish, period):
+    return (now - last_publish) >= period
+
 
 class SupervisorNode(Node):
     def __init__(self):
@@ -134,8 +137,8 @@ class SupervisorNode(Node):
 
     def _publish(self, p, force=False):
         now = time.monotonic()
-        if not force and p.seq == self._last_pub_seq and \
-                (now - self._last_pub_t) < max(0.5, self._period):
+        if not force and p.seq == self._last_pub_seq and not _refresh_due(
+                now, self._last_pub_t, self._period):
             return
         m = MotionPermit()
         m.header.stamp = self.get_clock().now().to_msg()

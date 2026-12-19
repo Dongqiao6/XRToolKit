@@ -40,24 +40,36 @@ def test_occupied_revokes_and_latches_until_confirm():
     assert (p.decision, p.latched) == ("GRANTED", False)
 
 
-def test_unknown_alone_does_not_stop():
+def test_unknown_alone_revokes_without_latching():
     m = make(require_teleop_heartbeat=False)
     p = m.observe("camera_top", "UNKNOWN", 0.0)
+    assert (p.decision, p.latched) == ("REVOKED", False)
+
+
+def test_unknown_after_clear_revokes_and_clear_restores():
+    m = make(require_teleop_heartbeat=False)
+    assert m.observe("camera_top", "CLEAR", 0.0).decision == "GRANTED"
+    p = m.observe("camera_top", "UNKNOWN", 0.1)
+    assert (p.decision, p.latched) == ("REVOKED", False)
+    p = m.observe("camera_top", "CLEAR", 0.2)
     assert (p.decision, p.latched) == ("GRANTED", False)
 
 
-def test_unknown_after_clear_keeps_grants():
+def test_unknown_after_near_revokes_then_near_restores_slow():
     m = make(require_teleop_heartbeat=False)
-    m.observe("camera_top", "CLEAR", 0.0)
+    assert m.observe("camera_top", "NEAR", 0.0).decision == "SLOW"
     p = m.observe("camera_top", "UNKNOWN", 0.1)
-    assert (p.decision, p.latched) == ("GRANTED", False)
-
-
-def test_unknown_after_near_keeps_slow():
-    m = make(require_teleop_heartbeat=False)
-    m.observe("camera_top", "NEAR", 0.0)
-    p = m.observe("camera_top", "UNKNOWN", 0.1)
+    assert (p.decision, p.latched) == ("REVOKED", False)
+    p = m.observe("camera_top", "NEAR", 0.2)
     assert (p.decision, p.latched) == ("SLOW", False)
+
+
+def test_unknown_from_any_source_vetoes_clear():
+    m = make(require_teleop_heartbeat=False,
+             required_sources=("camera_top",))
+    m.observe("camera_top", "CLEAR", 0.0)
+    p = m.observe("camera_side", "UNKNOWN", 0.1)
+    assert (p.decision, p.latched) == ("REVOKED", False)
 
 
 def test_unknown_after_occupied_holds_until_clear_and_confirm():
@@ -180,4 +192,4 @@ def test_single_occupied_frame_does_not_leave_lost_memory():
     m.observe("camera_top", "CLEAR", 0.0)
     m.observe("camera_top", "OCCUPIED", 0.1)
     p = m.observe("camera_top", "UNKNOWN", 0.2)
-    assert (p.decision, p.latched) == ("GRANTED", False)
+    assert (p.decision, p.latched) == ("REVOKED", False)

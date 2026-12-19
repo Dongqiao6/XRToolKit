@@ -199,6 +199,7 @@ class SafetyStateMachine:
         lost_after = False
         lost_source = ""
         has_unknown = False
+        unknown_source = ""
         for source_id, state in fresh:
             if state == OCCUPIED:
                 known.append((OCCUPIED, source_id))
@@ -206,6 +207,7 @@ class SafetyStateMachine:
                 known.append((state, source_id))
             elif state == UNKNOWN:
                 has_unknown = True
+                unknown_source = source_id
                 if self._stable.get(source_id) == OCCUPIED:
                     lost_after = True
                     lost_source = source_id
@@ -215,6 +217,9 @@ class SafetyStateMachine:
                           "人进过区域后跟丢了（看不清）",
                           lost_after_occupied=True)
 
+        if has_unknown:
+            return Status(UNKNOWN, unknown_source, "看不清，未见过人")
+
         if known:
             state, source_id = max(known, key=lambda x: _RANK[x[0]])
             if state == OCCUPIED:
@@ -222,9 +227,6 @@ class SafetyStateMachine:
             if state == NEAR:
                 return Status(NEAR, source_id, "人在旁边")
             return Status(CLEAR, source_id, "区域空闲")
-
-        if has_unknown:
-            return Status(UNKNOWN, "camera_top", "看不清，未见过人")
 
         return Status(None, "startup", "还没有有效观察")
 
@@ -270,14 +272,10 @@ class SafetyStateMachine:
         if status.worst == CLEAR:
             return self._set(GRANTED, "区域空闲", status.source, False)
         if status.worst == UNKNOWN:
-            # 单独 UNKNOWN 不停止；上一次稳定是 NEAR 时仍慢速。
-            if self._last_stable() == NEAR:
-                return self._set(SLOW, "看不清，旁边有人过，保持慢速",
-                                 status.source, False)
-            return self._set(GRANTED, "看不清，未见过人（按策略不停止）",
-                             status.source, False)
+            # Unknown is not safe: revoke now, then reevaluate on fresh input.
+            return self._set(REVOKED, "看不清，撤销许可", status.source, False)
 
-        # 启动中：还没看到任何观察。
+        # 启动中：还没有看到任何观察
         return self._set(REVOKED, status.why or "还没有有效观察",
                          status.source, self._hold_latched)
 
