@@ -1,0 +1,65 @@
+{
+  "success": true,
+  "output_dir": "/home/admin/Documents/dj_main/XRToolKit/others/jetson_safety_bench/results/orin_camera_20261208_run2",
+  "suites": {
+    "upgrade": {
+      "argv": [
+        "/home/admin/Documents/dj_main/XRToolKit/others/jetson_safety_bench/.venv/bin/python",
+        "-u",
+        "/home/admin/Documents/dj_main/XRToolKit/others/jetson_safety_bench/run_bench.py",
+        "--compare-upgrade",
+        "--gc",
+        "off",
+        "--output",
+        "/home/admin/Documents/dj_main/XRToolKit/others/jetson_safety_bench/results/orin_camera_20261208_run2/upgrade.json"
+      ],
+      "returncode": 0,
+      "wall_seconds": 127.88226256800044,
+      "camera_frame_before": 143,
+      "camera_frame_after": 1162,
+      "camera_messages_received": 852,
+      "output": "/home/admin/Documents/dj_main/XRToolKit/others/jetson_safety_bench/results/orin_camera_20261208_run2/upgrade.json"
+    },
+    "wholebody": {
+      "argv": [
+        "/home/admin/Documents/dj_main/XRToolKit/others/jetson_safety_bench/.venv/bin/python",
+        "-u",
+        "/home/admin/Documents/dj_main/XRToolKit/others/jetson_safety_bench/run_bench.py",
+        "--compare-wholebody",
+        "--gc",
+        "off",
+        "--output",
+        "/home/admin/Documents/dj_main/XRToolKit/others/jetson_safety_bench/results/orin_camera_20261208_run2/wholebody.json"
+      ],
+      "returncode": 0,
+      "wall_seconds": 14.575834715000383,
+      "camera_frame_before": 1162,
+      "camera_frame_after": 1287,
+      "camera_messages_received": 98,
+      "output": "/home/admin/Documents/dj_main/XRToolKit/others/jetson_safety_bench/results/orin_camera_20261208_run2/wholebody.json"
+    }
+  },
+  "camera": {
+    "argv": [
+      "/home/admin/Documents/dj_main/XRToolKit/camera_zone/.venv/bin/python",
+      "-u",
+      "/home/admin/Documents/dj_main/XRToolKit/camera_zone/camera_zone.py",
+      "--backend",
+      "orbbec",
+      "--rate",
+      "10"
+    ],
+    "messages": 1127,
+    "frame": 1321,
+    "frame_t": 177.76,
+    "last_msg": 22722.457540577,
+    "errors": 0,
+    "states": {
+      "0": 1127
+    },
+    "first_frame_elapsed_s": 9.594347483001911,
+    "returncode": 0
+  },
+  "warmup_seconds": 30.0,
+  "total_wall_seconds": 187.96253919300216
+}

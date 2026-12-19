@@ -1,0 +1,74 @@
+{
+  "time": "2026-12-08T20:58:58.787134+08:00",
+  "platform": "Linux-5.15.148-tegra-aarch64-with-glibc2.35",
+  "device_model": "NVIDIA Jetson AGX Orin Developer Kit",
+  "cpu_count": 12,
+  "power_mode": "NV Power Mode: MAXN\n0\n",
+  "jetpack": "nvidia-jetpack\t6.2.1+b38\nnvidia-l4t-core\t36.4.4-20250616085344\n",
+  "display": ":1",
+  "camera_env": {
+    "OPENBLAS_NUM_THREADS": null,
+    "OMP_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "PERF_EVERY": null,
+    "VIEWER_MEM": null,
+    "POSE_BACKEND": null,
+    "HAND_EVERY": null
+  },
+  "bench_threads": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "camera_sha256": {
+    "zone_rerun.py": "b9af47061c5504ee690b7d99d52c860f668d74cbc7fbffdf0a19c28927d376fe",
+    "zone_monitor.py": "b80450d424c7617e1af01213f64dbbadfb0c3a71c298c7e753280c7e56a452de",
+    "camera_backend.py": "d45c9e169614c09392a043069a5f4c36e4622358f269faf7f00158057fc1e12a"
+  },
+  "bench_sha256": {
+    "strict_qp.py": "4df59b464b38573335d317f4dab7a986a848f0eac400c4b5e755c7c6b4f96ab0",
+    "geometry_batch.cpp": "6551e3d2e149a27caccf6376d952ff01d51f411f35ed2265dddf6d762dadf9af",
+    "run_bench.py": "c4d4eb652df1352671d34b3787dd9635128319cac7564052e39745f668f7d84d",
+    "fast_geometry.cpp": "ec23be6cc9930b1b9a336abd69f3c2afaeb50c534c6d193e20f552a6bb864fe1",
+    "subset_replay.py": "758cfd7e4370d665918903a3b2c8be8ed004020fc1a0251dc555656c826590a8",
+    "run_with_rerun.py": "80fc1f3279e4d68695bf8c4ce248cde344ae846e59812be8ecd89ae2fdcd579c",
+    "compare_upgrade.py": "98812b56407861768df134fbcf5fb5d51593e5206960ff6b940854d5fca8b5e6",
+    "native_wholebody.py": "861a44cf7e9f38b2e61b5325dc3b1212044d972e27596b101b1697225ccc52c2",
+    "geometry.cpp": "13c6b91143f07222135bcd31de8fd3910d3f027adf4acd5bd61b312216216dc4",
+    "qp_backends.py": "5a0cf567fa0e108fbc0a91addad3a8a51224dec3acb3b3f996fcdb4d7085c237",
+    "compare_wholebody.py": "10df41ff35c2c7ac9a2bb6ed6abedcfdf05144a41fe16fde6ff7b31dd8e59809",
+    "task_replay_v3.npz": "c4e88d76338b0c6c317caf95633a4e6b066ee1e3450f144af376903417a8d086",
+    "task_replay_v2.npz": "32118502b1a017a1e8732eb29277c7c0e9fb60767c8a7076ad844e720eaf0a52",
+    "build_linux.sh": "c5461d6e15c556ea449f5dc8ad936bc0dd059d1de18758b778bd56e8c02b341c",
+    "libgeometry.so": "b2d6c0ee5761cb84368c29da6ba0b48e45b1816d5ef070509569da7390c2de20",
+    "fast_geometry.py": "3d74733b8948afcba3425721e97ddc26bb696193308c9b8c8745243a7096d8a9",
+    "task_replay.npz": "dc86bc9b9b270a609f1982f562ad05d83e63612053410954010e70ac8a83ddb5",
+    "wholebody.cpp": "3605d1a241637458dfcd9a1dae718c7ac398e4beda403d5880f36d4031dd9445",
+    "geometry_replay.py": "3b04f297712b2792957ad2f340d58a3713713953973cf064b2ce0d28905624b1",
+    "run_with_camera.py": "f5f8a951a54e8cc521f879fa4bb9eca20958f6e08594b68883178ed8302ba5b5",
+    "reference_wholebody.py": "6020622d56d9acfd0cbdd7bde1b8988527bf750f904166fe270f4327260769ef",
+    "geometry_audit.py": "d6f28522ba3ea0abd8404f475a5143f8b2c33076821d82d04a7567ff267e265e"
+  },
+  "cpu_policy": {
+    "policy8": {
+      "scaling_governor": "schedutil",
+      "scaling_min_freq": "729600",
+      "scaling_max_freq": "2201600"
+    },
+    "policy4": {
+      "scaling_governor": "schedutil",
+      "scaling_min_freq": "729600",
+      "scaling_max_freq": "2201600"
+    },
+    "policy0": {
+      "scaling_governor": "schedutil",
+      "scaling_min_freq": "729600",
+      "scaling_max_freq": "2201600"
+    }
+  },
+  "gpu_policy": {
+    "governor": "nvhost_podgov",
+    "min_freq": "306000000",
+    "max_freq": "1300500000"
+  }
+}

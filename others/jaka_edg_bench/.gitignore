@@ -1,0 +1,6 @@
+# build artifacts and runtime logs of the EDG test harness
+/edg_dual_test
+*.csv
+*.log
+/obs_left.csv
+/obs_right.csv

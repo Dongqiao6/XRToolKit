@@ -399,7 +399,7 @@ def main():
 
     cam = open_camera(a.backend, W, H, FPS)
     pose, hands_det = make_pose(), make_hands()
-    grader, gate, qgate = Grader(), MotionGate(), QualityGate()
+    grader, mgate, qgate = Grader(), MotionGate(), QualityGate()
     period = 1.0 / a.rate if a.rate > 0 else 0.0
 
     t0, last_pub, n, last_state = time.time(), 0.0, 0, None
@@ -428,7 +428,7 @@ def main():
                 q_ok, q_why = frame_quality(fr.depth, fr.color)
                 blind, blind_s = qgate.feed(q_ok, t)
                 raw, why, info = judge(lms, hlist, fr.depth, cam.intr, ground,
-                                       gate, t, (blind, q_why, blind_s))
+                                       mgate, t, (blind, q_why, blind_s))
                 n_err = 0
             except Exception as e:
                 n_err += 1

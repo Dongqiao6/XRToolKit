@@ -1,11 +1,12 @@
 """安全状态机：观察、许可、锁存、确认的纯逻辑实现。
 
-策略（2026-11-20 对齐）：
-  - 只有 **当前 OCCUPIED / 手伸入 / 头伸入** 才直接停止。
-  - UNKNOWN 单独出现不停止；但如果上一次稳定观察是 OCCUPIED（人进过区，
-    随后模型跟丢），要一直 HOLD 到重新看到 CLEAR/NEAR 并由人工确认。
-  - 观察超时、观察源消失、遥操作心跳丢失仍然 HOLD（感知/链路故障不能
-    和“画面里暂时看不清”混为一谈）。
+策略：
+  - **当前 OCCUPIED / 手伸入 / 头伸入** 去抖确认后撤销许可并锁存，直到区域
+    清空并人工确认。
+  - `UNKNOWN` 按最不利情况立即撤销许可；如果此前见过 `OCCUPIED` 后跟丢，
+    保持锁存直到重新看到 `CLEAR/NEAR` 并由人工确认。
+  - 观察超时、观察源消失、遥操作心跳丢失同样撤销许可并锁存（感知/链路故障
+    不能和“画面里暂时看不清”混为一谈）。
   - NEAR 给 SLOW；CLEAR 给 GRANTED。
   - 确认后仍不自动跟随；双臂/底盘由各自执行端重新建立。
 """
@@ -199,6 +200,7 @@ class SafetyStateMachine:
         lost_after = False
         lost_source = ""
         has_unknown = False
+        unknown_source = ""
         for source_id, state in fresh:
             if state == OCCUPIED:
                 known.append((OCCUPIED, source_id))
@@ -206,6 +208,7 @@ class SafetyStateMachine:
                 known.append((state, source_id))
             elif state == UNKNOWN:
                 has_unknown = True
+                unknown_source = source_id
                 if self._stable.get(source_id) == OCCUPIED:
                     lost_after = True
                     lost_source = source_id
@@ -215,6 +218,9 @@ class SafetyStateMachine:
                           "人进过区域后跟丢了（看不清）",
                           lost_after_occupied=True)
 
+        if has_unknown:
+            return Status(UNKNOWN, unknown_source, "看不清，未见过人")
+
         if known:
             state, source_id = max(known, key=lambda x: _RANK[x[0]])
             if state == OCCUPIED:
@@ -222,9 +228,6 @@ class SafetyStateMachine:
             if state == NEAR:
                 return Status(NEAR, source_id, "人在旁边")
             return Status(CLEAR, source_id, "区域空闲")
-
-        if has_unknown:
-            return Status(UNKNOWN, "camera_top", "看不清，未见过人")
 
         return Status(None, "startup", "还没有有效观察")
 
@@ -270,14 +273,10 @@ class SafetyStateMachine:
         if status.worst == CLEAR:
             return self._set(GRANTED, "区域空闲", status.source, False)
         if status.worst == UNKNOWN:
-            # 单独 UNKNOWN 不停止；上一次稳定是 NEAR 时仍慢速。
-            if self._last_stable() == NEAR:
-                return self._set(SLOW, "看不清，旁边有人过，保持慢速",
-                                 status.source, False)
-            return self._set(GRANTED, "看不清，未见过人（按策略不停止）",
-                             status.source, False)
+            # Unknown is not safe: revoke now, then reevaluate on fresh input.
+            return self._set(REVOKED, "看不清，撤销许可", status.source, False)
 
-        # 启动中：还没看到任何观察。
+        # 启动中：还没有看到任何观察
         return self._set(REVOKED, status.why or "还没有有效观察",
                          status.source, self._hold_latched)
 

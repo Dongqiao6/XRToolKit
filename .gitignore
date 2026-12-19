@@ -28,3 +28,6 @@ others/camera_zone/backup_*/
 others/camera_zone/*.bak_*
 others/camera_zone/.quest_ip
 .dsh/
+
+# Built benchmark shared library (rebuild with build_linux.sh)
+others/jetson_safety_bench/libgeometry.so

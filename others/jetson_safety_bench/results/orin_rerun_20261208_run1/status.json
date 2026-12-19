@@ -1,0 +1,26 @@
+{
+  "success": false,
+  "display": ":1",
+  "warmup_seconds": 30.0,
+  "camera": {
+    "argv": [
+      "./.venv/bin/python",
+      "-u",
+      "zone_rerun.py",
+      "--backend",
+      "orbbec",
+      "--robot",
+      "--zone-mode",
+      "reach"
+    ],
+    "cwd": "/home/admin/Documents/dj_main/XRToolKit/camera_zone",
+    "pid": 61474,
+    "returncode": 0,
+    "perf_count": 7,
+    "detection_error_log_count": 0
+  },
+  "suites": {},
+  "error": "TimeoutError('Did not observe live Rerun frames and a connected viewable window within 45 s')",
+  "tegrastats_exit": -15,
+  "total_wall_seconds": 60.417154322996794
+}

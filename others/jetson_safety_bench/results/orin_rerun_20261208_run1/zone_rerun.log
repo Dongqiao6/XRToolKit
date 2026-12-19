@@ -1,0 +1,88 @@
+/home/admin/Documents/dj_main/XRToolKit/camera_zone/zone_rerun.py:34: DeprecationWarning: Python 3.10 reaches end-of-life in October 2026 (https://devguide.python.org/versions/). Rerun version 0.39 will drop support/testing of Python 3.10.
+  import rerun as rr
+判定用的身体部位：BODY_PARTS=upper（upper=只用髋及以上，full=含腿脚）
+[2m2026-12-08T12:54:52.188758Z[0m [33m WARN[0m [2mre_log_types::app_id[0m[2m:[0m Application ID requires migration to an entry name; using the migrated ID: "工位占用判定" -> "------d8f1"
+[2m2026-12-08T12:54:52.221011Z[0m [32m INFO[0m [2mre_perf_telemetry::telemetry[0m[2m:[0m Telemetry initialized [3menabled[0m[2m=[0mfalse [3mservice[0m[2m=[0mrerun [3mtrace_mode[0m[2m=[0m"off" [3mtraces[0m[2m=[0moff [3mlogs[0m[2m=[0moff [3mmetrics[0m[2m=[0moff [3mtracy[0m[2m=[0mfalse
+[2m2026-12-08T12:54:52.222025Z[0m [32m INFO[0m [2mre_grpc_server[0m[2m:[0m Listening for gRPC connections on 0.0.0.0:9876. Connect by running `rerun --connect rerun+http://127.0.0.1:9876/proxy`
+[2m2026-12-08T12:54:52.255047Z[0m [32m INFO[0m [2mwinit::platform_impl::linux::x11::window[0m[2m:[0m Guessed window scale factor: 1
+load extensions from /home/admin/Documents/dj_main/XRToolKit/camera_zone/.venv/lib/python3.10/site-packages/extensions
+[2m2026-12-08T12:54:52.542089Z[0m [33m WARN[0m [2megui_wgpu::winit[0m[2m:[0m Transparent window was requested, but the active wgpu surface does not support a `CompositeAlphaMode` with transparency.
+[2m2026-12-08T12:54:53.743364Z[0m [32m INFO[0m [2mre_viewer::version_check[0m[2m:[0m A newer version of Rerun is available: 0.45.0 (you are running 0.39.0). Download it at https://rerun.io/docs/getting-started/install-rerun
+相机 [orbbec] Orbbec Gemini 335L CP2C8630013N   848x480  视场 92.4°x61.1°
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0xfffe8c003450, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+WARNING: [model_load.cc:402] Sparsity tensors may not yet be fully supported.
+INFO: [compiled_model.cc:1022] Flatbuffer model initialized directly from incoming litert model.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0xfffe88005990, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1022] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0xfffe6c003450, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1022] Flatbuffer model initialized directly from incoming litert model.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0xfffe6c071820, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1022] Flatbuffer model initialized directly from incoming litert model.
+按实测地面摆正机器人：落了 -0.13 m、转了 13.5°
+外参：标定值 extrinsic_calib.json（2026-11-16 19:10:11，在初值上转 +0.10°、平移 (+42.1, -10.2) cm）
+保护范围 = 机械臂可达空间（含 0.25 m 余量）  球心(-0.14,+0.40,+0.16) r=1.30m  球心(+0.30,+0.39,+0.16) r=1.30m
+机器人已接入：37 个网格，12 段包络。基座在相机系 (+0.10, +1.49, +0.87) m
+WARNING: Logging before InitGoogle() is written to STDERR
+W0000 00:00:1796734499.202343   61643 inference_runner_litert.cc:1433] Input tensor memory is not aligned according to LiteRt's memory alignment requirements. Reallocating memory and copying data.
+W0000 00:00:1796734499.243174   61642 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+[   0.0s] None → 空闲   risk=0   画面里没人
+[perf] 13.7 FPS | 中位/p90 ms：等帧 1/2  推理 58/86  判定 6/9  显示 10/17 | 帧龄(相机给出→判定出结果) 75/112 | 本进程 CPU 164%（100%=1 核）
+[perf] 13.7 FPS | 中位/p90 ms：等帧 1/1  推理 58/80  判定 6/12  显示 11/19 | 帧龄(相机给出→判定出结果) 75/113 | 本进程 CPU 154%（100%=1 核）
+[perf] 14.0 FPS | 中位/p90 ms：等帧 1/1  推理 59/89  判定 6/7  显示 10/14 | 帧龄(相机给出→判定出结果) 76/114 | 本进程 CPU 149%（100%=1 核）
+[perf] 13.6 FPS | 中位/p90 ms：等帧 1/1  推理 50/92  判定 6/7  显示 10/13 | 帧龄(相机给出→判定出结果) 75/123 | 本进程 CPU 145%（100%=1 核）
+[perf] 14.0 FPS | 中位/p90 ms：等帧 1/1  推理 58/94  判定 6/8  显示 10/12 | 帧龄(相机给出→判定出结果) 76/118 | 本进程 CPU 151%（100%=1 核）
+[perf] 9.0 FPS | 中位/p90 ms：等帧 1/2  推理 64/161  判定 8/12  显示 15/22 | 帧龄(相机给出→判定出结果) 98/181 | 本进程 CPU 160%（100%=1 核）
+[perf] 10.2 FPS | 中位/p90 ms：等帧 1/2  推理 63/128  判定 7/11  显示 14/18 | 帧龄(相机给出→判定出结果) 93/150 | 本进程 CPU 166%（100%=1 核）
+
+459 帧，36.8 秒
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0xfffe8c003450, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0xfffe88005990, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0xfffe6c003450, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0xfffe6c071820, name=CpuAccelerator
+[2m2026-12-08T12:55:46.133382Z[0m [31mERROR[0m [2mre_grpc_server[0m[2m:[0m Error while receiving messages: h2 protocol error: error reading a body from connection

@@ -1,0 +1,57 @@
+{
+  "success": true,
+  "display": ":1",
+  "warmup_seconds": 30.0,
+  "camera": {
+    "argv": [
+      "./.venv/bin/python",
+      "-u",
+      "zone_rerun.py",
+      "--backend",
+      "orbbec",
+      "--robot",
+      "--zone-mode",
+      "reach"
+    ],
+    "cwd": "/home/admin/Documents/dj_main/XRToolKit/camera_zone",
+    "pid": 62951,
+    "viewer_pid": 63017,
+    "returncode": 0,
+    "perf_count": 35,
+    "detection_error_log_count": 0
+  },
+  "suites": {
+    "upgrade": {
+      "returncode": 0,
+      "wall_seconds": 127.6517941509992,
+      "perf_lines": 26,
+      "argv": [
+        "/home/admin/Documents/dj_main/XRToolKit/others/jetson_safety_bench/.venv/bin/python",
+        "-u",
+        "run_bench.py",
+        "--compare-upgrade",
+        "--gc",
+        "off",
+        "--output",
+        "/home/admin/Documents/dj_main/XRToolKit/others/jetson_safety_bench/results/orin_rerun_20261208_run2/upgrade.json"
+      ]
+    },
+    "wholebody": {
+      "returncode": 0,
+      "wall_seconds": 14.946900633000041,
+      "perf_lines": 3,
+      "argv": [
+        "/home/admin/Documents/dj_main/XRToolKit/others/jetson_safety_bench/.venv/bin/python",
+        "-u",
+        "run_bench.py",
+        "--compare-wholebody",
+        "--gc",
+        "off",
+        "--output",
+        "/home/admin/Documents/dj_main/XRToolKit/others/jetson_safety_bench/results/orin_rerun_20261208_run2/wholebody.json"
+      ]
+    }
+  },
+  "tegrastats_exit": -15,
+  "total_wall_seconds": 193.6163959559999
+}
