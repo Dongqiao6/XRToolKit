@@ -1,0 +1,73 @@
+XYZ_MATH_OK 12039 numeric assertions, no SDK or hardware
+PASS norm, speed, diagonal, time debit, nonfinite
+PASS both kinematic chains, origin, velocity Jacobian. Assertions: 146
+PASS controller, IK, 8-slot lag, reversal, release, faults: 12297 checks
+left +X 8 N for 10 s: 29.925 mm; 2 s released, zero packet changes
+right +X 8 N for 10 s: 29.925 mm; 2 s released, zero packet changes
+PASS one arm holds while other moves, both directions of handoff
+PASS both arms, +/-XYZ and diagonal, instant command hold, resume, reverse, following fault
+PASS right FK, 250 IK points, +/-XYZ; two independent 75000-slot sessions (600 s virtual)
+right status rc=0
+power enabled estop err 1 1 0 0
+right simple rc=0
+right robot_state rc=0
+right servo_prepost rc=0
+right program rc=0
+right force rc=0
+right loaded rc=0
+right queue rc=0
+left status rc=0
+power enabled estop err 1 1 0 0
+PASS observe mode, state rejection and teardown order
+right status rc=0
+power enabled estop err 1 1 0 0
+right simple rc=0
+right robot_state rc=0
+right servo_prepost rc=0
+right program rc=0
+right force rc=0
+right loaded rc=0
+right queue rc=0
+left status rc=0
+power enabled estop err 1 1 0 0
+PASS execute mode, state rejection and teardown order
+Synthetic XYZ demo only, no SDK or physical sends. "demo"
+simulation xyz complete 
+side demo committed 1000 duration s 8.0
+recorded window 1000 committed frames, first slot 0
+Simulated positions and times, zero physical sends.
+force_N          norm max 8.7750  X[-6.0000,+6.0000]  Y[-4.0000,+4.0000]  Z[-5.0000,+5.0000]
+offset_mm        norm max 11.8729  X[+0.0000,+8.1183]  Y[+0.0000,+5.4122]  Z[-6.7652,+0.0000]
+speed_mm_s       norm max 3.0000  X[-2.0513,+2.0513]  Y[-1.3675,+1.3675]  Z[-1.7094,+1.7094]
+measured_mm      norm max 11.8729  X[+0.0000,+8.1183]  Y[+0.0000,+5.4122]  Z[-6.7652,+0.0000]
+Largest signed forces by axis. Compare with known load directions.
+x slot 633 N 6.0 effective N 4.6325
+y slot 134 N 4.0 effective N 3.0883
+z slot 141 N -5.0 effective N -3.8604
+step_mm max 0.024
+actual_speed_mm_s max 3.000065
+holding slots after tare 250 velocity-limited slots 625
+frame interval ms min/median/max 8.0 8.0 8.0
+test_both_stop (__main__.TestClient) ... ok
+test_callback_exception (__main__.TestClient) ... worker 1 python_disconnected
+worker 0 python_disconnected
+ok
+test_manual_interrupt (__main__.TestClient) ... ok
+test_rejections (__main__.TestClient) ... ok
+test_release_and_continue (__main__.TestClient) ... ok
+test_single_sides (__main__.TestClient) ... ok
+test_supervisor_and_peer (__main__.TestClient) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 9.602s
+
+OK
+left 10.20 N load, projected XYZ (N): 0.064183 0.122550 -10.372252
+Synthetic 1 s application of that force, simulated final Z (mm): -2.925000
+right 10.20 N load, projected XYZ (N): 0.148145 -0.019807 -10.291999
+Synthetic 1 s application of that force, simulated final Z (mm): -2.925000
+RPC only: 3311 samples, max N=53.806855, Nm=8.450010, above raw limits=1044 (independent checks, no resampling)
+left EDG: 1450 frames, peak delta norm (N)=1.024802, peak model offset (mm)=0.000000, dt capped=758, raw first frame rejected as preload
+left EDG: 599 frames, peak delta norm (N)=1.433195, peak model offset (mm)=0.000000, dt capped=305, raw first frame rejected as preload
+right EDG: 1450 frames, peak delta norm (N)=1.317981, peak model offset (mm)=0.000000, dt capped=736, raw first frame rejected as preload
+right EDG: 599 frames, peak delta norm (N)=1.888856, peak model offset (mm)=0.000000, dt capped=313, raw first frame rejected as preload
