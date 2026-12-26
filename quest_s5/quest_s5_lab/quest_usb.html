@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双臂试操 · JAKA S5</title>
+<style>
+:root{color-scheme:dark;--fg:#f5f8fb;--a:#64e4c9;--sub:#b4c8da;--bd:#2c4253}
+*{box-sizing:border-box}body{margin:0;background:#0d1823;color:var(--fg);font:17px/1.54 system-ui,sans-serif}
+main{margin:2vh auto;max-width:1190px;padding:22px}h1{margin:0 0 9px;font-size:30px}
+fieldset{border:0;margin:0;padding:0}legend{font-size:15px;color:var(--sub);margin:0 0 6px}
+#views{display:flex;padding:4px;border:1px solid var(--bd);border-radius:12px;gap:4px;background:#08121c}
+#views button{min-width:0;padding:9px 2px;border-radius:8px;background:none;border:0;color:var(--sub)}
+#views button[aria-pressed=true]{background:#22534f;color:#98f5db}
+#viewnote,#gripnote{font-size:15px;margin:7px 0}#tilt{font-size:15px;margin:0 0 14px;padding:8px}
+#clutch{border-left:3px solid #426377;padding-left:12px;margin-bottom:16px}#clutch label{margin:0;cursor:pointer}
+details{margin:12px 0;color:var(--sub);font-size:15px}summary{cursor:pointer}
+header,.row{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}header{border-bottom:1px solid var(--bd);padding:0 0 16px;margin-bottom:23px}
+b{color:var(--a)}button,select{font:inherit;font-weight:600;padding:12px;border:1px solid #385166;background:#192c3e;color:var(--fg);border-radius:11px;cursor:pointer}
+button:focus,button:hover,select:focus{outline:3px solid white;outline-offset:2px}button:disabled{opacity:.5}
+select{display:block;width:100%;margin:8px 0 16px}button{flex:1;min-width:135px}#ar{background:var(--a);color:#10212d}
+img{width:100%;display:block;border-radius:14px;border:1px solid var(--bd)}p{color:var(--sub);margin:4px 0 14px}
+label{display:block;margin:11px 0}input{vertical-align:-4px;width:20px;height:20px;accent-color:var(--a)}small{font-size:14px;color:var(--sub)}#msg{color:#ffd59a;font-size:16px;min-height:2em;margin-top:12px}
+#recap{color:var(--a);margin:12px 0}#guide{padding-top:14px;display:grid;gap:8px;grid-template-columns:1fr 1fr;color:var(--sub);font-size:16px}strong{display:inline-block;min-width:74px;color:var(--fg)}
+@media(min-width:880px){#work{display:grid;grid-template-columns:1fr 1.28fr;gap:36px;align-items:start}}
+</style></head><body>
+<main>
+<header><b>JAKA　S5　　 /　　 双臂试操　05</b><small id="online">MuJoCo　·　仅仿真</small></header>
+<div id="work"><section>
+<h1>选择练习</h1>
+<label><input id="real" type="checkbox" disabled> 实机遥操作 <small id="realnote">需要在主机启用实机服务</small></label>
+<select id="mode" aria-label="练习模式">
+<optgroup label="日常练习"><option value="free">自由跟手</option><option value="carry" selected>双臂搬箱</option>
+<option value="gauge">双件试夹</option><option value="turn">双旋钮</option><option value="targets">双点对准</option></optgroup>
+<optgroup label="实验对照 · 仅左右平移"><option value="solo">独立横移</option><option value="share">协同横移</option></optgroup></select>
+<p id="hint"></p>
+<div id="clutch">
+<label><input id="independent" type="checkbox" autocomplete="off" aria-describedby="gripnote"> 独立侧握　<small>握哪侧就控制哪侧的手臂和夹爪</small></label>
+<p id="gripnote" aria-live="polite"></p>
+</div>
+<fieldset><legend>起始视图　 /　 进入后按 X 切换</legend>
+<div id="views">
+<button data-view="fusion" aria-pressed="true">融合</button>
+<button data-view="cameras" aria-pressed="false">三路相机</button>
+<button data-view="model" aria-pressed="false">完整仿真</button>
+</div><p id="viewnote"></p>
+<select id="tilt" aria-label="仿真头部相机俯角"><option value="53">模拟头部下俯 53°　·　桌面取景假设</option><option value="18">模型原装下俯 18°　·　检查盲区</option></select>
+</fieldset>
+<div class="row"><button id="ar" hidden>3D 透视</button><button id="go" hidden>3D VR</button></div>
+<div id="msg">正在检查浏览器…</div>
+<label><input id="allow" type="checkbox" checked> 自动保存本次受阻和标记片段</label>
+<small>首次握住才保存，含握住前最多 2 秒、夹持和完成片段。仅存电脑，不采集摄像头、声音或头显位姿。</small>
+<label><input id="video" type="checkbox"> 首次跟手时录 20 秒第一视角</label>
+<small>仅本次 3D 练习，录虚拟左眼画面，含面板。无真实房间、麦克风或摄像头画面。</small>
+<details><summary>旧版二维显示</summary><label><input id="flat" type="checkbox"> 改用正面镜像，不启用三路相机</label></details>
+<div id="recap"></div>
+</section><section>
+<img id="live" src="/frame.jpg" alt="桌面仿真预览">
+<div id="guide">
+<span><strong id="gripkey">同时侧握</strong> 跟手</span><span><strong>食指扳机</strong> 越紧越合</span>
+<span><strong>X</strong> 切视图，保留进度</span><span><strong>A</strong> 标记当前时刻</span>
+<span><strong>松开 + Y</strong> 任务菜单</span><span><strong>松开 + B</strong> 复位或换起点</span>
+</div><p style="margin-top:15px"><b>开始</b>　保持双手柄跟踪，先松开两侧，再按需侧握。<br><b>3D 菜单</b>　上下拨摇杆，A 确定，Y 返回。<br><b>退出试操</b>　双手松开侧握，长按右手 B 约 1 秒。</p>
+<small>青色为实际爪位，淡紫线框为手柄意图，绿色只在算出可行小步时出现。橙色表示受限部件。三路图像均为模拟相机，头部镜头固定，转头不会改变镜头朝向。</small>
+</section></div></main>
+<script src="/xr_view.js"></script><script src="/xr_panel.js"></script><script src="/xr_vision.js"></script><script src="/xr_arms.js"></script>
+<script src="/xr_capture.js"></script><script src="/xr_mirror.js"></script><script src="/xr_input.js"></script></body></html>

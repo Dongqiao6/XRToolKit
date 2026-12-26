@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quest S5 主机监控</title>
+<style>body{background:#101b26;color:#edf6fa;font:16px system-ui;margin:2rem}main{display:flex;gap:2rem;flex-wrap:wrap}section{min-width:300px;flex:1}img{width:min(100%,640px);background:#203443}pre{white-space:pre-wrap;background:#203443;padding:1rem}small{color:#a9becb}</style></head>
+<body><h1>Quest S5 主机监控</h1><p id="state">正在连接</p><p><a href="/" style="color:#75ddcc">打开操作网页</a></p><main><section><h2>Quest 虚拟左眼</h2><img id="mirror" alt="等待 Quest 同步画面"><p><small>仅网页渲染的虚拟画面，不包含透视背景或系统界面。仅供监看，可能存在延迟。</small></p></section><section><h2>机械臂与手柄</h2><pre id="data">等待状态</pre></section></main>
+<script>
+let previous=null;
+async function poll(){
+ try{
+  const [s,p,m]=await Promise.all([fetch('/status',{cache:'no-store'}),fetch('/pose',{cache:'no-store'}),fetch('/mirror.jpg',{cache:'no-store'})]);
+  const status=await s.json(),pose=await p.json();
+  document.getElementById('state').textContent=(pose.real?'实机':'仿真')+' · '+(status.fresh?'输入在线':'输入未就绪')+' · '+(status.status||'');
+  document.getElementById('data').textContent=JSON.stringify({hands:pose.control,cameras:status.cameras,robot:pose.real?pose.robot:'仿真模式'},null,2);
+  if(m.status===200){const u=URL.createObjectURL(await m.blob());document.getElementById('mirror').src=u;if(previous)URL.revokeObjectURL(previous);previous=u}
+  else {document.getElementById('mirror').removeAttribute('src');if(previous)URL.revokeObjectURL(previous);previous=null}
+ }catch(e){document.getElementById('state').textContent='服务或画面中断';document.getElementById('mirror').removeAttribute('src')}
+ finally{setTimeout(poll,250)}
+}poll();
+</script></body></html>

@@ -89,6 +89,25 @@ set_target_properties(jaka_driver rc_ctrl_node PROPERTIES
   INSTALL_RPATH "$ORIGIN"
 )
 
+# Experimental EDG node is built only when explicitly requested. Give it the
+# matching V2.3 headers and a private runtime library; legacy nodes stay intact.
+option(XRT_BUILD_EDG_TELEOP "Build experimental EDG Cartesian teleop node" ON)
+if(XRT_BUILD_EDG_TELEOP)
+  set(EDG_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../external_inputs/jaka_edg_sdk/linux-aarch64")
+  foreach(header JAKAZuRobot.h jktypes.h jkerr.h)
+    configure_file("${EDG_ROOT}/include/cpp/${header}"
+                   "${CMAKE_CURRENT_BINARY_DIR}/edg_include/jaka_driver/${header}" COPYONLY)
+  endforeach()
+  add_executable(rc_ctrl_edg_node src/rc_ctrl_node.cpp src/pgi140_gripper.cpp src/pgi140_protocol.cpp)
+  target_compile_definitions(rc_ctrl_edg_node PRIVATE XRT_EDG_BACKEND=1)
+  target_include_directories(rc_ctrl_edg_node BEFORE PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/edg_include" include)
+  ament_target_dependencies(rc_ctrl_edg_node rclcpp std_msgs geometry_msgs sensor_msgs jaka_msgs)
+  target_link_libraries(rc_ctrl_edg_node "${EDG_ROOT}/lib/libjakaAPI.so")
+  set_target_properties(rc_ctrl_edg_node PROPERTIES BUILD_RPATH "${EDG_ROOT}/lib" INSTALL_RPATH "$ORIGIN/edg")
+  install(TARGETS rc_ctrl_edg_node DESTINATION lib/${PROJECT_NAME})
+  install(FILES "${EDG_ROOT}/lib/libjakaAPI.so" DESTINATION lib/${PROJECT_NAME}/edg)
+endif()
+
 # Install executables
 install(TARGETS
   jaka_driver
@@ -115,6 +134,10 @@ if(BUILD_TESTING)
   )
   target_include_directories(pgi140_protocol_test PRIVATE include)
   add_test(NAME pgi140_protocol_test COMMAND pgi140_protocol_test)
+
+  add_executable(servo_guard_test test/servo_guard_test.cpp)
+  target_include_directories(servo_guard_test PRIVATE include)
+  add_test(NAME servo_guard_test COMMAND servo_guard_test)
 
   add_executable(orientation_math_test test/orientation_math_test.cpp)
   target_include_directories(orientation_math_test PRIVATE include)

@@ -65,7 +65,7 @@ def generate_launch_description():
         'gripper_button_index', default_value='-1',
         description='Joy.buttons index; -1 selects left LTr=10 or right RTr=11')
     use_rpy_ctrl_arg = DeclareLaunchArgument(
-        'use_rpy_ctrl', default_value='true',
+        'use_rpy_ctrl', default_value='false',
         description='true = 6D teleop including orientation; false = position only')
     rotation_scale_arg = DeclareLaunchArgument(
         'rotation_scale', default_value='0.5',
@@ -129,12 +129,30 @@ def generate_launch_description():
             'poses; 180 corrects a headset tracking frame anchored opposite '
             'to the robot'))
     start_amr_arg = DeclareLaunchArgument(
-        'start_amr', default_value='false',
-        description='true = also start the AMR chassis controller')
+        'start_amr', default_value='true',
+        description='false = do not start the AMR chassis controller')
     connect_ip_arg = DeclareLaunchArgument(
         'connect_ip', default_value='192.168.71.50',
         description='AMR controller IP; used only when start_amr:=true')
 
+    rc_ctrl_arg = DeclareLaunchArgument(
+        'rc_ctrl', default_value='true',
+        description='false = do not start the arm control nodes')
+    use_edg_arg = DeclareLaunchArgument(
+        'use_edg', default_value='true',
+        description='true = EDG Cartesian node (default), false = legacy servo_p node')
+    edg_client_ip_arg = DeclareLaunchArgument(
+        'edg_client_ip', default_value='192.168.71.51',
+        description='Client NIC IP for EDG feedback')
+    edg_left_port_arg = DeclareLaunchArgument(
+        'edg_left_port', default_value='10010',
+        description='EDG feedback UDP port for the left arm')
+    edg_right_port_arg = DeclareLaunchArgument(
+        'edg_right_port', default_value='10011',
+        description='EDG feedback UDP port for the right arm')
+    edg_enable_gripper_arg = DeclareLaunchArgument(
+        'edg_enable_gripper', default_value='false',
+        description='true = enable PGI gripper with the EDG node')
     # The XRoboToolkit bridge publishes the same topics that quest_reader used,
     # so the JAKA and AMR consumers remain unchanged.
     xrt_bridge_launch = IncludeLaunchDescription(
@@ -153,6 +171,12 @@ def generate_launch_description():
             PathJoinSubstitution([FindPackageShare('jaka_driver'), 'launch', 'RC_ctrl.launch.py'])
         ]),
         launch_arguments={
+            'rc_ctrl': LaunchConfiguration('rc_ctrl'),
+            'use_edg': LaunchConfiguration('use_edg'),
+            'edg_client_ip': LaunchConfiguration('edg_client_ip'),
+            'edg_left_port': LaunchConfiguration('edg_left_port'),
+            'edg_right_port': LaunchConfiguration('edg_right_port'),
+            'edg_enable_gripper': LaunchConfiguration('edg_enable_gripper'),
             'robot_left_ip': LaunchConfiguration('robot_left_ip'),
             'robot_right_ip': LaunchConfiguration('robot_right_ip'),
             'gripper_force': LaunchConfiguration('gripper_force'),
@@ -242,6 +266,12 @@ def generate_launch_description():
         headset_yaw_offset_arg,
         start_amr_arg,
         connect_ip_arg,
+        rc_ctrl_arg,
+        use_edg_arg,
+        edg_client_ip_arg,
+        edg_left_port_arg,
+        edg_right_port_arg,
+        edg_enable_gripper_arg,
         xrt_bridge_launch,
         rc_ctrl_launch,
         amr_control_launch,

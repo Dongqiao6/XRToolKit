@@ -1,0 +1,6 @@
+# Local-only pilot recordings: event logs, summaries and eye-view clips.
+pilot_logs/
+robot_ws/build/
+robot_ws/install/
+robot_ws/log/
+__pycache__/

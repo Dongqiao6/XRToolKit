@@ -106,8 +106,6 @@ class XrtTeleopBridge(Node):
         self._filtered = {"left": None, "right": None}
         self._pose_was_valid = {"left": False, "right": False}
         self._last_valid_trigger = {"left": 0.0, "right": 0.0}
-        self._last_axes = None
-        self._last_buttons = None
         self._dual_arm_mode = False
         self._prev_b_button = False
         self._last_yaw_offset = None
@@ -330,19 +328,9 @@ class XrtTeleopBridge(Node):
         joy.header.stamp = self.get_clock().now().to_msg()
         joy.axes = axes
         joy.buttons = buttons
-        joy_changed = (
-            self._last_axes is None
-            or self._last_buttons is None
-            or any(
-                abs(current - previous) > 1e-6
-                for current, previous in zip(axes, self._last_axes)
-            )
-            or buttons != self._last_buttons
-        )
-        if joy_changed:
-            self.button_publisher.publish(joy)
-            self._last_axes = list(axes)
-            self._last_buttons = list(buttons)
+        # Publish every timer tick as an input-liveness heartbeat. The arm
+        # watchdog must see a held, unchanged Grip as fresh input too.
+        self.button_publisher.publish(joy)
 
         if (
             not left.get("pose_valid", False)
