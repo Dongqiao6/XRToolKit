@@ -1,0 +1,607 @@
+diff --git a/demo/README.md b/demo/README.md
+index 9f4ac0f..2477b7b 100644
+--- a/demo/README.md
++++ b/demo/README.md
+@@ -42,7 +42,7 @@ ros2 pkg prefix jaka_driver
+ ```
+ 
+ 最后一条命令必须输出当前工作区中 `jaka_driver` 的安装路径。没有输出时不要启动
+-机械臂。
++机械臂。`./build.zsh` 会编译 demo 内全部节点（含 EDG 节点 `rc_ctrl_edg_node`）。
+ 
+ ### 3. 启动 PC-service
+ 
+@@ -55,39 +55,19 @@ cd /opt/apps/roboticsservice
+ 
+ 保持该终端运行。
+ 
+-### 4. 启动 Quest、双臂和可选 AMR
++### 4. 启动 Quest、双臂和 AMR
+ 
+-终端 2：
+-
+-不启动 AMR：
+-
+-```zsh
+-cd /path/to/XRToolKit/demo
+-./run_teleop.zsh \
+-  robot_left_ip:=192.168.71.37 \
+-  robot_right_ip:=192.168.71.36 \
+-  gripper_rs485_channel:=1 \
+-  gripper_force:=20 \
+-  gripper_speed:=40 \
+-  gripper_configure_tio:=false \
+-  use_rpy_ctrl:=false \
+-  start_amr:=false
+-```
+-
+-同时启动 AMR：
++终端 2（EDG 默认启动，AMR 默认开启）：
+ 
+ ```zsh
+ cd /path/to/XRToolKit/demo
+ ./run_teleop.zsh \
+   robot_left_ip:=192.168.71.37 \
+   robot_right_ip:=192.168.71.36 \
+-  connect_ip:=192.168.71.50 \
+   gripper_rs485_channel:=1 \
+   gripper_force:=20 \
+   gripper_speed:=40 \
+-  gripper_configure_tio:=false \
+-  use_rpy_ctrl:=false \
+-  start_amr:=true
++  gripper_configure_tio:=false
+ ```
+ 
+ 脚本会启动 Quest 中的 XRoboToolkit，并确认 APK 进程和无线 adb 均正常。
+@@ -95,8 +75,9 @@ cd /path/to/XRToolKit/demo
+ 复检无线连接后才启动遥操作；拔线后按 Enter 继续。无线或 APK 状态异常时，
+ 机械臂不会启动。
+ 
+-`start_amr` 默认为 `false`，只启动双臂；设为 `true` 时同时启动 AMR。
+-README 的启动命令默认设置 `use_rpy_ctrl:=false`，只控制位置；需要六维姿态时改为 `true`。
++`start_amr` 默认为 `true`，同时启动 AMR；设为 `false` 时只启动双臂。
++默认用 EDG 接口（`use_edg:=true`），默认只控位置（`use_rpy_ctrl:=false`）；
++改回旧接口用 `use_edg:=false`，开启六维位姿用 `use_rpy_ctrl:=true`。
+ 启动 AMR 后，先按一次**左手柄 Y** 开启底盘遥控，再推**左手柄摇杆**：
+ 上下控制前进/后退，左右控制转向。**左手柄 X** 是软件急停。
+ 
+@@ -106,8 +87,11 @@ README 的启动命令默认设置 `use_rpy_ctrl:=false`，只控制位置；需
+ QUEST_IP=192.168.1.100 ./run_teleop.zsh
+ ```
+ 
+-启动前必须给左右 JAKA 控制器上电。出现
+-`ERR_INVALID_HANDLER` 时，先检查控制器电源和网络，再重新启动。
++启动前必须给左右 JAKA 控制器上电。两种模式都会自动上电并使能控制器；默认 EDG
++模式保持控制器原有滤波设置。
++出现 `ERR_INVALID_HANDLER` 时，先检查控制器电源和网络，再重新启动。
++EDG 反馈默认左端口 10010、右端口 10011、客户端 IP 192.168.71.51；
++夹爪默认关闭（`edg_enable_gripper:=true` 开启）。
+ 
+ ## 操作方式
+ 
+@@ -127,7 +111,7 @@ QUEST_IP=192.168.1.100 ./run_teleop.zsh
+ 一起保持最后目标。此模式下左手柄 Trigger 仍单独控制左夹爪。再按一次
+ **右手柄 B** 退出协同，恢复左右手柄各自控制对应手臂。
+ 
+-启用六维姿态控制：
++默认只控制位置（`use_rpy_ctrl:=false`）；开启六维姿态控制：
+ 
+ ```zsh
+ ./run_teleop.zsh use_rpy_ctrl:=true
+@@ -146,7 +130,9 @@ QUEST_IP=192.168.1.100 ./run_teleop.zsh
+ 
+ | 参数 | 默认值 | 说明 |
+ | --- | --- | --- |
+-| `use_rpy_ctrl` | `false` | README 示例默认只控制 XYZ；设为 `true` 启用 RPY |
++| `use_rpy_ctrl` | `false` | 默认只控制 XYZ；设为 `true` 启用六维（RPY） |
++| `use_edg` | `true` | 默认 EDG 接口；`false` 用旧 `rc_ctrl_node` |
++| `edg_enable_gripper` | `false` | EDG 模式下是否启用 PGI 夹爪 |
+ | `rotation_scale` | `0.5` | 手柄旋转到机械臂旋转的比例 |
+ | `rotation_gain` | `0.5` | 每个周期执行剩余旋转的比例 |
+ | `rotation_max_step_rad` | `0.0015` | 每周期最大旋转量 |
+@@ -159,7 +145,7 @@ QUEST_IP=192.168.1.100 ./run_teleop.zsh
+ | `servo_timer_driven` | `false` | `true` 时由 8 ms 定时器驱动 `servo_p`，消息只更新最新目标 |
+ | `servo_min_period_ms` | `8.5` | 消息驱动下两次 `servo_p` 的最小间隔 |
+ | `headset_yaw_offset_deg` | `0.0` | 手柄跟踪坐标系相对机器人 z 轴的额外偏航角；方向反了时用 `180` |
+-| `start_amr` | `false` | `true` 时同时启动移动底盘 |
++| `start_amr` | `true` | `false` 时只启动双臂，不启动移动底盘 |
+ | `connect_ip` | `192.168.71.50` | AMR 控制器地址 |
+ 
+ ## 伺服守卫
+@@ -375,7 +361,7 @@ JAKA 主机网络互通。
+ 
+ **底盘不动**
+ 
+-先确认 `start_amr:=true`，再按一次**左手柄 Y** 开启底盘遥控，然后推左手柄摇杆。
++确认已启动 AMR（`start_amr` 默认 `true`），再按一次**左手柄 Y** 开启底盘遥控，然后推左手柄摇杆。
+ 正常日志应出现：
+ 
+ ```text
+@@ -454,45 +440,3 @@ Remote control state transitioned to True successfully.
+ 
+ 第一次真机测试应从 hold 和极低速小位移开始；未完成现场验证前，不应将本次
+ 改动视为经过验证的安全控制功能。
+-
+-## EDG 笛卡尔接口实验（不替换默认遥操作）
+-
+-仅供现场有人监护、硬急停可用时的空载测试。`rc_ctrl_edg_node` 是独立实验节点，
+-采用 `V2.3.2dev_linux` 的 `edg_servo_p(INCR)`；原 `rc_ctrl_node` 和默认启动脚本
+-仍使用原来的 SDK。两套 SDK 的结构体布局不同，不能混用头文件和库。
+-
+-2026-12-19 在该主机的测试：左右臂分别执行 5 秒零增量保持，各 625 次发送、
+-0 次返回错误；左臂另做 +X 方向 1 mm 增量测试，反馈变化约 +1.004 mm。
+-左臂 EDG ROS 节点单独保持后 SIGINT 测试退出码为 0。以上不代表双臂并发、遥操作
+-输入丢失、网络断开、夹爪或实际停机距离已经验证。
+-
+-```bash
+-cd /home/admin/Documents/dj_main/XRToolKit/demo
+-source /opt/ros/humble/setup.bash
+-colcon build --packages-select jaka_driver --cmake-args -DXRT_BUILD_EDG_TELEOP=ON
+-source install/setup.bash
+-ldd install/jaka_driver/lib/jaka_driver/rc_ctrl_edg_node | grep libjakaAPI
+-```
+-
+-运行前必须确认实际加载 `jaka_edg_aarch64_min` 的 V2.3.2dev 库或其相同哈希的
+-`install/jaka_driver/lib/jaka_driver/edg/libjakaAPI.so`；不要让 `LD_LIBRARY_PATH`
+-覆盖为旧版同名库。现场确认手柄/工作区/急停，必须关闭旧遥操作及其他 SDK 会话。
+-节点要求控制器已上电、已使能、无报警且不在伺服模式，不主动上电或更改碰撞、
+-滤波设置。实验节点默认禁用夹爪、禁用姿态控制，并将平移增量硬限制在每周期
+-0.1 mm；输入与 EDG 反馈都有效后才允许松开再按 Grip 进入跟随。反馈时间戳的
+-字段含义及断网行为还需要厂商确认和断网实测，不能当作经认证的安全功能。
+-
+-仅在已完成现场风险确认且上游 Quest bridge 已运行后，使用以下命令进行**左臂**
+-低速测试；同一根臂不能同时启动其他 SDK 节点。停止时松开 Grip，再 Ctrl-C：
+-
+-```bash
+-ros2 run jaka_driver rc_ctrl_edg_node --ros-args \
+-  -p arm_name:=left -p edg_client_ip:=192.168.71.51 -p edg_port:=10010 \
+-  -p edg_enable_gripper:=false -p use_rpy_ctrl:=false \
+-  -p servo_max_tran_step_mm:=0.1
+-```
+-
+-右臂单独测试时将 `arm_name` 改为 `right`、端口改为 `10011`。先逐臂验证，
+-未经双臂并发与失联测试不要带载。实验节点目前仅依靠 EDG 反馈实现基本反馈
+-有效性检查，控制器报警轮询、夹爪并发和异常停机仍需进一步验证；保留现场
+-黑匣子与终端日志。异常时立即停止测试并由现场人员检查设备状态。
+diff --git a/demo/src/jaka_driver/CMakeLists.txt b/demo/src/jaka_driver/CMakeLists.txt
+index 6bccbe1..2c99d01 100755
+--- a/demo/src/jaka_driver/CMakeLists.txt
++++ b/demo/src/jaka_driver/CMakeLists.txt
+@@ -91,9 +91,9 @@ set_target_properties(jaka_driver rc_ctrl_node PROPERTIES
+ 
+ # Experimental EDG node is built only when explicitly requested. Give it the
+ # matching V2.3 headers and a private runtime library; legacy nodes stay intact.
+-option(XRT_BUILD_EDG_TELEOP "Build experimental EDG Cartesian teleop node" OFF)
++option(XRT_BUILD_EDG_TELEOP "Build experimental EDG Cartesian teleop node" ON)
+ if(XRT_BUILD_EDG_TELEOP)
+-  set(EDG_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../others/jaka_edg_aarch64_min/linux-aarch64")
++  set(EDG_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../external_inputs/jaka_edg_sdk/linux-aarch64")
+   foreach(header JAKAZuRobot.h jktypes.h jkerr.h)
+     configure_file("${EDG_ROOT}/include/cpp/${header}"
+                    "${CMAKE_CURRENT_BINARY_DIR}/edg_include/jaka_driver/${header}" COPYONLY)
+diff --git a/demo/src/jaka_driver/launch/RC_ctrl.launch.py b/demo/src/jaka_driver/launch/RC_ctrl.launch.py
+index c75e9ec..d9ac3c2 100644
+--- a/demo/src/jaka_driver/launch/RC_ctrl.launch.py
++++ b/demo/src/jaka_driver/launch/RC_ctrl.launch.py
+@@ -1,7 +1,7 @@
+ import launch
+ from launch import LaunchDescription
+ from launch.actions import DeclareLaunchArgument, LogInfo
+-from launch.substitutions import LaunchConfiguration
++from launch.substitutions import AndSubstitution, LaunchConfiguration, NotSubstitution
+ from launch_ros.actions import Node
+ from launch_ros.parameter_descriptions import ParameterValue
+ 
+@@ -22,6 +22,28 @@ def generate_launch_description():
+         default_value='true',
+         description='Enable or disable RC control'
+     )
++    use_edg_arg = DeclareLaunchArgument(
++        'use_edg',
++        default_value='true',
++        description='true = EDG Cartesian node (default), false = legacy servo_p node'
++    )
++    edg_client_ip_arg = DeclareLaunchArgument(
++        'edg_client_ip',
++        default_value='192.168.71.51',
++        description='Client NIC IP for EDG feedback'
++    )
++    edg_left_port_arg = DeclareLaunchArgument(
++        'edg_left_port', default_value='10010',
++        description='EDG feedback UDP port for the left arm'
++    )
++    edg_right_port_arg = DeclareLaunchArgument(
++        'edg_right_port', default_value='10011',
++        description='EDG feedback UDP port for the right arm'
++    )
++    edg_enable_gripper_arg = DeclareLaunchArgument(
++        'edg_enable_gripper', default_value='false',
++        description='true = enable PGI gripper with the EDG node'
++    )
+     left_target_topic_arg = DeclareLaunchArgument(
+         'left_target_topic',
+         default_value='/rc_ctrl/left_target',
+@@ -89,7 +111,7 @@ def generate_launch_description():
+         'gripper_button_index', default_value='-1',
+         description='Joy.buttons index; -1 selects left LTr=10 or right RTr=11')
+     use_rpy_ctrl_arg = DeclareLaunchArgument(
+-        'use_rpy_ctrl', default_value='true',
++        'use_rpy_ctrl', default_value='false',
+         description='true = 6D teleop including orientation; false = position only')
+     rotation_scale_arg = DeclareLaunchArgument(
+         'rotation_scale', default_value='0.5',
+@@ -144,7 +166,7 @@ def generate_launch_description():
+         executable='rc_ctrl_node',
+         name='rc_ctrl_left',
+         output='screen',
+-        condition=launch.conditions.IfCondition(LaunchConfiguration('rc_ctrl')),
++        condition=launch.conditions.IfCondition(AndSubstitution(LaunchConfiguration('rc_ctrl'), NotSubstitution(LaunchConfiguration('use_edg')))),
+         parameters=[{
+             'arm_name': 'left',
+             'robot_ip': LaunchConfiguration('robot_left_ip'),
+@@ -191,7 +213,105 @@ def generate_launch_description():
+         executable='rc_ctrl_node',
+         name='rc_ctrl_right',
+         output='screen',
+-        condition=launch.conditions.IfCondition(LaunchConfiguration('rc_ctrl')),
++        condition=launch.conditions.IfCondition(AndSubstitution(LaunchConfiguration('rc_ctrl'), NotSubstitution(LaunchConfiguration('use_edg')))),
++        parameters=[{
++            'arm_name': 'right',
++            'robot_ip': LaunchConfiguration('robot_right_ip'),
++            'target_topic': LaunchConfiguration('right_target_topic'),
++            'button_topic': LaunchConfiguration('button_topic'),
++            'grip_axis': 1,
++            'gripper_axis': 3,
++            'gripper_force': ParameterValue(LaunchConfiguration('gripper_force'), value_type=int),
++            'gripper_speed': ParameterValue(LaunchConfiguration('gripper_speed'), value_type=int),
++            'gripper_baudrate': ParameterValue(LaunchConfiguration('gripper_baudrate'), value_type=int),
++            'gripper_rs485_channel': ParameterValue(LaunchConfiguration('gripper_rs485_channel'), value_type=int),
++            'gripper_slave_id': ParameterValue(LaunchConfiguration('gripper_slave_id'), value_type=int),
++            'gripper_open_position': ParameterValue(LaunchConfiguration('gripper_open_position'), value_type=int),
++            'gripper_closed_position': ParameterValue(LaunchConfiguration('gripper_closed_position'), value_type=int),
++            'gripper_linear': ParameterValue(LaunchConfiguration('gripper_linear'), value_type=bool),
++            'gripper_trigger_deadband': ParameterValue(LaunchConfiguration('gripper_trigger_deadband'), value_type=float),
++            'gripper_initialize': ParameterValue(LaunchConfiguration('gripper_initialize'), value_type=bool),
++            'gripper_initialize_command': ParameterValue(LaunchConfiguration('gripper_initialize_command'), value_type=int),
++            'gripper_initialize_delay_ms': ParameterValue(LaunchConfiguration('gripper_initialize_delay_ms'), value_type=int),
++            'gripper_configure_tio': ParameterValue(LaunchConfiguration('gripper_configure_tio'), value_type=bool),
++            'gripper_enable_tio_power': ParameterValue(LaunchConfiguration('gripper_enable_tio_power'), value_type=bool),
++            'gripper_tio_voltage': ParameterValue(LaunchConfiguration('gripper_tio_voltage'), value_type=int),
++            'gripper_use_button': ParameterValue(LaunchConfiguration('gripper_use_button'), value_type=bool),
++            'gripper_button_index': ParameterValue(LaunchConfiguration('gripper_button_index'), value_type=int),
++            'use_rpy_ctrl': ParameterValue(LaunchConfiguration('use_rpy_ctrl'), value_type=bool),
++            'rotation_scale': ParameterValue(LaunchConfiguration('rotation_scale'), value_type=float),
++            'rotation_gain': ParameterValue(LaunchConfiguration('rotation_gain'), value_type=float),
++            'rotation_deadband_rad': ParameterValue(LaunchConfiguration('rotation_deadband_rad'), value_type=float),
++            'rotation_max_step_rad': ParameterValue(LaunchConfiguration('rotation_max_step_rad'), value_type=float),
++            'rotation_sign': ParameterValue(LaunchConfiguration('rotation_sign'), value_type=int),
++            'grip_press_threshold': ParameterValue(LaunchConfiguration('grip_press_threshold'), value_type=float),
++            'grip_release_threshold': ParameterValue(LaunchConfiguration('grip_release_threshold'), value_type=float),
++            'enable_y_limit': ParameterValue(LaunchConfiguration('enable_y_limit'), value_type=bool),
++            'servo_max_tran_step_mm': ParameterValue(LaunchConfiguration('servo_max_tran_step_mm'), value_type=float),
++            'servo_trans_accel_mm_s2': ParameterValue(LaunchConfiguration('servo_trans_accel_mm_s2'), value_type=float),
++            'servo_singularity_slowdown': ParameterValue(LaunchConfiguration('servo_singularity_slowdown'), value_type=bool),
++            'servo_timer_driven': ParameterValue(LaunchConfiguration('servo_timer_driven'), value_type=bool),
++            'servo_min_period_ms': ParameterValue(LaunchConfiguration('servo_min_period_ms'), value_type=float),
++            'servo_feedback_budget_us': ParameterValue(LaunchConfiguration('servo_feedback_budget_us'), value_type=float),
++        }]
++    )
++
++    rc_ctrl_left_edg_node = Node(
++        package='jaka_driver',
++        executable='rc_ctrl_edg_node',
++        name='rc_ctrl_left_edg',
++        output='screen',
++        condition=launch.conditions.IfCondition(AndSubstitution(LaunchConfiguration('rc_ctrl'), LaunchConfiguration('use_edg'))),
++        parameters=[{
++            'arm_name': 'left',
++            'robot_ip': LaunchConfiguration('robot_left_ip'),
++            'target_topic': LaunchConfiguration('left_target_topic'),
++            'button_topic': LaunchConfiguration('button_topic'),
++            'grip_axis': 0,
++            'gripper_axis': 2,
++            'gripper_force': ParameterValue(LaunchConfiguration('gripper_force'), value_type=int),
++            'gripper_speed': ParameterValue(LaunchConfiguration('gripper_speed'), value_type=int),
++            'gripper_baudrate': ParameterValue(LaunchConfiguration('gripper_baudrate'), value_type=int),
++            'gripper_rs485_channel': ParameterValue(LaunchConfiguration('gripper_rs485_channel'), value_type=int),
++            'gripper_slave_id': ParameterValue(LaunchConfiguration('gripper_slave_id'), value_type=int),
++            'gripper_open_position': ParameterValue(LaunchConfiguration('gripper_open_position'), value_type=int),
++            'gripper_closed_position': ParameterValue(LaunchConfiguration('gripper_closed_position'), value_type=int),
++            'gripper_linear': ParameterValue(LaunchConfiguration('gripper_linear'), value_type=bool),
++            'gripper_trigger_deadband': ParameterValue(LaunchConfiguration('gripper_trigger_deadband'), value_type=float),
++            'gripper_initialize': ParameterValue(LaunchConfiguration('gripper_initialize'), value_type=bool),
++            'gripper_initialize_command': ParameterValue(LaunchConfiguration('gripper_initialize_command'), value_type=int),
++            'gripper_initialize_delay_ms': ParameterValue(LaunchConfiguration('gripper_initialize_delay_ms'), value_type=int),
++            'gripper_configure_tio': ParameterValue(LaunchConfiguration('gripper_configure_tio'), value_type=bool),
++            'gripper_enable_tio_power': ParameterValue(LaunchConfiguration('gripper_enable_tio_power'), value_type=bool),
++            'gripper_tio_voltage': ParameterValue(LaunchConfiguration('gripper_tio_voltage'), value_type=int),
++            'gripper_use_button': ParameterValue(LaunchConfiguration('gripper_use_button'), value_type=bool),
++            'gripper_button_index': ParameterValue(LaunchConfiguration('gripper_button_index'), value_type=int),
++            'use_rpy_ctrl': ParameterValue(LaunchConfiguration('use_rpy_ctrl'), value_type=bool),
++            'rotation_scale': ParameterValue(LaunchConfiguration('rotation_scale'), value_type=float),
++            'rotation_gain': ParameterValue(LaunchConfiguration('rotation_gain'), value_type=float),
++            'rotation_deadband_rad': ParameterValue(LaunchConfiguration('rotation_deadband_rad'), value_type=float),
++            'rotation_max_step_rad': ParameterValue(LaunchConfiguration('rotation_max_step_rad'), value_type=float),
++            'rotation_sign': ParameterValue(LaunchConfiguration('rotation_sign'), value_type=int),
++            'grip_press_threshold': ParameterValue(LaunchConfiguration('grip_press_threshold'), value_type=float),
++            'grip_release_threshold': ParameterValue(LaunchConfiguration('grip_release_threshold'), value_type=float),
++            'enable_y_limit': ParameterValue(LaunchConfiguration('enable_y_limit'), value_type=bool),
++            'servo_max_tran_step_mm': ParameterValue(LaunchConfiguration('servo_max_tran_step_mm'), value_type=float),
++            'servo_trans_accel_mm_s2': ParameterValue(LaunchConfiguration('servo_trans_accel_mm_s2'), value_type=float),
++            'servo_singularity_slowdown': ParameterValue(LaunchConfiguration('servo_singularity_slowdown'), value_type=bool),
++            'servo_timer_driven': ParameterValue(LaunchConfiguration('servo_timer_driven'), value_type=bool),
++            'servo_min_period_ms': ParameterValue(LaunchConfiguration('servo_min_period_ms'), value_type=float),
++            'servo_feedback_budget_us': ParameterValue(LaunchConfiguration('servo_feedback_budget_us'), value_type=float),
++            'edg_client_ip': LaunchConfiguration('edg_client_ip'),
++            'edg_port': ParameterValue(LaunchConfiguration('edg_left_port'), value_type=int),
++            'edg_enable_gripper': ParameterValue(LaunchConfiguration('edg_enable_gripper'), value_type=bool),
++        }]
++    )
++    rc_ctrl_right_edg_node = Node(
++        package='jaka_driver',
++        executable='rc_ctrl_edg_node',
++        name='rc_ctrl_right_edg',
++        output='screen',
++        condition=launch.conditions.IfCondition(AndSubstitution(LaunchConfiguration('rc_ctrl'), LaunchConfiguration('use_edg'))),
+         parameters=[{
+             'arm_name': 'right',
+             'robot_ip': LaunchConfiguration('robot_right_ip'),
+@@ -231,6 +351,9 @@ def generate_launch_description():
+             'servo_timer_driven': ParameterValue(LaunchConfiguration('servo_timer_driven'), value_type=bool),
+             'servo_min_period_ms': ParameterValue(LaunchConfiguration('servo_min_period_ms'), value_type=float),
+             'servo_feedback_budget_us': ParameterValue(LaunchConfiguration('servo_feedback_budget_us'), value_type=float),
++            'edg_client_ip': LaunchConfiguration('edg_client_ip'),
++            'edg_port': ParameterValue(LaunchConfiguration('edg_right_port'), value_type=int),
++            'edg_enable_gripper': ParameterValue(LaunchConfiguration('edg_enable_gripper'), value_type=bool),
+         }]
+     )
+ 
+@@ -238,6 +361,11 @@ def generate_launch_description():
+         robot_left_ip_arg,
+         robot_right_ip_arg,
+         rc_ctrl_arg,
++        use_edg_arg,
++        edg_client_ip_arg,
++        edg_left_port_arg,
++        edg_right_port_arg,
++        edg_enable_gripper_arg,
+         left_target_topic_arg,
+         right_target_topic_arg,
+         button_topic_arg,
+@@ -275,5 +403,7 @@ def generate_launch_description():
+         servo_feedback_budget_us_arg,
+         rc_ctrl_left_node,
+         rc_ctrl_right_node,
++        rc_ctrl_left_edg_node,
++        rc_ctrl_right_edg_node,
+         LogInfo(msg="RC control nodes launched.")
+     ])
+diff --git a/demo/src/jaka_driver/launch/dual_arm_teleop.launch.py b/demo/src/jaka_driver/launch/dual_arm_teleop.launch.py
+index 2a5c349..c12e950 100644
+--- a/demo/src/jaka_driver/launch/dual_arm_teleop.launch.py
++++ b/demo/src/jaka_driver/launch/dual_arm_teleop.launch.py
+@@ -65,7 +65,7 @@ def generate_launch_description():
+         'gripper_button_index', default_value='-1',
+         description='Joy.buttons index; -1 selects left LTr=10 or right RTr=11')
+     use_rpy_ctrl_arg = DeclareLaunchArgument(
+-        'use_rpy_ctrl', default_value='true',
++        'use_rpy_ctrl', default_value='false',
+         description='true = 6D teleop including orientation; false = position only')
+     rotation_scale_arg = DeclareLaunchArgument(
+         'rotation_scale', default_value='0.5',
+@@ -129,12 +129,30 @@ def generate_launch_description():
+             'poses; 180 corrects a headset tracking frame anchored opposite '
+             'to the robot'))
+     start_amr_arg = DeclareLaunchArgument(
+-        'start_amr', default_value='false',
+-        description='true = also start the AMR chassis controller')
++        'start_amr', default_value='true',
++        description='false = do not start the AMR chassis controller')
+     connect_ip_arg = DeclareLaunchArgument(
+         'connect_ip', default_value='192.168.71.50',
+         description='AMR controller IP; used only when start_amr:=true')
+ 
++    rc_ctrl_arg = DeclareLaunchArgument(
++        'rc_ctrl', default_value='true',
++        description='false = do not start the arm control nodes')
++    use_edg_arg = DeclareLaunchArgument(
++        'use_edg', default_value='true',
++        description='true = EDG Cartesian node (default), false = legacy servo_p node')
++    edg_client_ip_arg = DeclareLaunchArgument(
++        'edg_client_ip', default_value='192.168.71.51',
++        description='Client NIC IP for EDG feedback')
++    edg_left_port_arg = DeclareLaunchArgument(
++        'edg_left_port', default_value='10010',
++        description='EDG feedback UDP port for the left arm')
++    edg_right_port_arg = DeclareLaunchArgument(
++        'edg_right_port', default_value='10011',
++        description='EDG feedback UDP port for the right arm')
++    edg_enable_gripper_arg = DeclareLaunchArgument(
++        'edg_enable_gripper', default_value='false',
++        description='true = enable PGI gripper with the EDG node')
+     # The XRoboToolkit bridge publishes the same topics that quest_reader used,
+     # so the JAKA and AMR consumers remain unchanged.
+     xrt_bridge_launch = IncludeLaunchDescription(
+@@ -153,6 +171,12 @@ def generate_launch_description():
+             PathJoinSubstitution([FindPackageShare('jaka_driver'), 'launch', 'RC_ctrl.launch.py'])
+         ]),
+         launch_arguments={
++            'rc_ctrl': LaunchConfiguration('rc_ctrl'),
++            'use_edg': LaunchConfiguration('use_edg'),
++            'edg_client_ip': LaunchConfiguration('edg_client_ip'),
++            'edg_left_port': LaunchConfiguration('edg_left_port'),
++            'edg_right_port': LaunchConfiguration('edg_right_port'),
++            'edg_enable_gripper': LaunchConfiguration('edg_enable_gripper'),
+             'robot_left_ip': LaunchConfiguration('robot_left_ip'),
+             'robot_right_ip': LaunchConfiguration('robot_right_ip'),
+             'gripper_force': LaunchConfiguration('gripper_force'),
+@@ -242,6 +266,12 @@ def generate_launch_description():
+         headset_yaw_offset_arg,
+         start_amr_arg,
+         connect_ip_arg,
++        rc_ctrl_arg,
++        use_edg_arg,
++        edg_client_ip_arg,
++        edg_left_port_arg,
++        edg_right_port_arg,
++        edg_enable_gripper_arg,
+         xrt_bridge_launch,
+         rc_ctrl_launch,
+         amr_control_launch,
+diff --git a/demo/src/jaka_driver/src/rc_ctrl_node.cpp b/demo/src/jaka_driver/src/rc_ctrl_node.cpp
+index faff697..4a401a6 100644
+--- a/demo/src/jaka_driver/src/rc_ctrl_node.cpp
++++ b/demo/src/jaka_driver/src/rc_ctrl_node.cpp
+@@ -540,11 +540,7 @@ void refresh_governor_params()
+     double value = 0.0;
+     if (g_node->get_parameter("servo_max_tran_step_mm", value) &&
+         std::isfinite(value) && value > 0.0 && value <= 5.0)
+-#ifdef XRT_EDG_BACKEND
+-        servo_max_tran_step = std::min(value, 0.1);
+-#else
+         servo_max_tran_step = value;
+-#endif
+     if (g_node->get_parameter("servo_leash_radius_mm", value) &&
+         std::isfinite(value) && value >= 0.0)
+         servo_leash_radius_mm = value;
+@@ -1212,8 +1208,8 @@ bool ensure_arm_ready(JAKAZuRobot &robot)
+     }
+ 
+ #ifdef XRT_EDG_BACKEND
+-    // A controller stop may have torn down the EDG session. Re-create it before
+-    // re-enabling servo, as required by the vendor API.
++    // A controller stop may have torn down the EDG session. Re-create the
++    // session before re-enabling servo, as required by the vendor API.
+     if (edg_active) { robot.edg_init(false, edg_client_ip.c_str(), edg_port, 0); edg_active = false; }
+     int edg_ret = robot.edg_init(true, edg_client_ip.c_str(), edg_port, 0);
+     if (edg_ret != 0) return false;
+@@ -1256,7 +1252,14 @@ void rearm_worker(unsigned long epoch)
+         // y-limit is enforced against the actual position (grip TCP + handle
+         // offset) without a stale per-cycle read-back.
+         CartesianPose tcp_at_grip;
++#ifdef XRT_EDG_BACKEND
++        // EDG is an external guider: the controller's internal commanded TCP
++        // (get_tcp_position) is not updated by edg_servo_p, so anchor to the
++        // measured TCP from the actual joints instead.
++        arm_tcp_valid = (robot.get_actual_tcp_position(&tcp_at_grip) == 0);
++#else
+         arm_tcp_valid = (robot.get_tcp_position(&tcp_at_grip) == 0);
++#endif
+         if (arm_tcp_valid)
+         {
+             arm_tcp_y_at_grip = tcp_at_grip.tran.y;
+@@ -1514,17 +1517,68 @@ bool bring_up_arm(JAKAZuRobot &robot, const std::string &ip, const char *arm)
+     }
+ 
+ #ifdef XRT_EDG_BACKEND
+-    // Experimental mode never powers/enables a robot or changes its collision
+-    // and filter settings; these must already be established by the operator.
++    // Bring the arm up like the default path: power on, then enable. The
++    // controller's servo filter is left at its existing setting.
+     RobotStatus_simple status{};
++    if (robot.get_robot_status_simple(&status) != 0)
++    {
++        RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"), "[%s] get_robot_status_simple FAILED", arm);
++        robot.login_out();
++        return false;
++    }
++    if (status.powered_on == 0)
++    {
++        ret = robot.power_on();
++        if (ret != 0)
++        {
++            RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"), "%s power_on FAILED (ret=%d: %s)",
++                        arm, ret, mapErr.count(ret) ? mapErr[ret].c_str() : "unknown");
++            robot.login_out();
++            return false;
++        }
++        RCLCPP_INFO(rclcpp::get_logger("rc_ctrl"), "%s power_on OK", arm);
++        std::this_thread::sleep_for(std::chrono::seconds(8));
++        if (robot.get_robot_status_simple(&status) != 0)
++        {
++            RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"), "[%s] get_robot_status_simple FAILED after power_on", arm);
++            robot.login_out();
++            return false;
++        }
++    }
++    if (status.enabled == 0)
++    {
++        ret = robot.enable_robot();
++        if (ret != 0)
++        {
++            RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"), "%s enable_robot FAILED (ret=%d: %s)",
++                        arm, ret, mapErr.count(ret) ? mapErr[ret].c_str() : "unknown");
++            robot.login_out();
++            return false;
++        }
++        RCLCPP_INFO(rclcpp::get_logger("rc_ctrl"), "%s enable_robot OK", arm);
++        std::this_thread::sleep_for(std::chrono::seconds(4));
++        if (robot.get_robot_status_simple(&status) != 0)
++        {
++            RCLCPP_WARN(rclcpp::get_logger("rc_ctrl"), "[%s] get_robot_status_simple FAILED after enable", arm);
++            robot.login_out();
++            return false;
++        }
++    }
++    // A crashed previous session may have left the arm in servo mode. Leave
++    // servo before (re)creating the EDG session.
+     BOOL was_servo = FALSE;
+-    if (robot.get_robot_status_simple(&status) != 0 || !status.powered_on ||
+-        !status.enabled || status.errcode != 0 ||
+-        robot.is_in_servomove(&was_servo) != 0 || was_servo) {
+-        RCLCPP_ERROR(rclcpp::get_logger("rc_ctrl"), "[%s] EDG needs an enabled, alarm-free arm outside servo mode", arm);
++    if (robot.is_in_servomove(&was_servo) == 0 && was_servo)
++    {
++        robot.servo_move_enable(false);
++    }
++    if (!status.powered_on || !status.enabled || status.errcode != 0)
++    {
++        RCLCPP_ERROR(rclcpp::get_logger("rc_ctrl"), "[%s] EDG needs an enabled, alarm-free arm", arm);
+         robot.login_out();
+         return false;
+     }
++    // Keep collision detection ON at the same level as the default path.
++    robot.set_collision_level(3);
+ #else
+     ret = robot.power_on();
+     if (ret != 0)
+@@ -1570,6 +1624,14 @@ bool bring_up_arm(JAKAZuRobot &robot, const std::string &ip, const char *arm)
+ #endif
+ 
+ #ifdef XRT_EDG_BACKEND
++    // Capture joints before edg_init: the normal read path is the only reliable
++    // source until EDG feedback frames start arriving once the arm is driven.
++    JointValue edg_joints{};
++    if (robot.get_actual_joint_position(&edg_joints) == 0) {
++        actual_joints = edg_joints;
++        actual_joints_valid = true;
++        actual_joints_time = steady_seconds();
++    }
+     ret = robot.edg_init(true, edg_client_ip.c_str(), edg_port, 0);
+     if (ret != 0) {
+         RCLCPP_ERROR(rclcpp::get_logger("rc_ctrl"), "[%s] edg_init failed: %d", arm, ret);
+@@ -1675,11 +1737,7 @@ int main(int argc, char *argv[])
+ 
+     
+    debug = node->declare_parameter<bool>("debug", false);
+-   use_rpy_ctrl = node->declare_parameter<bool>("use_rpy_ctrl", true);
+-#ifdef XRT_EDG_BACKEND
+-   // Initial EDG trials are deliberately restricted to slow XYZ motion.
+-   use_rpy_ctrl = false;
+-#endif
++   use_rpy_ctrl = node->declare_parameter<bool>("use_rpy_ctrl", false);
+    rotation_scale = node->declare_parameter<double>("rotation_scale", 0.5);
+    rotation_gain = node->declare_parameter<double>("rotation_gain", 0.5);
+    rotation_deadband = node->declare_parameter<double>(
+@@ -1703,10 +1761,6 @@ int main(int argc, char *argv[])
+        servo_max_tran_step = 2.0;
+    }
+ 
+-#ifdef XRT_EDG_BACKEND
+-   servo_max_tran_step = std::min(servo_max_tran_step, 0.1);
+-#endif
+-
+    // Conservative governor limits. All are live-tunable with `ros2 param set`.
+    servo_leash_radius_mm = node->declare_parameter<double>(
+        "servo_leash_radius_mm", 600.0);

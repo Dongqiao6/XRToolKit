@@ -1,6 +1,6 @@
 # S5webVR
 
-真机构建、启动和验收见 [S5webVR 真机部署与上机验收](README_LOCAL.md)。下面保留 Quest 基线的仿真说明。
+上机操作见 [实机部署简明步骤](实机部署.md)，详细检查见 [真机部署与上机验收](README_LOCAL.md)。下文为 Quest 基线的仿真说明。
 
 ## S5 · Quest 3 WebXR 双臂仿真
 
